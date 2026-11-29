@@ -2,14 +2,18 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://www.opinar.in/sitemap-core.xml</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-29</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.opinar.in/sitemap-states.xml</loc>
+    <lastmod>2026-11-29</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://www.opinar.in/sitemap-leaders-top.xml</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://www.opinar.in/sitemap-leaders-all.xml</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </sitemap>
 </sitemapindex>

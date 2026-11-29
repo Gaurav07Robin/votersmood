@@ -63,7 +63,8 @@ export default function ElectionsHub({
   onStateChange,
   onYearChange,
   onSelectConstituency,
-  onSelectByElection
+  onSelectByElection,
+  onSelectLeader
 }) {
   const [liveElections, setLiveElections] = useState([]);
   useEffect(() => {
@@ -91,6 +92,28 @@ export default function ElectionsHub({
   const [selectedYearAS, setSelectedYearAS] = useState(initialSelectedYear || 2024);
   const [selectedState, setSelectedState] = useState(initialSelectedState || 'Maharashtra');
   const [stateElectionData, setStateElectionData] = useState(localStateMetadata || []);
+  const [sittingLeaders, setSittingLeaders] = useState([]);
+  const [stateTotalLeaders, setStateTotalLeaders] = useState(0);
+  const [loadingLeaders, setLoadingLeaders] = useState(false);
+
+  useEffect(() => {
+    if (electionType === 'ASSEMBLY' && selectedState) {
+      let active = true;
+      setLoadingLeaders(true);
+      api.getLeaders({ state: selectedState, limit: 12 })
+        .then(res => {
+          if (!active) return;
+          const list = res?.leaders || (Array.isArray(res) ? res : []);
+          setSittingLeaders(list);
+          setStateTotalLeaders(res?.total || list.length);
+          setLoadingLeaders(false);
+        })
+        .catch(() => {
+          if (active) setLoadingLeaders(false);
+        });
+      return () => { active = false; };
+    }
+  }, [electionType, selectedState]);
   
   const [yearDropdownOpen, setYearDropdownOpen] = useState(false);
   const [stateDropdownOpen, setStateDropdownOpen] = useState(false);
@@ -769,6 +792,131 @@ export default function ElectionsHub({
           );
         })}
       </div>
+
+      {/* SITTING LEGISLATIVE ASSEMBLY REPRESENTATIVES (MLAs) MESH */}
+      {isAS && sittingLeaders.length > 0 && (
+        <div style={{ marginTop: '20px', marginBottom: '40px', backgroundColor: '#27272A', borderRadius: '12px', padding: '24px', border: '1px solid #3F3F46' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', color: '#3B82F6', marginBottom: '4px' }}>
+                Legislative Assembly Representatives Mesh
+              </div>
+              <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#FFFFFF', margin: 0 }}>
+                Current MLAs of {selectedState} ({stateTotalLeaders || sittingLeaders.length})
+              </h3>
+            </div>
+            <a 
+              href={`/directory?state=${encodeURIComponent(selectedState)}`}
+              onClick={(e) => {
+                if (window.history && window.history.pushState) {
+                  e.preventDefault();
+                  window.history.pushState({}, '', `/directory?state=${encodeURIComponent(selectedState)}`);
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }
+              }}
+              style={{
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#60A5FA',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              View all {selectedState} Representatives &rarr;
+            </a>
+          </div>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gap: '14px'
+          }}>
+            {sittingLeaders.map(leader => {
+              const partyColor = getPartyColor(leader.party);
+              const photo = leader.profilePhoto || leader.photoURL || 'https://www.opinar.in/og-image.jpg';
+              return (
+                <a
+                  key={leader.id}
+                  href={`/directory/${leader.id}`}
+                  onClick={(e) => {
+                    if (onSelectLeader) {
+                      e.preventDefault();
+                      onSelectLeader(leader.id);
+                    }
+                  }}
+                  style={{
+                    backgroundColor: '#18181B',
+                    border: '1px solid #3F3F46',
+                    borderRadius: '10px',
+                    padding: '12px 14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    textDecoration: 'none',
+                    transition: 'border-color 0.15s, transform 0.15s',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = partyColor || '#3B82F6';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = '#3F3F46';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                  }}
+                >
+                  <img
+                    src={photo}
+                    alt={leader.name}
+                    style={{
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '8px',
+                      objectFit: 'cover',
+                      border: '1px solid #3F3F46',
+                      backgroundColor: '#27272A',
+                      flexShrink: 0
+                    }}
+                    onError={(e) => { e.currentTarget.src = 'https://www.opinar.in/og-image.jpg'; }}
+                  />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ 
+                      fontSize: '14px', 
+                      fontWeight: 700, 
+                      color: '#F4F4F5', 
+                      whiteSpace: 'nowrap', 
+                      overflow: 'hidden', 
+                      textOverflow: 'ellipsis' 
+                    }}>
+                      {leader.name}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#A1A1AA', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      📍 {leader.constituency || 'Constituency'}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
+                      <span style={{ 
+                        fontSize: '10px', 
+                        fontWeight: 700, 
+                        color: '#FFFFFF', 
+                        backgroundColor: partyColor || '#3F3F46', 
+                        padding: '1px 6px', 
+                        borderRadius: '4px' 
+                      }}>
+                        {leader.party || 'IND'}
+                      </span>
+                      <span style={{ fontSize: '10px', color: '#71717A' }}>
+                        MLA • Vidhan Sabha
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* FLOATING ACTION BUTTON */}
       <button

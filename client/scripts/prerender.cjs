@@ -85,8 +85,51 @@ console.log('⚡ Starting Opinar Static Pre-Rendering (SSG)...');
 const startTime = Date.now();
 
 // ========================================================
-// 1. CORE PLATFORM HUBS
+// 1. LOAD LEADERS DATA FIRST (FOR LINKING MESH)
 // ========================================================
+let leaders = [];
+const cacheLocations = [
+  path.join(CLIENT_DIR, 'src/data/leaders_cache.json'),
+  path.join(CLIENT_DIR, '../server/data/leaders_cache.json')
+];
+
+for (const loc of cacheLocations) {
+  if (fs.existsSync(loc)) {
+    try {
+      leaders = JSON.parse(fs.readFileSync(loc, 'utf8'));
+      console.log(`📁 Loaded ${leaders.length} leaders from ${loc}`);
+      break;
+    } catch (e) {
+      console.warn(`Could not read ${loc}:`, e.message);
+    }
+  }
+}
+
+// Index leaders by state for internal PageRank linking mesh
+const leadersByState = {};
+for (const leader of leaders) {
+  if (!leader || !leader.state) continue;
+  if (!leadersByState[leader.state]) leadersByState[leader.state] = [];
+  leadersByState[leader.state].push(leader);
+}
+const stateNames = Object.keys(leadersByState).sort();
+console.log(`🗺️ Indexed leaders across ${stateNames.length} States & UTs for internal mesh linking.`);
+
+// ========================================================
+// 2. CORE PLATFORM HUBS
+// ========================================================
+
+// Generate State Assembly Directory Links for /elections/state
+const stateHubGridHtml = stateNames.map(st => {
+  const stSlug = st.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const count = leadersByState[st].length;
+  return `
+    <a href="https://www.opinar.in/elections/state/${stSlug}" style="display: block; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; text-decoration: none; color: #0f172a; transition: all 0.15s ease;">
+      <div style="font-weight: 700; font-size: 15px; color: #0284c7; margin-bottom: 4px;">${st}</div>
+      <div style="font-size: 13px; color: #64748b;">${count} Elected Representatives &rarr;</div>
+    </a>`;
+}).join('\n');
+
 const coreRoutes = [
   {
     path: 'directory',
@@ -123,6 +166,20 @@ const coreRoutes = [
             Track historical general elections, state assemblies, live by-elections, and municipal corporations across India from 1952 to 2026.
           </p>
         </header>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 24px;">
+          <a href="https://www.opinar.in/elections/lok-sabha" style="background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 20px; text-decoration: none; color: #ffffff;">
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #3b82f6;">🇮🇳 Lok Sabha General Elections</h2>
+            <p style="font-size: 13px; color: #a1a1aa; margin: 0;">72 years of parliamentary results across all 543 constituencies from 1952 to 2024.</p>
+          </a>
+          <a href="https://www.opinar.in/elections/state" style="background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 20px; text-decoration: none; color: #ffffff;">
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #10b981;">🏛️ State Vidhan Sabha Assemblies</h2>
+            <p style="font-size: 13px; color: #a1a1aa; margin: 0;">Vidhan Sabha election trends and 4,100+ sitting MLAs across ${stateNames.length} States & UTs.</p>
+          </a>
+          <a href="https://www.opinar.in/elections/by-elections" style="background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 20px; text-decoration: none; color: #ffffff;">
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #f59e0b;">⚡ Live By-Election Radar</h2>
+            <p style="font-size: 13px; color: #a1a1aa; margin: 0;">Live tracking of critical parliamentary and assembly by-polls across India.</p>
+          </a>
+        </div>
       </div>`
   },
   {
@@ -130,14 +187,46 @@ const coreRoutes = [
     title: 'Lok Sabha General Election Results (1952–2024): 543 Seats & Majorities | Opinar',
     description: 'Historical party tallies, winning candidate margins, vote shares, and prime ministerial government formations across all 18 Indian general elections since 1952.',
     keywords: 'Lok Sabha election results, Indian general elections 1952 to 2024, Lok Sabha party tally, parliamentary election winners, who won Lok Sabha majority, general election seat share India',
-    canonical: 'https://www.opinar.in/elections/lok-sabha'
+    canonical: 'https://www.opinar.in/elections/lok-sabha',
+    bodyHtml: `
+      <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, sans-serif;">
+        <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
+          <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
+          <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
+          <span style="color: #0f172a; font-weight: 600;">Lok Sabha (1952–2024)</span>
+        </nav>
+        <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+          <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">Lok Sabha General Elections (1952–2024)</h1>
+          <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+            Explore comprehensive historical results across all 18 Indian General Elections. From the 1st Lok Sabha under Jawaharlal Nehru in 1952 to the 18th Lok Sabha under Narendra Modi in 2024.
+          </p>
+        </header>
+      </div>`
   },
   {
     path: 'elections/state',
     title: 'State Assembly Election Results India (1952–2026): Vidhan Sabha Seat Breakdowns | Opinar',
     description: 'Historical and live Vidhan Sabha assembly election results across 36 Indian States and Union Territories. Interactive party seat share timelines since 1952.',
-    keywords: 'State assembly election results, Vidhan Sabha election, state elections India, Vidhan Sabha party seats tally, state election winners',
-    canonical: 'https://www.opinar.in/elections/state'
+    keywords: 'State assembly election results, Vidhan Sabha election, state elections India, Vidhan Sabha party seats tally, state election winners, MLA list by state',
+    canonical: 'https://www.opinar.in/elections/state',
+    bodyHtml: `
+      <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, sans-serif;">
+        <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
+          <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
+          <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
+          <span style="color: #0f172a; font-weight: 600;">State Assemblies</span>
+        </nav>
+        <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+          <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">State Legislative Assembly Elections (Vidhan Sabha)</h1>
+          <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+            Interactive election archives and current elected MLAs across ${stateNames.length} Indian States & Union Territories. Select a state below to explore Vidhan Sabha historical margins and sitting representatives.
+          </p>
+        </header>
+        <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Browse State Assemblies & Sitting MLAs</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;">
+          ${stateHubGridHtml}
+        </div>
+      </div>`
   },
   {
     path: 'elections/by-elections',
@@ -191,35 +280,124 @@ for (const route of allCoreRoutes) {
 console.log(`✅ Pre-rendered ${allCoreRoutes.length} core platform hubs (including /election aliases).`);
 
 // ========================================================
-// 2. POLITICIAN PROFILES (4,110 REPRESENTATIVES)
+// 3. DEDICATED STATE ASSEMBLY HUBS (PAGE RANK MESH)
 // ========================================================
-let leaders = [];
-const cacheLocations = [
-  path.join(CLIENT_DIR, 'src/data/leaders_cache.json'),
-  path.join(CLIENT_DIR, '../server/data/leaders_cache.json')
-];
+let stateHubCount = 0;
+const stateUrlsForSitemap = [];
 
-for (const loc of cacheLocations) {
-  if (fs.existsSync(loc)) {
-    try {
-      leaders = JSON.parse(fs.readFileSync(loc, 'utf8'));
-      console.log(`📁 Loaded ${leaders.length} leaders from ${loc}`);
-      break;
-    } catch (e) {
-      console.warn(`Could not read ${loc}:`, e.message);
-    }
-  }
+for (const stateName of stateNames) {
+  const stateSlug = stateName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const stateLeaders = leadersByState[stateName] || [];
+  const stateCanonical = `https://www.opinar.in/elections/state/${stateSlug}`;
+  stateUrlsForSitemap.push(stateCanonical);
+
+  const stateMlaCardsHtml = stateLeaders.map(l => {
+    const photo = l.profilePhoto || l.photoURL || 'https://www.opinar.in/og-image.jpg';
+    const constLabel = l.constituency || 'Constituency';
+    const party = l.party || 'Independent';
+    return `
+      <a href="https://www.opinar.in/directory/${l.id}" style="display: flex; gap: 12px; align-items: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; text-decoration: none; color: inherit; transition: box-shadow 0.15s ease;">
+        <img src="${photo}" alt="${l.name}" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid #cbd5e1; background: #f8fafc;" onerror="this.src='https://www.opinar.in/og-image.jpg'" />
+        <div style="min-width: 0; flex: 1;">
+          <div style="font-weight: 700; font-size: 14px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${l.name}</div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 2px;">📍 ${constLabel}</div>
+          <div style="display: inline-block; font-size: 10px; font-weight: 700; background: #0f172a; color: #ffffff; padding: 1px 6px; border-radius: 4px; margin-top: 4px;">${party}</div>
+        </div>
+      </a>`;
+  }).join('\n');
+
+  const stateHubBodyHtml = `
+    <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, -apple-system, sans-serif;">
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
+        <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
+        <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
+        <a href="https://www.opinar.in/elections/state" style="color: #0284c7; text-decoration: none;">State Assembly</a> &gt; 
+        <span style="color: #0f172a; font-weight: 600;">${stateName}</span>
+      </nav>
+
+      <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+        <div style="display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+          <span style="background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">Vidhan Sabha</span>
+          <span style="background: #0f172a; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${stateLeaders.length} Sitting MLAs</span>
+        </div>
+        <h1 style="font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">${stateName} Vidhan Sabha Elections & Sitting MLAs</h1>
+        <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+          Complete directory of ${stateLeaders.length} elected Members of Legislative Assembly (MLAs) representing ${stateName}. Explore constituency-level margins, legislative track records, and citizen debates.
+        </p>
+      </header>
+
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Sitting MLAs of ${stateName} (${stateLeaders.length})</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 32px;">
+        ${stateMlaCardsHtml}
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 24px;">
+        <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Frequently Asked Questions</h3>
+        <div style="margin-bottom: 12px;">
+          <strong style="font-size: 14px; color: #0f172a;">How many MLAs represent ${stateName}?</strong>
+          <p style="font-size: 13.5px; color: #475569; margin: 4px 0 0 0;">There are ${stateLeaders.length} elected Legislative Assembly members representing constituencies across ${stateName}.</p>
+        </div>
+        <div>
+          <strong style="font-size: 14px; color: #0f172a;">How can I view a representative's track record?</strong>
+          <p style="font-size: 13.5px; color: #475569; margin: 4px 0 0 0;">Click on any representative card above to view verified election history, vote margins, assets, and citizen accountability questions on Opinar.</p>
+        </div>
+      </div>
+    </div>`;
+
+  const stateSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.opinar.in/" },
+          { "@type": "ListItem", "position": 2, "name": "Elections", "item": "https://www.opinar.in/elections" },
+          { "@type": "ListItem", "position": 3, "name": "State Assembly", "item": "https://www.opinar.in/elections/state" },
+          { "@type": "ListItem", "position": 4, "name": stateName, "item": stateCanonical }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": `How many MLAs represent ${stateName}?`,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": `There are ${stateLeaders.length} elected Legislative Assembly members representing constituencies across ${stateName}.`
+            }
+          }
+        ]
+      }
+    ]
+  };
+
+  writeRoute(`elections/state/${stateSlug}`, {
+    title: `${stateName} Vidhan Sabha Elections & Sitting MLAs: Track Records & Results | Opinar`,
+    description: `Explore ${stateName} Vidhan Sabha election results, historical party seat shares, and all ${stateLeaders.length} sitting MLAs representing ${stateName}. Ask verified citizen questions on Opinar.`,
+    keywords: `${stateName} MLA list, ${stateName} Vidhan Sabha election, ${stateName} assembly results, sitting MLAs ${stateName}, who is MLA of ${stateName}, all MLAs ${stateName}`,
+    canonical: stateCanonical,
+    schema: stateSchema,
+    bodyHtml: stateHubBodyHtml
+  });
+
+  // Write alias /election/state/[state]
+  writeRoute(`election/state/${stateSlug}`, {
+    title: `${stateName} Vidhan Sabha Elections & Sitting MLAs: Track Records & Results | Opinar`,
+    description: `Explore ${stateName} Vidhan Sabha election results, historical party seat shares, and all ${stateLeaders.length} sitting MLAs representing ${stateName}. Ask verified citizen questions on Opinar.`,
+    keywords: `${stateName} MLA list, ${stateName} Vidhan Sabha election, ${stateName} assembly results, sitting MLAs ${stateName}`,
+    canonical: stateCanonical,
+    schema: stateSchema,
+    bodyHtml: stateHubBodyHtml
+  });
+
+  stateHubCount++;
 }
+console.log(`🏛️ Pre-rendered ${stateHubCount} dedicated State Assembly Hubs (with /election aliases).`);
 
-// Index leaders by state for internal PageRank linking mesh
-const leadersByState = {};
-for (const leader of leaders) {
-  if (!leader || !leader.state) continue;
-  if (!leadersByState[leader.state]) leadersByState[leader.state] = [];
-  leadersByState[leader.state].push(leader);
-}
-console.log(`🗺️ Indexed leaders across ${Object.keys(leadersByState).length} States & UTs for internal mesh linking.`);
-
+// ========================================================
+// 4. POLITICIAN PROFILES (4,110 REPRESENTATIVES)
+// ========================================================
 let leaderCount = 0;
 for (const leader of leaders) {
   if (!leader || !leader.id || !leader.name) continue;
@@ -234,16 +412,23 @@ for (const leader of leaders) {
   const portfolio = leader.portfolio || (roleTag === 'MP' ? 'Member of Parliament (Lok Sabha)' : 'Member of Legislative Assembly');
   const photo = leader.profilePhoto || leader.photoURL || 'https://www.opinar.in/og-image.jpg';
 
-  // High-CTR Click Magnet Title & Description
-  const title = `${name} (${party}) ${roleTag} ${constituency}: Election Track Record, Bio & Contact | Opinar`;
-  const description = `Explore ${name} (${party}), elected ${roleTag} representing ${constituency}, ${state}. Verified election track record, legislative performance, and citizen open questions on Opinar.`;
-  const keywords = `${name}, ${name} ${party}, ${roleTag} ${name}, ${name} ${constituency}, ${name} MLA, ${name} MP, ${constituency} election result, ask question to ${name}, how to contact ${name} ${constituency} representative, ${name} political career`;
+  // High-CTR Front-Loaded Constituency Title (Captures both Name and "[Constituency] MLA" queries)
+  const isGenericConst = !constituency || constituency === 'Constituency';
+  const title = isGenericConst
+    ? `${name} (${party}) ${roleTag}: Election Track Record, Bio & Contact | Opinar`
+    : `${constituency} ${roleTag}: ${name} (${party}) — Track Record, Margin & Bio | Opinar`;
+  const description = isGenericConst
+    ? `Explore ${name} (${party}), elected ${roleTag} representing ${state}. View verified election track record, legislative history, and citizen debates on Opinar.`
+    : `Who is the current ${roleTag} of ${constituency}? ${name} (${party}) represents ${constituency}, ${state}. View verified election track record, vote margin, and citizen debates on Opinar.`;
+  const keywords = `${constituency} ${roleTag}, ${roleTag} of ${constituency}, who is ${constituency} ${roleTag}, ${name}, ${name} ${party}, ${name} ${constituency}, ${name} MLA, ${name} MP, ${constituency} election result, ask question to ${name}, ${name} bio`;
   const canonical = `https://www.opinar.in/directory/${slug}`;
 
   // Find 5 peer representatives from the same state for internal PageRank flow
   const peers = (leadersByState[state] || [])
     .filter(p => p.id !== slug)
     .slice(0, 5);
+
+  const stateHubUrl = `https://www.opinar.in/elections/state/${stateSlug}`;
 
   const schema = {
     "@context": "https://schema.org",
@@ -282,7 +467,7 @@ for (const leader of leaders) {
             "@type": "ListItem",
             "position": 3,
             "name": state,
-            "item": `https://www.opinar.in/directory?state=${encodeURIComponent(state)}`
+            "item": stateHubUrl
           },
           {
             "@type": "ListItem",
@@ -316,7 +501,7 @@ for (const leader of leaders) {
             "name": `How can I ask an open question to ${name}?`,
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": `You can post a verified citizen open question directly on ${name}'s profile on Opinar.`
+              "text": `You can post a verified citizen open question directly on ${name}'s official profile on Opinar to engage with other citizens and hold representatives accountable.`
             }
           }
         ]
@@ -324,44 +509,48 @@ for (const leader of leaders) {
     ]
   };
 
+  // Build clean HTML snippet for peer representatives to establish internal PageRank mesh
   const peerLinksHtml = peers.length > 0 ? `
-    <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">
-        Elected Representatives from ${state}
-      </h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
-        ${peers.map(p => `
-          <a href="https://www.opinar.in/directory/${p.id}" style="display: block; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #0f172a; background: #f8fafc;">
-            <div style="font-weight: 700; font-size: 14px; margin-bottom: 2px;">${p.name}</div>
-            <div style="font-size: 12px; color: #64748b;">${p.party || 'Independent'} • ${p.constituency || state}</div>
-          </a>
-        `).join('')}
-      </div>
-      <div style="margin-top: 16px; text-align: right;">
-        <a href="https://www.opinar.in/elections/state/${stateSlug}" style="font-size: 13px; font-weight: 600; color: #0284c7; text-decoration: none;">
-          Explore All ${state} Assembly Election Results (1952–2026) &rarr;
-        </a>
+    <section style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+      <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Other Representatives from ${state}</h3>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        ${peers.map(p => `<a href="https://www.opinar.in/directory/${p.id}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0f172a; font-size: 13px; font-weight: 600;">${p.name} (${p.party || 'IND'}) - ${p.constituency || 'Constituency'}</a>`).join('')}
       </div>
     </section>
   ` : '';
 
-  const timelineHtml = (leader.careerTimeline && leader.careerTimeline.length > 0) ? `
-    <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Political Career History & Milestones</h2>
-      <div style="display: flex; flex-direction: column; gap: 16px;">
-        ${leader.careerTimeline.map(m => `
-          <div style="border-left: 3px solid #0284c7; padding-left: 12px;">
-            <div style="font-size: 12px; font-weight: 700; color: #0284c7;">${m.year || ''} ${m.place ? '• ' + m.place : ''}</div>
-            <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin: 2px 0;">${m.title || ''}</div>
-            <div style="font-size: 13px; color: #475569; line-height: 1.5;">${m.description || ''}</div>
-          </div>
-        `).join('')}
-      </div>
+  // Election timeline HTML snippet if available
+  const timelineHtml = (leader.electionHistory && leader.electionHistory.length > 0) ? `
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Official Election Performance History</h2>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
+            <th style="padding: 8px 12px;">Year</th>
+            <th style="padding: 8px 12px;">Constituency</th>
+            <th style="padding: 8px 12px;">Party</th>
+            <th style="padding: 8px 12px;">Outcome</th>
+            <th style="padding: 8px 12px;">Margin</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${leader.electionHistory.map(eh => `
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+              <td style="padding: 10px 12px; font-weight: 700; color: #0f172a;">${eh.year || '—'}</td>
+              <td style="padding: 10px 12px; color: #334155;">${eh.constituency || constituency}</td>
+              <td style="padding: 10px 12px; color: #334155;">${eh.party || party}</td>
+              <td style="padding: 10px 12px;"><span style="background: ${eh.outcome === 'Won' ? '#dcfce7' : '#fee2e2'}; color: ${eh.outcome === 'Won' ? '#15803d' : '#b91c1c'}; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;">${eh.outcome || 'Elected'}</span></td>
+              <td style="padding: 10px 12px; color: #64748b;">${eh.margin ? `+${Number(eh.margin).toLocaleString('en-IN')} votes` : '—'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </section>
   ` : '';
 
+  // FAQ HTML snippet for Rich Results
   const faqHtml = `
-    <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 24px;">
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
       <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Frequently Asked Questions about ${name}</h2>
       <div style="margin-bottom: 16px;">
         <h3 style="font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 4px 0;">Which constituency does ${name} represent?</h3>
@@ -383,7 +572,7 @@ for (const leader of leaders) {
       <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
         <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
         <a href="https://www.opinar.in/directory" style="color: #0284c7; text-decoration: none;">Directory</a> &gt; 
-        <span style="color: #475569;">${state}</span> &gt; 
+        <a href="${stateHubUrl}" style="color: #0284c7; text-decoration: none;">${state}</a> &gt; 
         <span style="color: #0f172a; font-weight: 600;">${name}</span>
       </nav>
 
@@ -427,5 +616,23 @@ for (const leader of leaders) {
   leaderCount++;
 }
 
+// Generate sitemap-states.xml
+const sitemapStatesXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${stateUrlsForSitemap.map(u => `  <url>
+    <loc>${u}</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>`).join('\n')}
+</urlset>`;
+
+const publicStatesSitemap = path.join(CLIENT_DIR, 'public/sitemap-states.xml');
+const distStatesSitemap = path.join(DIST_DIR, 'sitemap-states.xml');
+fs.writeFileSync(publicStatesSitemap, sitemapStatesXml, 'utf8');
+if (fs.existsSync(DIST_DIR)) {
+  fs.writeFileSync(distStatesSitemap, sitemapStatesXml, 'utf8');
+}
+console.log(`🗺️ Generated sitemap-states.xml with ${stateUrlsForSitemap.length} State Hub URLs.`);
+
 const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-console.log(`🎉 SSG Pre-Rendering Complete! Generated ${coreRoutes.length + leaderCount} static HTML files in ${duration}s.`);
+console.log(`🎉 SSG Pre-Rendering Complete! Generated ${allCoreRoutes.length + (stateHubCount * 2) + leaderCount} static HTML files in ${duration}s.`);

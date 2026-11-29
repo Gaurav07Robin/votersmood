@@ -58,9 +58,13 @@ export default function LeaderDetail({ leaderId, onBack }) {
             const constPart = leaderData.constituency ? `${leaderData.constituency}` : '';
             const statePart = leaderData.state ? `, ${leaderData.state}` : '';
 
-            // High-CTR Click Magnet Title & Description
-            const pageTitle = `${leaderData.name} ${partyBadge} ${roleTag} ${constPart}: Election Track Record, Bio & Contact | Opinar`;
-            const pageDesc = `Explore ${leaderData.name} ${partyBadge}, elected ${roleTag} representing ${constPart}${statePart}. View verified election track record, legislative performance, and citizen open questions on Opinar.`;
+            // High-CTR Front-Loaded Constituency Title & Description
+            const pageTitle = leaderData.constituency 
+              ? `${leaderData.constituency} ${roleTag}: ${leaderData.name} ${partyBadge} — Track Record, Margin & Bio | Opinar`
+              : `${leaderData.name} ${partyBadge} ${roleTag}: Track Record & Bio | Opinar`;
+            const pageDesc = leaderData.constituency
+              ? `Who is the current ${roleTag} of ${leaderData.constituency}? ${leaderData.name} ${partyBadge} represents ${leaderData.constituency}${statePart}. View verified election track record, vote margin, and citizen debates on Opinar.`
+              : `Explore ${leaderData.name} ${partyBadge}, elected ${roleTag}${statePart}. View verified election track record and legislative performance on Opinar.`;
             
             // 2. Update Document Title
             document.title = pageTitle;
@@ -125,11 +129,16 @@ export default function LeaderDetail({ leaderId, onBack }) {
   const partyBadge = leader?.party ? `(${leader.party})` : '';
   const constPart = leader?.constituency ? `${leader.constituency}` : '';
   const statePart = leader?.state ? `, ${leader.state}` : '';
-  const highCtrTitle = leader?.name 
-    ? `${leader.name} ${partyBadge} ${roleLabel} ${constPart}: Election Track Record, Bio & Contact | Opinar`
+  const highCtrTitle = leader?.name && leader?.constituency
+    ? `${leader.constituency} ${roleLabel}: ${leader.name} ${partyBadge} — Track Record, Margin & Bio | Opinar`
+    : leader?.name
+    ? `${leader.name} ${partyBadge} ${roleLabel}: Track Record & Bio | Opinar`
     : 'Leader Profile | Opinar';
-  const highCtrDesc = leader?.name 
-    ? `Explore ${leader.name} ${partyBadge}, elected ${roleLabel} representing ${constPart}${statePart}. View verified election track record, legislative performance, and citizen open questions on Opinar.`
+
+  const highCtrDesc = leader?.name && leader?.constituency
+    ? `Who is the current ${roleLabel} of ${leader.constituency}? ${leader.name} ${partyBadge} represents ${leader.constituency}${statePart}. View verified election track record, vote margin, and citizen debates on Opinar.`
+    : leader?.name
+    ? `Explore ${leader.name} ${partyBadge}, elected ${roleLabel}${statePart}. View verified election track record and legislative performance on Opinar.`
     : 'Track leader performance on Opinar.';
 
   return (
@@ -145,6 +154,9 @@ export default function LeaderDetail({ leaderId, onBack }) {
         <meta property="og:description" content={highCtrDesc} />
         <meta property="og:url" content={`https://www.opinar.in/directory/${leader?.id || leaderId || ''}`} />
         <meta property="og:type" content="profile" />
+        <meta property="og:image" content={photoUrl || 'https://www.opinar.in/og-image.jpg'} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={photoUrl || 'https://www.opinar.in/og-image.jpg'} />
 
         {leader?.name && (
           <script type="application/ld+json">

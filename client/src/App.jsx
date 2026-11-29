@@ -266,6 +266,7 @@ function AppContent() {
             onYearChange={setLastSelectedYear}
             onSelectConstituency={handleSelectConstituency}
             onSelectByElection={handleSelectByElection}
+            onSelectLeader={handleSelectLeader}
           />
         )}
         
