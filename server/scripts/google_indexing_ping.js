@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 
 const KEY_FILE = path.join(__dirname, '../config/gsc-service-account.json');
 const PROJECT_ID = 'allsarkarijobs-515313';
+const SITE_URL = 'sc-domain:opinar.in';
 
 // High-Priority Target URLs for Instant Google Bot Crawling & Indexing
 const DEFAULT_URLS = [
@@ -16,7 +17,7 @@ const DEFAULT_URLS = [
   'https://www.opinar.in/elections/state',
   'https://www.opinar.in/elections/lok-sabha',
   'https://www.opinar.in/directory',
-  
+
   // 2. High-Traffic State Assembly Hubs
   'https://www.opinar.in/elections/state/maharashtra',
   'https://www.opinar.in/elections/state/telangana',
@@ -44,12 +45,64 @@ const DEFAULT_URLS = [
   'https://www.opinar.in/directory/arvind-kejriwal'
 ];
 
+async function getTopGscUrls(limit = 50, skipOffset = 0) {
+  const auth = new google.auth.GoogleAuth({
+    keyFile: KEY_FILE,
+    scopes: ['https://www.googleapis.com/auth/webmasters.readonly']
+  });
+  const sc = google.searchconsole({ version: 'v1', auth });
+
+  const endDate = new Date().toISOString().split('T')[0];
+  const startDate = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+  const res = await sc.searchanalytics.query({
+    siteUrl: SITE_URL,
+    requestBody: {
+      startDate,
+      endDate,
+      dimensions: ['page'],
+      rowLimit: 500,
+      dataState: 'all'
+    }
+  });
+
+  const rows = (res.data.rows || []).sort((a, b) => (b.impressions || 0) - (a.impressions || 0));
+  const seen = new Set();
+  const urls = [];
+
+  for (const r of rows) {
+    let u = r.keys[0];
+    if (!u.startsWith('https://www.opinar.in')) continue;
+    // Strip trailing slash except root
+    if (u.length > 'https://www.opinar.in/'.length && u.endsWith('/')) {
+      u = u.slice(0, -1);
+    }
+    if (seen.has(u)) continue;
+    seen.add(u);
+    urls.push(u);
+  }
+
+  return urls.slice(skipOffset, skipOffset + limit);
+}
+
 async function run() {
   console.log('⚡ Initializing Google Indexing API (Web Search Push)...');
 
-  // Check custom URL arguments
   const args = process.argv.slice(2);
-  const targets = args.length > 0 ? args : DEFAULT_URLS;
+  let targets = [];
+
+  const topGscIdx = args.indexOf('--top-gsc');
+  if (topGscIdx !== -1) {
+    const limit = parseInt(args[topGscIdx + 1], 10) || 50;
+    const offsetIdx = args.indexOf('--offset');
+    const offset = offsetIdx !== -1 ? (parseInt(args[offsetIdx + 1], 10) || 0) : 0;
+    console.log(`🔍 Fetching top ${limit} highest-impression URLs from GSC (offset=${offset})...`);
+    targets = await getTopGscUrls(limit, offset);
+  } else if (args.length > 0) {
+    targets = args;
+  } else {
+    targets = DEFAULT_URLS;
+  }
 
   const auth = new google.auth.GoogleAuth({
     keyFile: KEY_FILE,
@@ -86,6 +139,9 @@ async function run() {
         console.error(`Project: ${PROJECT_ID}`);
         console.error(`👉 Enable it with 1 click here:`);
         console.error(`   https://console.cloud.google.com/apis/library/indexing.googleapis.com?project=${PROJECT_ID}\n`);
+        break;
+      } else if (err.code === 429) {
+        console.error(`⚠️ Daily Google Indexing API quota reached. Stopping cleanly.`);
         break;
       } else if (err.code === 403) {
         console.error(`   Permission error: ${err.message}`);
