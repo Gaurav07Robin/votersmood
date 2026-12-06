@@ -38,6 +38,13 @@ const normalizeStateName = (name) => {
   return historicalStateMap[clean.toLowerCase()] || clean;
 };
 
+const stateToSlug = (stateName) => {
+  if (!stateName) return 'maharashtra';
+  const norm = normalizeStateName(stateName);
+  if (norm === 'Jammu & Kashmir') return 'jammu-and-kashmir';
+  return norm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+};
+
 const formattedLocalLS = (localLokSabhaMetadata || []).map(d => {
   const pw = d.party_wins || d.partyWins || {};
   const incSeats = (pw['INC'] || 0) + (pw['INC(I)'] || 0) + (pw['INC(R)'] || 0);
@@ -88,9 +95,18 @@ export default function ElectionsHub({
   const [activeYearLS, setActiveYearLS] = useState(2024);
   const [historicalData, setHistoricalData] = useState(formattedLocalLS);
   
-  // State Assembly State: Year is primary (default 2024), State is filtered by selected year
+  // State Assembly State: preserve selectedState (especially on /elections/state/<slug> routes)
   const [selectedYearAS, setSelectedYearAS] = useState(initialSelectedYear || 2024);
-  const [selectedState, setSelectedState] = useState(initialSelectedState || 'Maharashtra');
+  const [selectedState, setSelectedState] = useState(() => normalizeStateName(initialSelectedState) || 'Maharashtra');
+
+  useEffect(() => {
+    if (initialSelectedState) {
+      const norm = normalizeStateName(initialSelectedState);
+      if (norm && norm !== selectedState) {
+        setSelectedState(norm);
+      }
+    }
+  }, [initialSelectedState]);
   const [stateElectionData, setStateElectionData] = useState(localStateMetadata || []);
   const [sittingLeaders, setSittingLeaders] = useState([]);
   const [stateTotalLeaders, setStateTotalLeaders] = useState(0);
@@ -100,7 +116,7 @@ export default function ElectionsHub({
     if (electionType === 'ASSEMBLY' && selectedState) {
       let active = true;
       setLoadingLeaders(true);
-      api.getLeaders({ state: selectedState, limit: 12 })
+      api.getLeaders({ state: selectedState === 'Jammu & Kashmir' ? 'Jammu and Kashmir' : selectedState, limit: 12 })
         .then(res => {
           if (!active) return;
           const list = res?.leaders || (Array.isArray(res) ? res : []);
@@ -259,16 +275,22 @@ export default function ElectionsHub({
     return Array.from(statesInYear).sort();
   }, [stateElectionData, selectedYearAS]);
 
-  // If currently selected state didn't have an election in selectedYearAS, auto-pick first available state
+  // Preserve selectedState: if selectedState didn't hold an election in selectedYearAS, switch to its latest election year
   useEffect(() => {
-    if (availableStatesForYear.length > 0) {
-      if (!availableStatesForYear.includes(selectedState)) {
-        const nextState = availableStatesForYear[0];
-        setSelectedState(nextState);
-        onStateChange?.(nextState);
+    if (!selectedState || stateElectionData.length === 0) return;
+    if (availableStatesForYear.length > 0 && !availableStatesForYear.includes(selectedState)) {
+      const targetNorm = normalizeStateName(selectedState).toLowerCase().trim();
+      const stElections = stateElectionData
+        .filter(d => normalizeStateName(d.state || d.State).toLowerCase() === targetNorm)
+        .map(d => d.year || d.Year)
+        .filter(Boolean)
+        .sort((a, b) => b - a);
+      if (stElections.length > 0 && !stElections.includes(selectedYearAS)) {
+        setSelectedYearAS(stElections[0]);
+        onYearChange?.(stElections[0]);
       }
     }
-  }, [availableStatesForYear, selectedState, onStateChange]);
+  }, [selectedState, stateElectionData, availableStatesForYear, selectedYearAS, onYearChange]);
 
   const handleYearSelect = (year) => {
     setSelectedYearAS(year);
@@ -447,7 +469,7 @@ export default function ElectionsHub({
           href={electionType === 'LOK_SABHA' 
             ? 'https://www.opinar.in/elections/lok-sabha'
             : electionType === 'ASSEMBLY'
-            ? `https://www.opinar.in/elections/state/${(selectedState || 'maharashtra').toLowerCase().replace(/\s+/g, '-')}`
+            ? `https://www.opinar.in/elections/state/${stateToSlug(selectedState)}`
             : electionType === 'BY_ELECTION'
             ? 'https://www.opinar.in/elections/by-elections'
             : 'https://www.opinar.in/elections/municipal'} 
@@ -455,7 +477,7 @@ export default function ElectionsHub({
 
         <meta property="og:title" content="Elections Hub | Opinar" />
         <meta property="og:description" content="Explore historical and live election results across India." />
-        <meta property="og:url" content="https://www.opinar.in/elections" />
+        <meta property="og:url" content={electionType === 'LOK_SABHA' ? 'https://www.opinar.in/elections/lok-sabha' : electionType === 'ASSEMBLY' ? `https://www.opinar.in/elections/state/${stateToSlug(selectedState)}` : electionType === 'BY_ELECTION' ? 'https://www.opinar.in/elections/by-elections' : 'https://www.opinar.in/elections/municipal'} />
         <meta property="og:type" content="website" />
       </Helmet>
 
