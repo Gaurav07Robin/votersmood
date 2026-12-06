@@ -209,7 +209,7 @@ function AppContent() {
       setElectionCategory('ASSEMBLY');
       if (state) setLastSelectedState(state);
       setLastSelectedYear(year);
-      const stateSlug = state.toLowerCase().replace(/ /g, '-');
+      const stateSlug = state.replace(/&/g, 'and').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       window.history.pushState({}, '', `/elections/state/${stateSlug}/${year}`);
     }
   };

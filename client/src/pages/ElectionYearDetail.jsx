@@ -12,10 +12,9 @@ import Sun from 'lucide-react/dist/esm/icons/sun';
 import { getPartyColor, getPartySymbol } from '../utils/party_utils';
 import geographyData from '../data/geography.json';
 
-const slugify = (text) => text.toString().toLowerCase().trim()
-  .replace(/\s+/g, '-')
-  .replace(/[^\w\-]+/g, '')
-  .replace(/\-\-+/g, '-');
+const slugify = (text) => text.toString().replace(/&/g, 'and').toLowerCase().trim()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
 
 const cleanName = (n) => (n || '').toLowerCase()
   .replace(/\s*\(sc\)\s*|\s*\(st\)\s*/gi, '')
@@ -213,9 +212,12 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
   }, [districtScopedConstituencies, selectedParty, searchQuery]);
 
   const activeTitle = isLS ? `Lok Sabha ${year}` : `${state || selectedState} Assembly ${year}`;
-  const seoTitle = isLS 
-    ? `Lok Sabha Election Results ${year}: Full Constituency Winners, Party Tally & Margins | Opinar`
-    : `${state || selectedState} Assembly Election Results ${year}: Constituency Winners, Margins & Party Breakdown | Opinar`;
+  const stateLabel = state || selectedState;
+  const seoTitle = isLS
+    ? `Lok Sabha Results ${year}: Seats & Party Tally | Opinar`
+    : (`${stateLabel} Election Results ${year}: Seats | Opinar`.length <= 60
+      ? `${stateLabel} Election Results ${year}: Seats | Opinar`
+      : `${stateLabel} Results ${year} | Opinar`);
   const seoDescription = `Explore official ${year} ${isLS ? 'Lok Sabha parliamentary general election' : (state || selectedState) + ' Vidhan Sabha assembly election'} results across ${scopedConstituencies.length} constituencies. Complete winning candidates, vote shares, runner-ups, and party tallies on Opinar.`;
   const canonicalUrl = isLS
     ? `https://www.opinar.in/elections/lok-sabha/${year}`

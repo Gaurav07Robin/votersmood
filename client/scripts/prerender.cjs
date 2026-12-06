@@ -131,18 +131,79 @@ for (const leader of leaders) {
 const stateNames = Object.keys(leadersByState).sort();
 console.log(`🗺️ Indexed leaders across ${stateNames.length} States & UTs for internal mesh linking.`);
 
+const toStateSlug = (name) => {
+  if (!name) return '';
+  let s = String(name).replace(/_/g, ' ').trim();
+  if (s.toLowerCase() === 'jammu & kashmir' || s.toLowerCase() === 'jammu and kashmir') return 'jammu-and-kashmir';
+  return s.replace(/&/g, 'and').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+};
+
+// Load Lok Sabha & State Assembly election metadata
+let lokSabhaMeta = [];
+let stateElectionMeta = [];
+try {
+  lokSabhaMeta = JSON.parse(fs.readFileSync(path.join(CLIENT_DIR, 'src/data/lok_sabha_metadata.json'), 'utf8'));
+} catch (e) { console.warn('Could not load lok_sabha_metadata.json:', e.message); }
+try {
+  stateElectionMeta = JSON.parse(fs.readFileSync(path.join(CLIENT_DIR, 'src/data/state_elections_metadata.json'), 'utf8'));
+} catch (e) { console.warn('Could not load state_elections_metadata.json:', e.message); }
+
+// Group Lok Sabha elections by year descending
+const lsByYear = {};
+for (const d of lokSabhaMeta) {
+  const y = d.year || d.Year;
+  if (!y) continue;
+  const total = d.totalSeats || d.total_seats || 543;
+  if (!lsByYear[y] || (lsByYear[y].totalSeats || lsByYear[y].total_seats || 0) < total) {
+    lsByYear[y] = d;
+  }
+}
+const lsElections = Object.values(lsByYear).sort((a, b) => (b.year || b.Year) - (a.year || a.Year));
+
+// Deduplicate State Assembly elections by (stateSlug, year)
+const stateElecMap = {};
+const stateElecYearsBySlug = {};
+for (const d of stateElectionMeta) {
+  const y = d.year || d.Year;
+  const rawState = d.state || d.State;
+  if (!y || !rawState) continue;
+  const slug = toStateSlug(rawState);
+  const key = `${slug}::${y}`;
+  const total = d.totalSeats || d.total_seats || 0;
+  if (!stateElecMap[key] || (stateElecMap[key].totalSeats || stateElecMap[key].total_seats || 0) < total) {
+    stateElecMap[key] = { ...d, cleanState: rawState.replace(/_/g, ' ').trim(), cleanSlug: slug, year: y, total };
+  }
+}
+const stateElections = Object.values(stateElecMap).sort((a, b) => b.year - a.year || a.cleanState.localeCompare(b.cleanState));
+for (const se of stateElections) {
+  if (!stateElecYearsBySlug[se.cleanSlug]) stateElecYearsBySlug[se.cleanSlug] = [];
+  stateElecYearsBySlug[se.cleanSlug].push(se);
+}
+
 // ========================================================
 // 2. CORE PLATFORM HUBS
 // ========================================================
 
 // Generate State Assembly Directory Links for /elections/state
 const stateHubGridHtml = stateNames.map(st => {
-  const stSlug = st.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const stSlug = toStateSlug(st);
   const count = leadersByState[st].length;
   return `
     <a href="https://www.opinar.in/elections/state/${stSlug}" style="display: block; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; text-decoration: none; color: #0f172a; transition: all 0.15s ease;">
       <div style="font-weight: 700; font-size: 15px; color: #0284c7; margin-bottom: 4px;">${st}</div>
       <div style="font-size: 13px; color: #64748b;">${count} Elected Representatives &rarr;</div>
+    </a>`;
+}).join('\n');
+
+const lsYearsGridHtml = lsElections.map(d => {
+  const y = d.year || d.Year;
+  const total = d.totalSeats || d.total_seats || 543;
+  const pw = d.partyWins || d.party_wins || {};
+  const topP = Object.entries(pw).filter(([p]) => p !== 'Others').sort((a, b) => b[1] - a[1])[0];
+  return `
+    <a href="https://www.opinar.in/elections/lok-sabha/${y}" style="display: block; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; text-decoration: none; color: #0f172a;">
+      <div style="font-weight: 800; font-size: 18px; color: #0284c7;">Lok Sabha ${y}</div>
+      <div style="font-size: 13px; color: #475569; margin-top: 4px;">${total} Seats${topP ? ` • Winner: ${escapeAttr(topP[0])} (${topP[1]})` : ''}</div>
     </a>`;
 }).join('\n');
 
@@ -217,6 +278,10 @@ const coreRoutes = [
             Explore comprehensive historical results across all 18 Indian General Elections. From the 1st Lok Sabha under Jawaharlal Nehru in 1952 to the 18th Lok Sabha under Narendra Modi in 2024.
           </p>
         </header>
+        <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Browse All 18 General Elections by Year</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;">
+          ${lsYearsGridHtml}
+        </div>
       </div>`
   },
   {
@@ -302,10 +367,16 @@ let stateHubCount = 0;
 const stateUrlsForSitemap = [];
 
 for (const stateName of stateNames) {
-  const stateSlug = stateName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const stateSlug = toStateSlug(stateName);
   const stateLeaders = leadersByState[stateName] || [];
   const stateCanonical = `https://www.opinar.in/elections/state/${stateSlug}`;
   stateUrlsForSitemap.push(stateCanonical);
+  const stHistoryYears = stateElecYearsBySlug[stateSlug] || [];
+  const stateYearsHtml = stHistoryYears.length > 0 ? `
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">${escapeAttr(stateName)} Assembly Elections by Year</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px;">
+        ${stHistoryYears.map(sy => `<a href="https://www.opinar.in/elections/state/${stateSlug}/${sy.year}" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #0284c7; text-decoration: none;">${sy.year} Results (${sy.total} seats)</a>`).join('')}
+      </div>` : '';
 
   const stateMlaCardsHtml = stateLeaders.map(l => {
     const photo = l.profilePhoto || l.photoURL || 'https://www.opinar.in/og-image.jpg';
@@ -346,6 +417,7 @@ for (const stateName of stateNames) {
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 32px;">
         ${stateMlaCardsHtml}
       </div>
+      ${stateYearsHtml}
 
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 24px;">
         <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Frequently Asked Questions</h3>
@@ -423,7 +495,7 @@ for (const leader of leaders) {
   const party = leader.party || 'Independent';
   const constituency = leader.constituency || 'Constituency';
   const state = leader.state || 'India';
-  const stateSlug = state.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const stateSlug = toStateSlug(state);
   const roleTag = leader.type === 'MP_LS' || leader.repType === 'MP' ? 'MP' : 'MLA';
   const portfolio = leader.portfolio || (roleTag === 'MP' ? 'Member of Parliament (Lok Sabha)' : 'Member of Legislative Assembly');
   const photo = leader.profilePhoto || leader.photoURL || 'https://www.opinar.in/og-image.jpg';
@@ -725,7 +797,213 @@ for (const leader of leaders) {
   leaderCount++;
 }
 
-// Generate sitemap-states.xml
+// ========================================================
+// 5. YEAR-BY-YEAR ELECTION RESULT PAGES (LOK SABHA & STATES)
+// ========================================================
+const electionUrlsForSitemap = [];
+let electionYearPageCount = 0;
+
+function renderPartyTallyTable(partyWins, totalSeats) {
+  const entries = Object.entries(partyWins || {})
+    .filter(([, seats]) => seats > 0)
+    .sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) return '';
+  return `
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Party-Wise Seat Breakdown (${totalSeats} Total Seats)</h2>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
+            <th style="padding: 8px 12px;">Rank</th>
+            <th style="padding: 8px 12px;">Political Party</th>
+            <th style="padding: 8px 12px;">Seats Won</th>
+            <th style="padding: 8px 12px;">Seat Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${entries.map(([p, s], idx) => `
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+              <td style="padding: 10px 12px; color: #64748b; font-weight: 600;">#${idx + 1}</td>
+              <td style="padding: 10px 12px; font-weight: 700; color: #0f172a;">${escapeAttr(p)}</td>
+              <td style="padding: 10px 12px; font-weight: 700; color: #0284c7;">${s}</td>
+              <td style="padding: 10px 12px; color: #475569;">${((s / Math.max(1, totalSeats)) * 100).toFixed(1)}%</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </section>`;
+}
+
+// 5A. Lok Sabha Year Pages (18 General Elections: 1952 - 2024)
+for (const d of lsElections) {
+  const y = d.year || d.Year;
+  const total = d.totalSeats || d.total_seats || 543;
+  const pw = d.partyWins || d.party_wins || {};
+  const sortedParties = Object.entries(pw).filter(([p, s]) => s > 0 && p !== 'Others').sort((a, b) => b[1] - a[1]);
+  const top3Str = sortedParties.slice(0, 3).map(([p, s]) => `${p} ${s}`).join(', ');
+  const winnerParty = sortedParties[0]?.[0] || 'Leading Party';
+  const winnerSeats = sortedParties[0]?.[1] || 0;
+
+  const canonical = `https://www.opinar.in/elections/lok-sabha/${y}`;
+  electionUrlsForSitemap.push({ url: canonical, priority: y >= 2014 ? '0.9' : '0.8' });
+
+  const title = `Lok Sabha Results ${y}: Seats & Party Tally | Opinar`;
+  const rawDesc = `${y} Lok Sabha election results (${total} seats): ${top3Str}. View full party seat breakdown, vote shares & constituency winners on Opinar.`;
+  const description = rawDesc.length <= 155 ? rawDesc : `${rawDesc.slice(0, 152).replace(/\s+\S*$/, '')}.`;
+  const keywords = `Lok Sabha election results ${y}, ${y} general election India, ${y} Lok Sabha party tally, ${y} election winner, ${y} parliament seats breakdown`;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.opinar.in/" },
+          { "@type": "ListItem", "position": 2, "name": "Elections", "item": "https://www.opinar.in/elections" },
+          { "@type": "ListItem", "position": 3, "name": "Lok Sabha", "item": "https://www.opinar.in/elections/lok-sabha" },
+          { "@type": "ListItem", "position": 4, "name": `${y} Results`, "item": canonical }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": `Which party won the most seats in the ${y} Lok Sabha election?`,
+            "acceptedAnswer": { "@type": "Answer", "text": `${winnerParty} won the highest number of seats (${winnerSeats} out of ${total}) in the ${y} Indian General Election.` }
+          },
+          {
+            "@type": "Question",
+            "name": `What was the total seat count in Lok Sabha ${y}?`,
+            "acceptedAnswer": { "@type": "Answer", "text": `A total of ${total} parliamentary constituencies were contested in the ${y} Lok Sabha General Election.` }
+          }
+        ]
+      }
+    ]
+  };
+
+  const otherLsYears = lsElections.filter(x => (x.year || x.Year) !== y).slice(0, 8);
+  const bodyHtml = `
+    <div style="max-width: 1000px; margin: 0 auto; padding: 32px 24px; font-family: Inter, -apple-system, sans-serif;">
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
+        <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
+        <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
+        <a href="https://www.opinar.in/elections/lok-sabha" style="color: #0284c7; text-decoration: none;">Lok Sabha</a> &gt; 
+        <span style="color: #0f172a; font-weight: 600;">${y} Results</span>
+      </nav>
+      <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+        <div style="font-size: 11px; font-weight: 800; color: #0284c7; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Indian General Election Archive</div>
+        <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">Lok Sabha General Election Results ${y}</h1>
+        <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+          Verified national results for the <strong>${y} Lok Sabha General Election</strong> across <strong>${total}</strong> parliamentary seats${top3Str ? `: ${escapeAttr(top3Str)}` : ''}.
+        </p>
+      </header>
+      ${renderPartyTallyTable(pw, total)}
+      <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+        <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Other Lok Sabha General Elections</h3>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          ${otherLsYears.map(o => `<a href="https://www.opinar.in/elections/lok-sabha/${o.year || o.Year}" style="padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0284c7; font-weight: 700; font-size: 13px;">Lok Sabha ${o.year || o.Year}</a>`).join('')}
+        </div>
+      </section>
+    </div>`;
+
+  writeRoute(`elections/lok-sabha/${y}`, { title, description, keywords, canonical, schema, bodyHtml });
+  writeRoute(`election/lok-sabha/${y}`, { title, description, keywords, canonical, schema, bodyHtml });
+  electionYearPageCount += 2;
+}
+
+// 5B. State Assembly Year Pages (393 historical & current Vidhan Sabha elections)
+for (const se of stateElections) {
+  const { cleanState, cleanSlug, year: y, total } = se;
+  const pw = se.partyWins || se.party_wins || {};
+  const sortedParties = Object.entries(pw).filter(([p, s]) => s > 0 && p !== 'Others').sort((a, b) => b[1] - a[1]);
+  const top3Str = sortedParties.slice(0, 3).map(([p, s]) => `${p} ${s}`).join(', ');
+  const winnerParty = sortedParties[0]?.[0] || 'Leading Party';
+  const winnerSeats = sortedParties[0]?.[1] || 0;
+
+  const stateCanonical = `https://www.opinar.in/elections/state/${cleanSlug}`;
+  const canonical = `${stateCanonical}/${y}`;
+  electionUrlsForSitemap.push({ url: canonical, priority: y >= 2021 ? '0.9' : '0.7' });
+
+  const t1 = `${cleanState} Election Results ${y}: Seats | Opinar`;
+  const t2 = `${cleanState} Results ${y}: Seat Tally | Opinar`;
+  const title = t1.length <= 60 ? t1 : t2.length <= 60 ? t2 : `${cleanState} Vidhan Sabha ${y}`;
+  const rawDesc = `${y} ${cleanState} Vidhan Sabha election results (${total} seats): ${top3Str || 'complete seat breakdown'}. View party tally & sitting MLAs on Opinar.`;
+  const description = rawDesc.length <= 155 ? rawDesc : `${rawDesc.slice(0, 152).replace(/\s+\S*$/, '')}.`;
+  const keywords = `${cleanState} election results ${y}, ${cleanState} Vidhan Sabha ${y}, ${cleanState} assembly seats ${y}, who won ${cleanState} ${y} election, ${cleanState} MLA list ${y}`;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.opinar.in/" },
+          { "@type": "ListItem", "position": 2, "name": "Elections", "item": "https://www.opinar.in/elections" },
+          { "@type": "ListItem", "position": 3, "name": cleanState, "item": stateCanonical },
+          { "@type": "ListItem", "position": 4, "name": `${y} Results`, "item": canonical }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": `Which party won the ${y} ${cleanState} Assembly election?`,
+            "acceptedAnswer": { "@type": "Answer", "text": `${winnerParty} won ${winnerSeats} out of ${total} seats in the ${y} ${cleanState} Vidhan Sabha election.` }
+          },
+          {
+            "@type": "Question",
+            "name": `How many Vidhan Sabha seats were in ${cleanState} in ${y}?`,
+            "acceptedAnswer": { "@type": "Answer", "text": `The ${y} ${cleanState} Legislative Assembly election covered ${total} constituencies.` }
+          }
+        ]
+      }
+    ]
+  };
+
+  const siblingYears = (stateElecYearsBySlug[cleanSlug] || []).filter(o => o.year !== y).slice(0, 10);
+  const stLeaders = (leadersByState[cleanState] || leadersByState[cleanState === 'Jammu & Kashmir' ? 'Jammu and Kashmir' : cleanState] || []).slice(0, 8);
+  const bodyHtml = `
+    <div style="max-width: 1000px; margin: 0 auto; padding: 32px 24px; font-family: Inter, -apple-system, sans-serif;">
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
+        <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
+        <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
+        <a href="https://www.opinar.in/elections/state" style="color: #0284c7; text-decoration: none;">State Assembly</a> &gt; 
+        <a href="${stateCanonical}" style="color: #0284c7; text-decoration: none;">${escapeAttr(cleanState)}</a> &gt; 
+        <span style="color: #0f172a; font-weight: 600;">${y}</span>
+      </nav>
+      <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+        <div style="font-size: 11px; font-weight: 800; color: #0284c7; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">State Legislative Assembly Archive</div>
+        <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">${escapeAttr(cleanState)} Assembly Election Results ${y}</h1>
+        <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+          Official party-wise seat tally for the <strong>${y} ${escapeAttr(cleanState)} Vidhan Sabha election</strong> (${total} seats)${top3Str ? `: ${escapeAttr(top3Str)}` : ''}.
+        </p>
+      </header>
+      ${renderPartyTallyTable(pw, total)}
+      ${siblingYears.length > 0 ? `
+        <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Other ${escapeAttr(cleanState)} Elections</h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            ${siblingYears.map(o => `<a href="https://www.opinar.in/elections/state/${cleanSlug}/${o.year}" style="padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0284c7; font-weight: 700; font-size: 13px;">${escapeAttr(cleanState)} ${o.year}</a>`).join('')}
+          </div>
+        </section>` : ''}
+      ${stLeaders.length > 0 ? `
+        <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Current Sitting MLAs of ${escapeAttr(cleanState)}</h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            ${stLeaders.map(l => `<a href="https://www.opinar.in/directory/${l.id}" style="padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 13px;">${escapeAttr(l.name)} (${escapeAttr(l.party || 'IND')}) - ${escapeAttr(l.constituency || '')}</a>`).join('')}
+          </div>
+        </section>` : ''}
+    </div>`;
+
+  writeRoute(`elections/state/${cleanSlug}/${y}`, { title, description, keywords, canonical, schema, bodyHtml });
+  writeRoute(`election/state/${cleanSlug}/${y}`, { title, description, keywords, canonical, schema, bodyHtml });
+  electionYearPageCount += 2;
+}
+console.log(`🗳️ Pre-rendered ${electionYearPageCount} year-by-year Lok Sabha & State Assembly pages.`);
+
+// Generate sitemap-states.xml & sitemap-elections.xml
 const todayIso = new Date().toISOString().split('T')[0];
 const sitemapStatesXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -737,13 +1015,30 @@ ${stateUrlsForSitemap.map(u => `  <url>
   </url>`).join('\n')}
 </urlset>`;
 
+const sitemapElectionsXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${electionUrlsForSitemap.map(item => `  <url>
+    <loc>${item.url}</loc>
+    <lastmod>${todayIso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>${item.priority}</priority>
+  </url>`).join('\n')}
+</urlset>`;
+
 const publicStatesSitemap = path.join(CLIENT_DIR, 'public/sitemap-states.xml');
 const distStatesSitemap = path.join(DIST_DIR, 'sitemap-states.xml');
 fs.writeFileSync(publicStatesSitemap, sitemapStatesXml, 'utf8');
 if (fs.existsSync(DIST_DIR)) {
   fs.writeFileSync(distStatesSitemap, sitemapStatesXml, 'utf8');
 }
-console.log(`🗺️ Generated sitemap-states.xml with ${stateUrlsForSitemap.length} State Hub URLs.`);
+
+const publicElectionsSitemap = path.join(CLIENT_DIR, 'public/sitemap-elections.xml');
+const distElectionsSitemap = path.join(DIST_DIR, 'sitemap-elections.xml');
+fs.writeFileSync(publicElectionsSitemap, sitemapElectionsXml, 'utf8');
+if (fs.existsSync(DIST_DIR)) {
+  fs.writeFileSync(distElectionsSitemap, sitemapElectionsXml, 'utf8');
+}
+console.log(`🗺️ Generated sitemap-states.xml (${stateUrlsForSitemap.length}) & sitemap-elections.xml (${electionUrlsForSitemap.length}).`);
 
 const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-console.log(`🎉 SSG Pre-Rendering Complete! Generated ${allCoreRoutes.length + (stateHubCount * 2) + leaderCount} static HTML files in ${duration}s.`);
+console.log(`🎉 SSG Pre-Rendering Complete! Generated ${allCoreRoutes.length + (stateHubCount * 2) + leaderCount + electionYearPageCount} static HTML files in ${duration}s.`);

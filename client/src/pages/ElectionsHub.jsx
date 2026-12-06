@@ -41,8 +41,7 @@ const normalizeStateName = (name) => {
 const stateToSlug = (stateName) => {
   if (!stateName) return 'maharashtra';
   const norm = normalizeStateName(stateName);
-  if (norm === 'Jammu & Kashmir') return 'jammu-and-kashmir';
-  return norm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return norm.replace(/&/g, 'and').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 };
 
 const formattedLocalLS = (localLokSabhaMetadata || []).map(d => {

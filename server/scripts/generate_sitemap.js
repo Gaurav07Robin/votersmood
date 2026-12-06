@@ -36,11 +36,17 @@ coreXml += `</urlset>`;
 fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap-core.xml'), coreXml, 'utf8');
 
 // Collect State Hubs from leaders
+const toStateSlug = (st) => {
+  const s = String(st || '').replace(/_/g, ' ').trim();
+  if (s.toLowerCase() === 'jammu & kashmir' || s.toLowerCase() === 'jammu and kashmir') return 'jammu-and-kashmir';
+  return s.replace(/&/g, 'and').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+};
+
 const stateSlugs = Array.from(new Set(
   leaders
     .map(l => l.state)
     .filter(Boolean)
-    .map(st => st.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
+    .map(toStateSlug)
 )).sort();
 
 let statesXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
@@ -107,6 +113,10 @@ const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
   </sitemap>
   <sitemap>
     <loc>${DOMAIN}/sitemap-states.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${DOMAIN}/sitemap-elections.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>

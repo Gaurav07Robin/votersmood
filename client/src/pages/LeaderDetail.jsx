@@ -199,7 +199,7 @@ export default function LeaderDetail({ leaderId, onBack }) {
                   "itemListElement": [
                     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.opinar.in/" },
                     { "@type": "ListItem", "position": 2, "name": "Directory", "item": "https://www.opinar.in/directory" },
-                    { "@type": "ListItem", "position": 3, "name": leader.state || "State", "item": `https://www.opinar.in/elections/state/${(leader.state || 'india').toLowerCase().replace(/[^a-z0-9]+/g, '-')}` },
+                    { "@type": "ListItem", "position": 3, "name": leader.state || "State", "item": `https://www.opinar.in/elections/state/${(leader.state || 'india').replace(/&/g, 'and').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` },
                     { "@type": "ListItem", "position": 4, "name": `${leader.name} (${leader.party || 'Leader'})`, "item": `https://www.opinar.in/directory/${leader.id}` }
                   ]
                 },
