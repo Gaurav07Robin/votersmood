@@ -18,6 +18,47 @@ const CATEGORIES = [
   'Other'
 ];
 
+const buildLeaderSeo = (leaderData) => {
+  if (!leaderData?.name) {
+    return {
+      title: 'Leader Profile | Opinar',
+      desc: 'Track elected representative performance and citizen open questions on Opinar.'
+    };
+  }
+  const roleTag = leaderData.type === 'MP_LS' || leaderData.repType === 'MP' ? 'MP' : 'MLA';
+  const rawParty = (leaderData.party || 'IND').trim();
+  const shortParty = rawParty.toUpperCase() === 'INDEPENDENT' ? 'IND' : rawParty;
+  const constRaw = leaderData.constituency || '';
+  const constClean = constRaw.replace(/\s*\((SC|ST)\)\s*$/i, '').trim() || constRaw;
+  const statePart = leaderData.state ? `, ${leaderData.state}` : '';
+
+  let title;
+  if (!constClean || constClean === 'Constituency') {
+    const t = `${leaderData.name} (${shortParty}) ${roleTag} | Opinar`;
+    title = t.length <= 60 ? t : `${leaderData.name} (${shortParty}) ${roleTag}`;
+  } else {
+    const t1 = `${constClean} ${roleTag}: ${leaderData.name} (${shortParty}) | Opinar`;
+    const t2 = `${constClean} ${roleTag}: ${leaderData.name} (${shortParty})`;
+    const t3 = `${constClean} ${roleTag}: ${leaderData.name}`;
+    title = t1.length <= 60 ? t1 : t2.length <= 60 ? t2 : t3.length <= 60 ? t3 : `${t3.slice(0, 57)}...`;
+  }
+
+  const statusLower = (leaderData.status || 'Active').toLowerCase();
+  const standingLabel = statusLower === 'active' ? 'current' : statusLower === 'deceased' ? 'former' : statusLower;
+  const ageSnippet = leaderData.age ? `, age ${leaderData.age}` : '';
+  const yearSnippet = leaderData.electionYear ? ` (elected ${leaderData.electionYear})` : '';
+  const eduSnippet = leaderData.education ? ` ${leaderData.education}.` : '';
+  const fullWithEdu = constRaw
+    ? `${leaderData.name} (${shortParty}${ageSnippet}) is the ${standingLabel} ${roleTag} of ${constRaw}${statePart}${yearSnippet}.${eduSnippet} View career & record on Opinar.`
+    : `${leaderData.name} (${shortParty}${ageSnippet}) represents${statePart || ' India'} as an elected ${roleTag}${yearSnippet}. View career & record on Opinar.`;
+  const compactNoEdu = constRaw
+    ? `${leaderData.name} (${shortParty}${ageSnippet}) is the ${standingLabel} ${roleTag} of ${constRaw}${statePart}${yearSnippet}. View career & public record on Opinar.`
+    : `${leaderData.name} (${shortParty}${ageSnippet}) represents${statePart || ' India'} as an elected ${roleTag}${yearSnippet}. View profile on Opinar.`;
+  const desc = fullWithEdu.length <= 155 ? fullWithEdu : compactNoEdu.length <= 155 ? compactNoEdu : `${compactNoEdu.slice(0, 152).replace(/\s+\S*$/, '')}.`;
+
+  return { title, desc };
+};
+
 export default function LeaderDetail({ leaderId, onBack }) {
   const [leader, setLeader] = useState(null);
   const [questions, setQuestions] = useState([]);
@@ -53,18 +94,7 @@ export default function LeaderDetail({ leaderId, onBack }) {
           }
 
           if (leaderData?.name) {
-            const roleTag = leaderData.type === 'MP_LS' || leaderData.repType === 'MP' ? 'MP' : 'MLA';
-            const partyBadge = leaderData.party ? `(${leaderData.party})` : '';
-            const constPart = leaderData.constituency ? `${leaderData.constituency}` : '';
-            const statePart = leaderData.state ? `, ${leaderData.state}` : '';
-
-            // High-CTR Front-Loaded Constituency Title & Description
-            const pageTitle = leaderData.constituency 
-              ? `${leaderData.constituency} ${roleTag}: ${leaderData.name} ${partyBadge} — Track Record, Margin & Bio | Opinar`
-              : `${leaderData.name} ${partyBadge} ${roleTag}: Track Record & Bio | Opinar`;
-            const pageDesc = leaderData.constituency
-              ? `Who is the current ${roleTag} of ${leaderData.constituency}? ${leaderData.name} ${partyBadge} represents ${leaderData.constituency}${statePart}. View verified election track record, vote margin, and citizen debates on Opinar.`
-              : `Explore ${leaderData.name} ${partyBadge}, elected ${roleTag}${statePart}. View verified election track record and legislative performance on Opinar.`;
+            const { title: pageTitle, desc: pageDesc } = buildLeaderSeo(leaderData);
             
             // 2. Update Document Title
             document.title = pageTitle;
@@ -126,20 +156,7 @@ export default function LeaderDetail({ leaderId, onBack }) {
   const photoUrl = leader?.profilePhoto || leader?.profilePhotoUrl || leader?.photoURL;
 
   const roleLabel = leader?.type === 'MP_LS' || leader?.repType === 'MP' ? 'MP' : 'MLA';
-  const partyBadge = leader?.party ? `(${leader.party})` : '';
-  const constPart = leader?.constituency ? `${leader.constituency}` : '';
-  const statePart = leader?.state ? `, ${leader.state}` : '';
-  const highCtrTitle = leader?.name && leader?.constituency
-    ? `${leader.constituency} ${roleLabel}: ${leader.name} ${partyBadge} — Track Record, Margin & Bio | Opinar`
-    : leader?.name
-    ? `${leader.name} ${partyBadge} ${roleLabel}: Track Record & Bio | Opinar`
-    : 'Leader Profile | Opinar';
-
-  const highCtrDesc = leader?.name && leader?.constituency
-    ? `Who is the current ${roleLabel} of ${leader.constituency}? ${leader.name} ${partyBadge} represents ${leader.constituency}${statePart}. View verified election track record, vote margin, and citizen debates on Opinar.`
-    : leader?.name
-    ? `Explore ${leader.name} ${partyBadge}, elected ${roleLabel}${statePart}. View verified election track record and legislative performance on Opinar.`
-    : 'Track leader performance on Opinar.';
+  const { title: highCtrTitle, desc: highCtrDesc } = buildLeaderSeo(leader);
 
   return (
     <div className="container page-main-container" style={{ padding: '32px 24px', maxWidth: '1000px' }}>
@@ -182,7 +199,7 @@ export default function LeaderDetail({ leaderId, onBack }) {
                   "itemListElement": [
                     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.opinar.in/" },
                     { "@type": "ListItem", "position": 2, "name": "Directory", "item": "https://www.opinar.in/directory" },
-                    { "@type": "ListItem", "position": 3, "name": leader.state || "State", "item": `https://www.opinar.in/directory?state=${encodeURIComponent(leader.state || '')}` },
+                    { "@type": "ListItem", "position": 3, "name": leader.state || "State", "item": `https://www.opinar.in/elections/state/${(leader.state || 'india').toLowerCase().replace(/[^a-z0-9]+/g, '-')}` },
                     { "@type": "ListItem", "position": 4, "name": `${leader.name} (${leader.party || 'Leader'})`, "item": `https://www.opinar.in/directory/${leader.id}` }
                   ]
                 },

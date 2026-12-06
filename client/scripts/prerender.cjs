@@ -12,6 +12,12 @@ if (!fs.existsSync(TEMPLATE_PATH)) {
 
 const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
 
+const escapeAttr = (str) => String(str || '')
+  .replace(/&/g, '&amp;')
+  .replace(/"/g, '&quot;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
 // Helper to write static index.html into a directory
 function writeRoute(routePath, { title, description, keywords, canonical, ogImage, schema, bodyHtml }) {
   const targetDir = path.join(DIST_DIR, routePath);
@@ -19,9 +25,11 @@ function writeRoute(routePath, { title, description, keywords, canonical, ogImag
 
   let html = template;
 
-  // Replace Title
+  // Replace Title & <meta name="title">
   if (title) {
-    html = html.replace(/<title>[^<]*<\/title>/i, `<title>${title}</title>`);
+    const safeTitle = escapeAttr(title);
+    html = html.replace(/<title>[^<]*<\/title>/i, `<title>${safeTitle}</title>`);
+    html = html.replace(/<meta name="title"[^>]*>/i, `<meta name="title" content="${safeTitle}" />`);
   }
 
   // Replace Canonical
@@ -35,15 +43,16 @@ function writeRoute(routePath, { title, description, keywords, canonical, ogImag
 
   // Replace or inject Description
   if (description) {
-    const descTag = `<meta name="description" content="${description}" />`;
+    const safeDesc = escapeAttr(description);
+    const descTag = `<meta name="description" content="${safeDesc}" />`;
     html = html.replace(/<meta name="description"[^>]*>/i, descTag);
-    html = html.replace(/<meta property="og:description"[^>]*>/i, `<meta property="og:description" content="${description}" />`);
-    html = html.replace(/<meta property="twitter:description"[^>]*>/i, `<meta property="twitter:description" content="${description}" />`);
+    html = html.replace(/<meta property="og:description"[^>]*>/i, `<meta property="og:description" content="${safeDesc}" />`);
+    html = html.replace(/<meta property="twitter:description"[^>]*>/i, `<meta property="twitter:description" content="${safeDesc}" />`);
   }
 
   // Replace or inject Keywords
   if (keywords) {
-    const kwTag = `<meta name="keywords" content="${keywords}" />`;
+    const kwTag = `<meta name="keywords" content="${escapeAttr(keywords)}" />`;
     if (html.includes('<meta name="keywords"')) {
       html = html.replace(/<meta name="keywords"[^>]*>/i, kwTag);
     } else {
@@ -53,8 +62,9 @@ function writeRoute(routePath, { title, description, keywords, canonical, ogImag
 
   // Replace OG & Twitter Title
   if (title) {
-    html = html.replace(/<meta property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`);
-    html = html.replace(/<meta property="twitter:title"[^>]*>/i, `<meta property="twitter:title" content="${title}" />`);
+    const safeTitle = escapeAttr(title);
+    html = html.replace(/<meta property="og:title"[^>]*>/i, `<meta property="og:title" content="${safeTitle}" />`);
+    html = html.replace(/<meta property="twitter:title"[^>]*>/i, `<meta property="twitter:title" content="${safeTitle}" />`);
   }
 
   // Replace OG & Twitter Image
@@ -105,12 +115,18 @@ for (const loc of cacheLocations) {
   }
 }
 
-// Index leaders by state for internal PageRank linking mesh
+// Index leaders by state & district for balanced internal PageRank linking mesh
 const leadersByState = {};
+const leadersByDistrict = {};
 for (const leader of leaders) {
   if (!leader || !leader.state) continue;
   if (!leadersByState[leader.state]) leadersByState[leader.state] = [];
   leadersByState[leader.state].push(leader);
+  if (leader.district) {
+    const distKey = `${leader.state}::${leader.district}`;
+    if (!leadersByDistrict[distKey]) leadersByDistrict[distKey] = [];
+    leadersByDistrict[distKey].push(leader);
+  }
 }
 const stateNames = Object.keys(leadersByState).sort();
 console.log(`🗺️ Indexed leaders across ${stateNames.length} States & UTs for internal mesh linking.`);
@@ -412,23 +428,93 @@ for (const leader of leaders) {
   const portfolio = leader.portfolio || (roleTag === 'MP' ? 'Member of Parliament (Lok Sabha)' : 'Member of Legislative Assembly');
   const photo = leader.profilePhoto || leader.photoURL || 'https://www.opinar.in/og-image.jpg';
 
-  // High-CTR Front-Loaded Constituency Title (Captures both Name and "[Constituency] MLA" queries)
+  // Non-truncated High-CTR Title (<= 60 chars, Front-Loaded Constituency)
+  const shortParty = party.toUpperCase() === 'INDEPENDENT' ? 'IND' : party;
   const isGenericConst = !constituency || constituency === 'Constituency';
-  const title = isGenericConst
-    ? `${name} (${party}) ${roleTag}: Election Track Record, Bio & Contact | Opinar`
-    : `${constituency} ${roleTag}: ${name} (${party}) — Track Record, Margin & Bio | Opinar`;
-  const description = isGenericConst
-    ? `Explore ${name} (${party}), elected ${roleTag} representing ${state}. View verified election track record, legislative history, and citizen debates on Opinar.`
-    : `Who is the current ${roleTag} of ${constituency}? ${name} (${party}) represents ${constituency}, ${state}. View verified election track record, vote margin, and citizen debates on Opinar.`;
+  const constClean = constituency.replace(/\s*\((SC|ST)\)\s*$/i, '').trim() || constituency;
+  let title;
+  if (isGenericConst) {
+    const t = `${name} (${shortParty}) ${roleTag} | Opinar`;
+    title = t.length <= 60 ? t : `${name} (${shortParty}) ${roleTag}`;
+  } else {
+    const t1 = `${constClean} ${roleTag}: ${name} (${shortParty}) | Opinar`;
+    const t2 = `${constClean} ${roleTag}: ${name} (${shortParty})`;
+    const t3 = `${constClean} ${roleTag}: ${name}`;
+    title = t1.length <= 60 ? t1 : t2.length <= 60 ? t2 : t3.length <= 60 ? t3 : `${t3.slice(0, 57)}...`;
+  }
+
+  // Factual Direct-Answer Meta Description (<= 155 chars, zero awkward truncation)
+  const statusLower = (leader.status || 'Active').toLowerCase();
+  const standingLabel = statusLower === 'active' ? 'current' : statusLower === 'deceased' ? 'former' : statusLower;
+  const ageSnippet = leader.age ? `, age ${leader.age}` : '';
+  const yearSnippet = leader.electionYear ? ` (elected ${leader.electionYear})` : '';
+  const eduSnippet = leader.education ? ` ${leader.education}.` : '';
+  const fullWithEdu = isGenericConst
+    ? `${name} (${shortParty}${ageSnippet}) represents ${state} as an elected ${roleTag}${yearSnippet}. View career & record on Opinar.`
+    : `${name} (${shortParty}${ageSnippet}) is the ${standingLabel} ${roleTag} of ${constituency}, ${state}${yearSnippet}.${eduSnippet} View career & record on Opinar.`;
+  const compactNoEdu = isGenericConst
+    ? `${name} (${shortParty}${ageSnippet}) represents ${state} as an elected ${roleTag}${yearSnippet}. View profile on Opinar.`
+    : `${name} (${shortParty}${ageSnippet}) is the ${standingLabel} ${roleTag} of ${constituency}, ${state}${yearSnippet}. View career & public record on Opinar.`;
+  const description = fullWithEdu.length <= 155 ? fullWithEdu : compactNoEdu.length <= 155 ? compactNoEdu : `${compactNoEdu.slice(0, 152).replace(/\s+\S*$/, '')}.`;
+
   const keywords = `${constituency} ${roleTag}, ${roleTag} of ${constituency}, who is ${constituency} ${roleTag}, ${name}, ${name} ${party}, ${name} ${constituency}, ${name} MLA, ${name} MP, ${constituency} election result, ask question to ${name}, ${name} bio`;
   const canonical = `https://www.opinar.in/directory/${slug}`;
 
-  // Find 5 peer representatives from the same state for internal PageRank flow
-  const peers = (leadersByState[state] || [])
-    .filter(p => p.id !== slug)
-    .slice(0, 5);
+  // Balanced Internal PageRank Mesh: same-district peers + wrap-around state neighbors around this leader's index
+  const statePool = leadersByState[state] || [];
+  const selfIdx = statePool.findIndex(p => p.id === slug);
+  const distKey = leader.district ? `${state}::${leader.district}` : null;
+  const distPool = (distKey && leadersByDistrict[distKey]) ? leadersByDistrict[distKey].filter(p => p.id !== slug) : [];
+  const peers = [];
+  const seenPeerIds = new Set([slug]);
+
+  for (const dp of distPool) {
+    if (peers.length >= 3) break;
+    if (!seenPeerIds.has(dp.id)) {
+      peers.push(dp);
+      seenPeerIds.add(dp.id);
+    }
+  }
+  if (statePool.length > 1 && selfIdx !== -1) {
+    for (let offset = 1; offset < statePool.length && peers.length < 7; offset++) {
+      const candidate = statePool[(selfIdx + offset) % statePool.length];
+      if (candidate && !seenPeerIds.has(candidate.id)) {
+        peers.push(candidate);
+        seenPeerIds.add(candidate.id);
+      }
+    }
+  }
 
   const stateHubUrl = `https://www.opinar.in/elections/state/${stateSlug}`;
+  const careerMilestones = Array.isArray(leader.careerTimeline) ? leader.careerTimeline : [];
+  const latestMilestone = careerMilestones.length > 0 ? careerMilestones[careerMilestones.length - 1] : null;
+  const bioFactsAnswer = [
+    leader.age ? `Age: ${leader.age}` : null,
+    leader.education ? `Education: ${leader.education}` : null,
+    leader.district ? `District: ${leader.district}` : null,
+    leader.electionYear ? `Elected: ${leader.electionYear}` : null
+  ].filter(Boolean).join(' • ') || `${name} is an elected ${roleTag} from ${constituency}, ${state}.`;
+
+  const faqEntries = [
+    {
+      q: `Who is the ${standingLabel} ${roleTag} of ${constituency}?`,
+      a: `${name} (${party}) represents ${constituency} in ${state} as an elected ${roleTag}${leader.electionYear ? ` (elected in ${leader.electionYear})` : ''}.`
+    },
+    {
+      q: `Which political party does ${name} belong to?`,
+      a: latestMilestone?.description
+        ? `${name} is affiliated with ${party} in ${state}. ${latestMilestone.description}`
+        : `${name} is affiliated with ${party} in ${state}.`
+    },
+    {
+      q: `What are ${name}'s key profile details?`,
+      a: bioFactsAnswer
+    },
+    {
+      q: `How can citizens ask an open question to ${name}?`,
+      a: `You can submit a verified civic open question directly on ${name}'s profile page on Opinar to track responses and accountability.`
+    }
+  ];
 
   const schema = {
     "@context": "https://schema.org",
@@ -444,6 +530,7 @@ for (const leader of leaders) {
         },
         "address": {
           "@type": "PostalAddress",
+          "addressLocality": leader.district || constituency,
           "addressRegion": state,
           "addressCountry": "IN"
         }
@@ -472,54 +559,80 @@ for (const leader of leaders) {
           {
             "@type": "ListItem",
             "position": 4,
-            "name": `${name} (${party})`,
+            "name": `${name} (${shortParty})`,
             "item": canonical
           }
         ]
       },
       {
         "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": `Which constituency does ${name} represent?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `${name} represents ${constituency} in ${state} as an elected ${roleTag} with ${party}.`
-            }
-          },
-          {
-            "@type": "Question",
-            "name": `Which political party does ${name} belong to?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `${name} is an active elected representative affiliated with ${party} in ${state}.`
-            }
-          },
-          {
-            "@type": "Question",
-            "name": `How can I ask an open question to ${name}?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `You can post a verified citizen open question directly on ${name}'s official profile on Opinar to engage with other citizens and hold representatives accountable.`
-            }
+        "mainEntity": faqEntries.map(f => ({
+          "@type": "Question",
+          "name": f.q,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": f.a
           }
-        ]
+        }))
       }
     ]
   };
 
-  // Build clean HTML snippet for peer representatives to establish internal PageRank mesh
+  // Build balanced peer links HTML (district + neighboring state constituencies)
   const peerLinksHtml = peers.length > 0 ? `
     <section style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-      <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Other Representatives from ${state}</h3>
+      <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Nearby & Peer Representatives in ${escapeAttr(state)}</h3>
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        ${peers.map(p => `<a href="https://www.opinar.in/directory/${p.id}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0f172a; font-size: 13px; font-weight: 600;">${p.name} (${p.party || 'IND'}) - ${p.constituency || 'Constituency'}</a>`).join('')}
+        ${peers.map(p => `<a href="https://www.opinar.in/directory/${p.id}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0f172a; font-size: 13px; font-weight: 600;">${escapeAttr(p.name)} (${escapeAttr(p.party || 'IND')}) - ${escapeAttr(p.constituency || 'Constituency')}</a>`).join('')}
       </div>
     </section>
   ` : '';
 
-  // Election timeline HTML snippet if available
+  // Key Profile Facts Grid
+  const factItems = [
+    { label: 'Constituency', value: constituency },
+    leader.district ? { label: 'District', value: leader.district } : null,
+    { label: 'State', value: state },
+    { label: 'Party', value: party },
+    { label: 'Role', value: `${roleTag} (${leader.chamber || 'Vidhan Sabha'})` },
+    leader.electionYear ? { label: 'Election Year', value: leader.electionYear } : null,
+    leader.termStart ? { label: 'Term Start', value: leader.termStart } : null,
+    leader.age ? { label: 'Age', value: `${leader.age} yrs` } : null,
+    leader.education ? { label: 'Education', value: leader.education } : null,
+    leader.seatType ? { label: 'Seat Category', value: leader.seatType } : null
+  ].filter(Boolean);
+
+  const keyFactsHtml = `
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">Verified Constituency & Profile Facts</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+        ${factItems.map(item => `
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em;">${escapeAttr(item.label)}</div>
+            <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px;">${escapeAttr(item.value)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+
+  // Career Timeline HTML snippet (3,477+ leaders)
+  const careerHtml = careerMilestones.length > 0 ? `
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Political Career & Election Timeline</h2>
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        ${careerMilestones.map(m => `
+          <div style="border-left: 3px solid #0284c7; padding-left: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: #0284c7;">${escapeAttr(m.year || '')}${m.place ? ` • ${escapeAttr(m.place)}` : ''}</div>
+            <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px;">${escapeAttr(m.title || '')}</div>
+            ${m.description ? `<p style="font-size: 13.5px; color: #475569; margin: 4px 0 0 0; line-height: 1.5;">${escapeAttr(m.description)}</p>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  ` : '';
+
+  // Election history table if available
   const timelineHtml = (leader.electionHistory && leader.electionHistory.length > 0) ? `
     <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
       <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Official Election Performance History</h2>
@@ -536,10 +649,10 @@ for (const leader of leaders) {
         <tbody>
           ${leader.electionHistory.map(eh => `
             <tr style="border-bottom: 1px solid #f1f5f9;">
-              <td style="padding: 10px 12px; font-weight: 700; color: #0f172a;">${eh.year || '—'}</td>
-              <td style="padding: 10px 12px; color: #334155;">${eh.constituency || constituency}</td>
-              <td style="padding: 10px 12px; color: #334155;">${eh.party || party}</td>
-              <td style="padding: 10px 12px;"><span style="background: ${eh.outcome === 'Won' ? '#dcfce7' : '#fee2e2'}; color: ${eh.outcome === 'Won' ? '#15803d' : '#b91c1c'}; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;">${eh.outcome || 'Elected'}</span></td>
+              <td style="padding: 10px 12px; font-weight: 700; color: #0f172a;">${escapeAttr(eh.year || '—')}</td>
+              <td style="padding: 10px 12px; color: #334155;">${escapeAttr(eh.constituency || constituency)}</td>
+              <td style="padding: 10px 12px; color: #334155;">${escapeAttr(eh.party || party)}</td>
+              <td style="padding: 10px 12px;"><span style="background: ${eh.outcome === 'Won' ? '#dcfce7' : '#fee2e2'}; color: ${eh.outcome === 'Won' ? '#15803d' : '#b91c1c'}; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;">${escapeAttr(eh.outcome || 'Elected')}</span></td>
               <td style="padding: 10px 12px; color: #64748b;">${eh.margin ? `+${Number(eh.margin).toLocaleString('en-IN')} votes` : '—'}</td>
             </tr>
           `).join('')}
@@ -551,19 +664,13 @@ for (const leader of leaders) {
   // FAQ HTML snippet for Rich Results
   const faqHtml = `
     <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Frequently Asked Questions about ${name}</h2>
-      <div style="margin-bottom: 16px;">
-        <h3 style="font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 4px 0;">Which constituency does ${name} represent?</h3>
-        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">${name} represents the ${constituency} constituency in ${state} as an elected ${roleTag} with ${party}.</p>
-      </div>
-      <div style="margin-bottom: 16px;">
-        <h3 style="font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 4px 0;">Which political party does ${name} belong to?</h3>
-        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">${name} is affiliated with ${party} in ${state}.</p>
-      </div>
-      <div>
-        <h3 style="font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 4px 0;">How can I ask an open question to ${name}?</h3>
-        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">You can post a verified citizen open question directly on ${name}'s official profile on Opinar to engage with other citizens and hold representatives accountable.</p>
-      </div>
+      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Frequently Asked Questions about ${escapeAttr(name)}</h2>
+      ${faqEntries.map((f, idx) => `
+        <div style="${idx < faqEntries.length - 1 ? 'margin-bottom: 16px;' : ''}">
+          <h3 style="font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 4px 0;">${escapeAttr(f.q)}</h3>
+          <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">${escapeAttr(f.a)}</p>
+        </div>
+      `).join('')}
     </section>
   `;
 
@@ -572,32 +679,34 @@ for (const leader of leaders) {
       <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
         <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
         <a href="https://www.opinar.in/directory" style="color: #0284c7; text-decoration: none;">Directory</a> &gt; 
-        <a href="${stateHubUrl}" style="color: #0284c7; text-decoration: none;">${state}</a> &gt; 
-        <span style="color: #0f172a; font-weight: 600;">${name}</span>
+        <a href="${stateHubUrl}" style="color: #0284c7; text-decoration: none;">${escapeAttr(state)}</a> &gt; 
+        <span style="color: #0f172a; font-weight: 600;">${escapeAttr(name)}</span>
       </nav>
 
       <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; display: flex; gap: 20px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-        <img src="${photo}" alt="${name}" style="width: 76px; height: 76px; border-radius: 12px; object-fit: cover; border: 1px solid #cbd5e1; background: #f8fafc;" onerror="this.style.display='none'" />
+        <img src="${escapeAttr(photo)}" alt="${escapeAttr(name)}" style="width: 76px; height: 76px; border-radius: 12px; object-fit: cover; border: 1px solid #cbd5e1; background: #f8fafc;" onerror="this.style.display='none'" />
         <div>
           <div style="display: flex; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-            <span style="background: #0f172a; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${party}</span>
+            <span style="background: #0f172a; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${escapeAttr(party)}</span>
             <span style="background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${roleTag}</span>
-            <span style="background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${leader.chamber || 'Legislative Assembly'}</span>
-            ${leader.status && leader.status !== 'Active' ? `<span style="background: ${leader.status === 'Deceased' ? '#fee2e2' : '#fef3c7'}; color: ${leader.status === 'Deceased' ? '#991b1b' : '#92400e'}; border: 1px solid ${leader.status === 'Deceased' ? '#fca5a5' : '#fcd34d'}; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${leader.status === 'Deceased' ? '🕊️ Deceased' : '🏛️ ' + leader.status}</span>` : ''}
+            <span style="background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${escapeAttr(leader.chamber || 'Legislative Assembly')}</span>
+            ${leader.status && leader.status !== 'Active' ? `<span style="background: ${leader.status === 'Deceased' ? '#fee2e2' : '#fef3c7'}; color: ${leader.status === 'Deceased' ? '#991b1b' : '#92400e'}; border: 1px solid ${leader.status === 'Deceased' ? '#fca5a5' : '#fcd34d'}; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${leader.status === 'Deceased' ? '🕊️ Deceased' : '🏛️ ' + escapeAttr(leader.status)}</span>` : ''}
           </div>
-          ${leader.statusNote ? `<div style="background: ${leader.status === 'Deceased' ? '#fef2f2' : '#fffbeb'}; border: 1px solid ${leader.status === 'Deceased' ? '#fee2e2' : '#fef3c7'}; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; color: ${leader.status === 'Deceased' ? '#991b1b' : '#92400e'};"><strong>Status Note:</strong> ${leader.statusNote}</div>` : ''}
-          <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">${name}</h1>
-          <p style="font-size: 14px; color: #64748b; margin: 0;">📍 ${constituency}, ${state} • 💼 ${portfolio}</p>
+          ${leader.statusNote ? `<div style="background: ${leader.status === 'Deceased' ? '#fef2f2' : '#fffbeb'}; border: 1px solid ${leader.status === 'Deceased' ? '#fee2e2' : '#fef3c7'}; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; color: ${leader.status === 'Deceased' ? '#991b1b' : '#92400e'};"><strong>Status Note:</strong> ${escapeAttr(leader.statusNote)}</div>` : ''}
+          <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">${escapeAttr(name)}</h1>
+          <p style="font-size: 14px; color: #64748b; margin: 0;">📍 ${escapeAttr(constituency)}, ${escapeAttr(state)} • 💼 ${escapeAttr(portfolio)}</p>
         </div>
       </header>
 
       <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
         <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Political Track Record & Citizen Accountability</h2>
         <p style="font-size: 14.5px; color: #334155; line-height: 1.6; margin: 0;">
-          Verified political profile of <strong>${name}</strong>, representing <strong>${constituency}</strong> in <strong>${state}</strong> as an elected <strong>${roleTag}</strong> affiliated with <strong>${party}</strong>. Citizens and voters can analyze legislative history, track past election margins, and submit verified open questions on Opinar.
+          Verified profile of <strong>${escapeAttr(name)}</strong> (${escapeAttr(party)}), ${standingLabel} <strong>${roleTag}</strong> representing <strong>${escapeAttr(constituency)}</strong>${leader.district ? ` (${escapeAttr(leader.district)} district)` : ''}, <strong>${escapeAttr(state)}</strong>${leader.electionYear ? `, elected in ${escapeAttr(leader.electionYear)}` : ''}. Citizens and voters can inspect milestones, public records, and submit verified open questions on Opinar.
         </p>
       </section>
 
+      ${keyFactsHtml}
+      ${careerHtml}
       ${timelineHtml}
       ${faqHtml}
       ${peerLinksHtml}
