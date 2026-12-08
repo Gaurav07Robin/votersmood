@@ -74,6 +74,8 @@ export const api = {
   // Insights & Autonomous News Room
   getInsights: () => apiClient.get('/insights').then(r => r.data),
   getLiveElections: () => apiClient.get('/insights/live-elections').then(r => r.data),
+  getConstituencyResult: (params) => apiClient.get('/elections/constituency', { params }).then(r => r.data),
+  getConstituenciesByYear: (params) => apiClient.get('/elections/constituencies', { params }).then(r => r.data),
 
   // Admin
   getAdminStats: () => apiClient.get('/admin/stats').then(r => r.data),

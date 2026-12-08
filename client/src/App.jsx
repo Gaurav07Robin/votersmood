@@ -222,10 +222,14 @@ function AppContent() {
     window.history.pushState({}, '', path);
   };
 
-  const handleSelectConstituency = (year, stateSlug, constituencySlug) => {
-    setSelectedElection({ year, stateSlug, constituencySlug });
+  const handleSelectConstituency = (year, stateSlug, constituencySlug, isLSParam, stateParam, docIdParam) => {
+    const resolvedIsLS = typeof isLSParam === 'boolean' ? isLSParam : (electionCategory !== 'ASSEMBLY');
+    setSelectedElection({ year, stateSlug, constituencySlug, isLS: resolvedIsLS, state: stateParam, docId: docIdParam });
     setActiveTab('constituency-result');
-    window.history.pushState({}, '', `/elections/lok-sabha/${year}/${stateSlug}/${constituencySlug}`);
+    const url = resolvedIsLS
+      ? `/elections/lok-sabha/${year}/${stateSlug}/${constituencySlug}`
+      : `/elections/state/${stateSlug}/${year}/${constituencySlug}`;
+    window.history.pushState({}, '', url);
   };
 
   return (
@@ -293,7 +297,9 @@ function AppContent() {
             year={selectedElection.year}
             stateSlug={selectedElection.stateSlug}
             constituencySlug={selectedElection.constituencySlug}
-            onBack={() => handleSelectYear(selectedElection.year)}
+            isLS={selectedElection.isLS !== false}
+            docId={selectedElection.docId}
+            onBack={() => handleSelectYear(selectedElection.year, selectedElection.isLS !== false, selectedElection.state || (selectedElection.stateSlug ? selectedElection.stateSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : null))}
           />
         )}
 

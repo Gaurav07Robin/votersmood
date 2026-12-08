@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import React, { useState, useEffect, useMemo } from 'react';
+import { api } from '../api/client';
 import { db } from '../firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import Search from 'lucide-react/dist/esm/icons/search';
@@ -77,32 +78,57 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
   useEffect(() => {
     async function fetchData() {
       try {
-        const q = query(collection(db, 'elections_constituencies'), where('year', '==', parseInt(year)));
-        const snapshot = await getDocs(q);
-        let data = snapshot.docs.map(doc => {
-          const d = doc.data();
-          const winnerName = d.winner || d.candidates?.[0]?.name || 'Unknown';
-          const winnerParty = d.party || d.candidates?.[0]?.party || 'IND';
-          return {
-            ...d,
-            id: doc.id,
-            constituency: d.constituency || doc.id.split('_').slice(-1)[0].replace(/-/g, ' ').toUpperCase(),
-            state: (d.state || '').replace(/_/g, ' ').trim(),
-            winner: winnerName,
-            party: winnerParty,
-            candidates: d.candidates && d.candidates.length > 0 ? d.candidates : [
-              { name: winnerName, party: winnerParty, position: 1, votes: d.votes || 0 }
-            ]
-          };
-        });
-
-        // CRITICAL: If this is a State Assembly election, strictly filter for this state's assembly seats!
-        if (!isLS && state) {
-          const cleanTarget = state.replace(/_/g, ' ').trim().toLowerCase();
-          data = data.filter(c => c.state.replace(/_/g, ' ').trim().toLowerCase() === cleanTarget);
+        let data = [];
+        // 1. Try zero-cost compiled server archive first (covers 64,800+ GE 1952-2021 & AE 1961-2023 constituencies with full candidate lists)
+        try {
+          const archiveList = await api.getConstituenciesByYear({
+            type: isLS ? 'LOK_SABHA' : 'ASSEMBLY',
+            year,
+            state: !isLS && state ? slugify(state) : undefined
+          });
+          if (Array.isArray(archiveList) && archiveList.length > 0) {
+            data = archiveList.map((d, idx) => ({
+              ...d,
+              id: `${d.stateSlug}_${d.year}_${d.constituencySlug || idx}`,
+              winner: d.winner || d.candidates?.[0]?.name || 'Unknown',
+              party: d.party || d.candidates?.[0]?.party || 'IND'
+            }));
+          }
+        } catch (apiErr) {
+          console.warn('Archive lookup fallback to Firestore:', apiErr.message);
         }
 
-        data.sort((a, b) => a.constituency.localeCompare(b.constituency));
+        // 2. Fallback to Firestore for latest 2024-2026 elections not in historical archive
+        if (data.length === 0) {
+          const q = query(collection(db, 'elections_constituencies'), where('year', '==', parseInt(year)));
+          const snapshot = await getDocs(q);
+          data = snapshot.docs.map(doc => {
+            const d = doc.data();
+            const winnerName = d.winner || d.candidates?.[0]?.name || 'Unknown';
+            const winnerParty = d.party || d.candidates?.[0]?.party || 'IND';
+            return {
+              ...d,
+              id: doc.id,
+              constituency: d.constituency || doc.id.split('_').slice(-1)[0].replace(/-/g, ' ').toUpperCase(),
+              state: (d.state || '').replace(/_/g, ' ').trim(),
+              winner: winnerName,
+              party: winnerParty,
+              candidates: d.candidates && d.candidates.length > 0 ? d.candidates : [
+                { name: winnerName, party: winnerParty, position: 1, votes: d.votes || 0 }
+              ]
+            };
+          });
+
+          if (isLS) {
+            // Exclude State Assembly seats from Lok Sabha views
+            data = data.filter(c => c.id.startsWith('LS_') || c.electionType !== 'ASSEMBLY');
+          } else if (state) {
+            const cleanTarget = state.replace(/_/g, ' ').trim().toLowerCase();
+            data = data.filter(c => !c.id.startsWith('LS_') && c.state.replace(/_/g, ' ').trim().toLowerCase() === cleanTarget);
+          }
+        }
+
+        data.sort((a, b) => (a.constituency || '').localeCompare(b.constituency || ''));
         setConstituencies(data);
       } catch (error) {
         console.error("Error fetching constituencies:", error);
@@ -513,7 +539,7 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                   return (
                     <div 
                       key={`${c.state}-${c.constituency}-${c.id}`}
-                      onClick={() => onSelectConstituency(year, slugify(c.state), slugify(c.constituency))}
+                      onClick={() => onSelectConstituency(year, slugify(c.state), slugify(c.constituency), isLS, c.state, c.id)}
                       style={{ 
                         backgroundColor: t.cardBg, borderRadius: '12px', border: `1px solid ${t.border}`, padding: '20px',
                         cursor: 'pointer', transition: 'all 0.2s ease', display: 'flex', flexDirection: 'column', gap: '16px'
@@ -578,7 +604,7 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                       return (
                         <tr 
                           key={`${c.state}-${c.constituency}-${c.id}`}
-                          onClick={() => onSelectConstituency(year, slugify(c.state), slugify(c.constituency))}
+                          onClick={() => onSelectConstituency(year, slugify(c.state), slugify(c.constituency), isLS, c.state, c.id)}
                           style={{ borderBottom: `1px solid ${t.border}`, cursor: 'pointer', transition: 'background-color 0.1s ease' }}
                           onMouseEnter={(e) => e.currentTarget.style.backgroundColor = t.hover}
                           onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
