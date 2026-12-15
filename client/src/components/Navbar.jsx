@@ -41,13 +41,52 @@ const SignalPulse = ({ size = 18 }) => (
   </svg>
 );
 
+const MobileDiscussionsIcon = ({ active }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    {active && (
+      <>
+        <path d="M8 9h8" stroke="#DBEAFE" strokeWidth="2" />
+        <path d="M8 13h5" stroke="#DBEAFE" strokeWidth="2" />
+      </>
+    )}
+  </svg>
+);
+
+const MobilePollsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m9 12 2 2 4-4" />
+    <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z" />
+    <path d="M22 19H2" />
+  </svg>
+);
+
+const MobileDirectoryIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 21h18M3 8h18M6 8v13M10 8v13M14 8v13M18 8v13M12 3l9 5H3l9-5z" />
+  </svg>
+);
+
+const MobileElectionsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 17l5-5 4 4 8-8" />
+    <circle cx="3" cy="17" r="1.2" fill="currentColor" />
+    <circle cx="8" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="12" cy="16" r="1.2" fill="currentColor" />
+    <circle cx="20" cy="8" r="1.2" fill="currentColor" />
+    <path d="M11 4l.6 1.4L13 6l-1.4.6L11 8l-.6-1.4L9 6l1.4-.6z" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 export default function Navbar({ activeTab = 'discussions', setActiveTab, openRegisterModal: propOpenRegisterModal }) {
   const { user, userProfile, logout, isAdmin, openRegisterModal: contextOpenRegisterModal } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const mobileDropdownRef = useRef(null);
 
   const handleRegisterClick = propOpenRegisterModal || contextOpenRegisterModal;
 
@@ -64,6 +103,9 @@ export default function Navbar({ activeTab = 'discussions', setActiveTab, openRe
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setProfileDropdownOpen(false);
+      }
+      if (mobileDropdownRef.current && !mobileDropdownRef.current.contains(event.target)) {
+        setMobileProfileOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -254,6 +296,112 @@ export default function Navbar({ activeTab = 'discussions', setActiveTab, openRe
               )}
             </div>
 
+            {/* Mobile Right Profile Avatar / Sign In */}
+            <div className="mobile-top-profile" ref={mobileDropdownRef} style={{ display: 'none', position: 'relative' }}>
+              {user ? (
+                <>
+                  <button
+                    onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
+                    aria-label="Open citizen profile menu"
+                    style={{
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '50%',
+                      padding: 0,
+                      border: '1.5px solid #1E293B',
+                      backgroundColor: '#FFFFFF',
+                      cursor: 'pointer',
+                      overflow: 'hidden',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <img
+                      src={userAvatar}
+                      alt="Profile Avatar"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  </button>
+
+                  {mobileProfileOpen && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 'calc(100% + 10px)',
+                        right: 0,
+                        width: '250px',
+                        backgroundColor: '#FFFFFF',
+                        border: '1px solid #E2E8F0',
+                        borderRadius: '12px',
+                        boxShadow: '0 10px 25px -5px rgba(0,0,0,0.12), 0 8px 10px -6px rgba(0,0,0,0.1)',
+                        padding: '12px',
+                        zIndex: 200
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingBottom: '10px', borderBottom: '1px solid #F1F5F9', marginBottom: '8px' }}>
+                        <img src={userAvatar} alt="User Avatar" style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #E2E8F0', backgroundColor: '#F8F9FA' }} />
+                        <div style={{ overflow: 'hidden' }}>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {userProfile?.displayName || user.email?.split('@')[0]}
+                          </div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {user.email}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ backgroundColor: '#F8FAFC', borderRadius: '6px', padding: '8px 10px', marginBottom: '8px', fontSize: '12.5px', fontFamily: 'var(--font-sans)', color: '#475569', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>📍</span>
+                        <span style={{ fontWeight: 500 }}>{userProfile?.constituency || 'Mumbai South'}, {userProfile?.state || 'MH'}</span>
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        {isAdmin && (
+                          <button
+                            onClick={() => { handleNavClick('admin'); setMobileProfileOpen(false); }}
+                            className="btn-authority"
+                            style={{ width: '100%', height: '36px', fontSize: '12px', marginBottom: '4px' }}
+                          >
+                            ADMIN PANEL
+                          </button>
+                        )}
+                        <button
+                          onClick={() => { setProfileModalOpen(true); setMobileProfileOpen(false); }}
+                          className="btn-ghost"
+                          style={{ width: '100%', textAlign: 'left', fontSize: '12.5px', padding: '8px 10px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '8px', color: '#1E293B', fontWeight: 600 }}
+                        >
+                          <span>✏️</span> Edit Profile
+                        </button>
+                        <button
+                          onClick={() => { setAvatarModalOpen(true); setMobileProfileOpen(false); }}
+                          className="btn-ghost"
+                          style={{ width: '100%', textAlign: 'left', fontSize: '12.5px', padding: '8px 10px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '8px', color: '#1E293B', fontWeight: 600 }}
+                        >
+                          <span>🎨</span> Change 2D Avatar
+                        </button>
+                        <button
+                          onClick={() => { logout(); setMobileProfileOpen(false); }}
+                          className="btn-ghost"
+                          style={{ width: '100%', textAlign: 'left', fontSize: '12.5px', padding: '8px 10px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '8px', color: '#DC2626', fontWeight: 700 }}
+                        >
+                          <span>🚪</span> Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <button
+                  onClick={handleRegisterClick}
+                  className="btn-primary"
+                  style={{ height: '34px', padding: '0 12px', fontSize: '11.5px', borderRadius: '20px' }}
+                >
+                  REGISTER
+                </button>
+              )}
+            </div>
+
             {/* Mobile Hamburger Toggle Button */}
             <button 
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -344,6 +492,98 @@ export default function Navbar({ activeTab = 'discussions', setActiveTab, openRe
           )}
         </nav>
       </header>
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <nav
+        className="mobile-bottom-nav"
+        aria-label="Mobile navigation"
+        style={{
+          display: 'none',
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 100,
+          backgroundColor: '#FFFFFF',
+          borderTop: '1px solid var(--border-subtle)',
+          padding: '6px 8px calc(6px + env(safe-area-inset-bottom, 0px))',
+          justifyContent: 'space-around',
+          alignItems: 'center',
+          boxShadow: '0 -2px 10px rgba(9, 9, 11, 0.04)'
+        }}
+      >
+        {[
+          {
+            id: 'discussions',
+            label: 'Discussions',
+            isActive: activeTab === 'discussions',
+            renderIcon: (active) => <MobileDiscussionsIcon active={active} />
+          },
+          {
+            id: 'polls',
+            label: 'Polls',
+            isActive: activeTab === 'polls',
+            renderIcon: () => <MobilePollsIcon />
+          },
+          {
+            id: 'directory',
+            label: 'Directory',
+            isActive: activeTab === 'directory' || activeTab === 'leader-detail',
+            renderIcon: () => <MobileDirectoryIcon />
+          },
+          {
+            id: 'elections',
+            label: 'Elections',
+            isActive: ['elections', 'election-year-detail', 'constituency-result', 'by-election-detail'].includes(activeTab),
+            renderIcon: () => <MobileElectionsIcon />
+          }
+        ].map((item) => (
+          <button
+            key={item.id}
+            onClick={() => handleNavClick(item.id)}
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '3px',
+              background: 'none',
+              border: 'none',
+              padding: '2px 0',
+              cursor: 'pointer',
+              color: item.isActive ? '#09090B' : '#64748B',
+              WebkitTapHighlightColor: 'transparent'
+            }}
+          >
+            <span
+              style={{
+                width: '56px',
+                height: '32px',
+                borderRadius: '16px',
+                backgroundColor: item.isActive ? '#DBEAFE' : 'transparent',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'background-color 150ms ease'
+              }}
+            >
+              {item.renderIcon(item.isActive)}
+            </span>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '11px',
+                fontWeight: item.isActive ? 700 : 500,
+                lineHeight: 1.2,
+                letterSpacing: '-0.01em'
+              }}
+            >
+              {item.label}
+            </span>
+          </button>
+        ))}
+      </nav>
 
       {/* Avatar Selection Modal */}
       <AvatarSelectionModal 
