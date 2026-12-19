@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { db } from '../firebase';
 import { collection, getDocs } from 'firebase/firestore';
-import { getPartyColor, getPartySymbol } from '../utils/party_utils';
+import { getPartyColor, getPartySymbol, getPartyFlag } from '../utils/party_utils';
+import { api } from '../api/client';
 import defaultMunicipalData from '../data/municipal_elections_data.json';
 import { getAllStates, getDistrictsByState } from '../utils/geo_utils';
 import Search from 'lucide-react/dist/esm/icons/search';
@@ -21,6 +22,10 @@ export default function MunicipalView() {
   const [selectedYear, setSelectedYear] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyBehemoths, setOnlyBehemoths] = useState(false);
+  const [activeBody, setActiveBody] = useState(null);
+  const [wardSearch, setWardSearch] = useState('');
+  const [munPulseMap, setMunPulseMap] = useState({});
+  const [savingMunPulse, setSavingMunPulse] = useState(false);
 
   // Dynamic Years from dataset (from 2026 back to 1952)
   const yearsList = useMemo(() => {
@@ -457,6 +462,7 @@ export default function MunicipalView() {
             return (
               <div 
                 key={mb.id}
+                onClick={() => { setActiveBody(mb); setWardSearch(''); }}
                 style={{
                   backgroundColor: '#27272A',
                   borderRadius: '12px',
@@ -466,7 +472,8 @@ export default function MunicipalView() {
                   flexDirection: 'column',
                   gap: '12px',
                   transition: 'border-color 0.15s, transform 0.15s',
-                  position: 'relative'
+                  position: 'relative',
+                  cursor: 'pointer'
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.borderColor = isBehemoth ? '#A855F7' : '#3B82F6';
@@ -604,7 +611,13 @@ export default function MunicipalView() {
                               gap: '3px'
                             }}
                           >
-                            <span>{sym}</span>
+                            <span>
+                              {getPartyFlag(p.party) ? (
+                                <img src={getPartyFlag(p.party)} alt="" loading="lazy" style={{ width: '13px', height: '13px', objectFit: 'contain', borderRadius: '2px', verticalAlign: 'middle', backgroundColor: '#FFFFFF' }} />
+                              ) : (
+                                sym
+                              )}
+                            </span>
                             <span>{p.party}: <strong>{p.seats}</strong></span>
                           </span>
                         );
@@ -651,9 +664,175 @@ export default function MunicipalView() {
                   </div>
                 )}
 
+                <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#38BDF8', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '4px', borderTop: '1px solid #3F3F46' }}>
+                  <span>Inspect {mb.totalSeats} Wards &amp; Party Split</span>
+                  <span>→</span>
+                </div>
+
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Interactive Corporation & Ward Breakdown Modal */}
+      {activeBody && (
+        <div
+          onClick={() => setActiveBody(null)}
+          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ backgroundColor: '#18181B', border: '1px solid #3F3F46', borderRadius: '16px', width: '100%', maxWidth: '720px', maxHeight: '88vh', overflowY: 'auto', padding: '24px', color: '#FFFFFF' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '16px' }}>
+              <div>
+                <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#38BDF8', fontWeight: 700 }}>
+                  {activeBody.tierLabel || activeBody.type} • {activeBody.state} • {activeBody.year}
+                </div>
+                <h2 style={{ fontSize: '22px', fontWeight: 800, margin: '4px 0 0 0' }}>{activeBody.name}</h2>
+              </div>
+              <button type="button" onClick={() => setActiveBody(null)} style={{ background: '#27272A', border: '1px solid #3F3F46', color: '#FFF', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontWeight: 700 }}>
+                ✕ Close
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginBottom: '18px' }}>
+              <div style={{ backgroundColor: '#27272A', padding: '12px', borderRadius: '10px' }}>
+                <div style={{ fontSize: '11px', color: '#A1A1AA' }}>Total Wards</div>
+                <div style={{ fontSize: '20px', fontWeight: 800 }}>{activeBody.totalSeats}</div>
+              </div>
+              <div style={{ backgroundColor: '#27272A', padding: '12px', borderRadius: '10px' }}>
+                <div style={{ fontSize: '11px', color: '#A1A1AA' }}>Majority Mark</div>
+                <div style={{ fontSize: '20px', fontWeight: 800 }}>{activeBody.majoritySeats || Math.floor((activeBody.totalSeats || 0) / 2) + 1}</div>
+              </div>
+              <div style={{ backgroundColor: '#27272A', padding: '12px', borderRadius: '10px' }}>
+                <div style={{ fontSize: '11px', color: '#A1A1AA' }}>Ruling / Mayor</div>
+                <div style={{ fontSize: '14px', fontWeight: 700, marginTop: '4px' }}>{activeBody.rulingParty || '—'} {activeBody.mayor ? `(${activeBody.mayor})` : ''}</div>
+              </div>
+            </div>
+
+            {/* Full Party Ward Standings Table */}
+            {Array.isArray(activeBody.partyStandings) && activeBody.partyStandings.length > 0 && (
+              <div style={{ backgroundColor: '#27272A', borderRadius: '10px', padding: '14px', marginBottom: '18px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 10px 0' }}>Party-Wise Ward Breakdown</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {activeBody.partyStandings.map((ps, idx) => {
+                    const pct = activeBody.totalSeats ? Math.round((ps.seats / activeBody.totalSeats) * 100) : 0;
+                    const flag = getPartyFlag(ps.party);
+                    return (
+                      <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ width: '90px', fontSize: '12.5px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          {flag ? <img src={flag} alt="" style={{ width: '14px', height: '14px', objectFit: 'contain', backgroundColor: '#FFF', borderRadius: '2px' }} /> : getPartySymbol(ps.party)}
+                          <span>{ps.party}</span>
+                        </span>
+                        <div style={{ flex: 1, height: '8px', backgroundColor: '#18181B', borderRadius: '99px', overflow: 'hidden' }}>
+                          <div style={{ width: `${pct}%`, height: '100%', backgroundColor: getPartyColor(ps.party) }} />
+                        </div>
+                        <span style={{ width: '80px', textAlign: 'right', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
+                          {ps.seats} ({pct}%)
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Verified Ward Table (when ward data is populated in record) */}
+            <div style={{ backgroundColor: '#27272A', borderRadius: '10px', padding: '14px', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Ward-Level Tracker (Wards 1–{activeBody.totalSeats})</h3>
+                {Array.isArray(activeBody.wards) && activeBody.wards.length > 0 && (
+                  <input
+                    type="text"
+                    value={wardSearch}
+                    onChange={(e) => setWardSearch(e.target.value)}
+                    placeholder="Filter ward no. / name..."
+                    style={{ width: '190px', padding: '5px 10px', fontSize: '12px', backgroundColor: '#18181B', color: '#FFF', border: '1px solid #3F3F46', borderRadius: '6px' }}
+                  />
+                )}
+              </div>
+              {Array.isArray(activeBody.wards) && activeBody.wards.length > 0 ? (
+                <div style={{ maxHeight: '220px', overflowY: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid #3F3F46', color: '#A1A1AA' }}>
+                        <th style={{ padding: '6px 8px' }}>Ward</th>
+                        <th style={{ padding: '6px 8px' }}>Councillor</th>
+                        <th style={{ padding: '6px 8px' }}>Party</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeBody.wards
+                        .filter(w => !wardSearch || `${w.wardNo} ${w.wardName} ${w.winner} ${w.party}`.toLowerCase().includes(wardSearch.toLowerCase()))
+                        .map((w, i) => (
+                          <tr key={i} style={{ borderBottom: '1px solid #3F3F4640' }}>
+                            <td style={{ padding: '6px 8px' }}>#{w.wardNo} {w.wardName}</td>
+                            <td style={{ padding: '6px 8px', fontWeight: 600 }}>{w.winner}</td>
+                            <td style={{ padding: '6px 8px' }}>{w.party}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div style={{ fontSize: '12.5px', color: '#A1A1AA', lineHeight: 1.5 }}>
+                  This {activeBody.tierLabel || 'urban local body'} comprises <strong style={{ color: '#FFF' }}>{activeBody.totalSeats} elected wards</strong> across {activeBody.district || activeBody.state}. Aggregate party seat totals are shown above; councillor-by-ward rolls populate progressively as State Election Commission data syncs.
+                </div>
+              )}
+            </div>
+
+            {/* Municipal Civic Mood & Ward Priority Vote */}
+            {(() => {
+              const sk = `mun_${activeBody.id}`;
+              const mp = munPulseMap[sk] || { satisfied: 0, neutral: 0, dissatisfied: 0, issues: {} };
+              const voteMun = async (payload) => {
+                if (savingMunPulse) return;
+                setSavingMunPulse(true);
+                try {
+                  let tok = localStorage.getItem('opinar_voter_token');
+                  if (!tok) {
+                    tok = 'v_' + Math.random().toString(36).slice(2, 12);
+                    localStorage.setItem('opinar_voter_token', tok);
+                  }
+                  const res = await api.voteConstituencyPulse({ seatKey: sk, voterToken: tok, ...payload });
+                  if (res?.pulse) setMunPulseMap(prev => ({ ...prev, [sk]: res.pulse }));
+                } catch {}
+                setSavingMunPulse(false);
+              };
+              return (
+                <div style={{ backgroundColor: '#27272A', borderRadius: '10px', padding: '14px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '8px' }}>
+                    📊 Rate Civic Services in {activeBody.name}
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                    {[
+                      { k: 'satisfied', l: '👍 Good Services', c: mp.satisfied || 0 },
+                      { k: 'neutral', l: '😐 Average', c: mp.neutral || 0 },
+                      { k: 'dissatisfied', l: '👎 Needs Fixing', c: mp.dissatisfied || 0 }
+                    ].map(btn => (
+                      <button key={btn.k} type="button" onClick={() => voteMun({ rating: btn.k })} style={{ flex: '1 1 auto', padding: '7px 10px', borderRadius: '7px', border: '1px solid #3F3F46', backgroundColor: '#18181B', color: '#FFF', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
+                        {btn.l} ({btn.c})
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {[
+                      { k: 'roads', l: '🛣️ Roads/Potholes' },
+                      { k: 'water', l: '💧 Water & Drainage' },
+                      { k: 'electricity', l: '💡 Streetlights' },
+                      { k: 'healthSchools', l: '🏥 Sanitation & Clinics' }
+                    ].map(iss => (
+                      <button key={iss.k} type="button" onClick={() => voteMun({ issueKey: iss.k })} style={{ padding: '5px 9px', borderRadius: '99px', border: '1px solid #3F3F46', backgroundColor: '#18181B', color: '#E4E4E7', fontSize: '11.5px', cursor: 'pointer' }}>
+                        {iss.l}{(mp.issues?.[iss.k] || 0) > 0 ? ` (${mp.issues[iss.k]})` : ''}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         </div>
       )}
 

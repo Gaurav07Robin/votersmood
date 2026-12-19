@@ -30,16 +30,24 @@ const TARGET_SCOPES = [
   { value: 'central', label: 'Central Government Administration', rawName: 'Central Govt' }
 ];
 
-export default function PostComposer({ onPostCreated, openRegisterModal }) {
+export default function PostComposer({ onPostCreated, openRegisterModal, presetLeader = null }) {
   const { user } = useAuth();
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Open Question state
-  const [isOpenQuestion, setIsOpenQuestion] = useState(false);
-  const [targetScopeId, setTargetScopeId] = useState(TARGET_SCOPES[0].value);
-  const [targetScopeName, setTargetScopeName] = useState(TARGET_SCOPES[0].rawName);
+  const [isOpenQuestion, setIsOpenQuestion] = useState(Boolean(presetLeader));
+  const [targetScopeId, setTargetScopeId] = useState(presetLeader?.id || TARGET_SCOPES[0].value);
+  const [targetScopeName, setTargetScopeName] = useState(presetLeader ? `${presetLeader.name} (${presetLeader.constituency || presetLeader.state || 'Representative'})` : TARGET_SCOPES[0].rawName);
   const [questionCategory, setQuestionCategory] = useState('Water Supply');
+
+  useEffect(() => {
+    if (presetLeader?.id) {
+      setIsOpenQuestion(true);
+      setTargetScopeId(presetLeader.id);
+      setTargetScopeName(`${presetLeader.name} (${presetLeader.constituency || presetLeader.state || 'Representative'})`);
+    }
+  }, [presetLeader?.id, presetLeader?.name, presetLeader?.constituency, presetLeader?.state]);
 
   const handleTextareaInput = (e) => {
     setContent(e.target.value.slice(0, 500));
@@ -73,7 +81,7 @@ export default function PostComposer({ onPostCreated, openRegisterModal }) {
       });
 
       setContent('');
-      setIsOpenQuestion(false);
+      setIsOpenQuestion(Boolean(presetLeader));
       if (onPostCreated) onPostCreated(created);
     } catch (error) {
       console.error('Post creation error:', error);
@@ -103,7 +111,7 @@ export default function PostComposer({ onPostCreated, openRegisterModal }) {
         value={content}
         onChange={handleTextareaInput}
         onClick={() => { if (!user && openRegisterModal) openRegisterModal(); }}
-        placeholder={user ? "Write your insight or raise a public issue (max 500 chars)..." : "Sign in to post an insight (max 500 chars)..."}
+        placeholder={user ? (presetLeader ? `Ask an open question or share civic feedback for ${presetLeader.name} (max 500 chars)...` : "Write your insight or raise a public issue (max 500 chars)...") : "Sign in to post an insight (max 500 chars)..."}
         disabled={isSubmitting}
         maxLength={500}
         rows={1}
@@ -149,19 +157,25 @@ export default function PostComposer({ onPostCreated, openRegisterModal }) {
               <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)' }}>
                 TARGET ELECTION
               </label>
-              <select
-                value={targetScopeId}
-                onChange={(e) => {
-                  setTargetScopeId(e.target.value);
-                  const found = TARGET_SCOPES.find(s => s.value === e.target.value);
-                  if (found) setTargetScopeName(found.rawName);
-                }}
-                style={{ fontSize: '13px', border: '1px solid var(--border-subtle)', padding: '6px', borderRadius: '4px' }}
-              >
-                {TARGET_SCOPES.map(scope => (
-                  <option key={scope.value} value={scope.value}>{scope.label}</option>
-                ))}
-              </select>
+              {presetLeader ? (
+                <div style={{ fontSize: '13px', fontWeight: 700, padding: '7px 10px', backgroundColor: '#FFFFFF', border: '1px solid var(--border-subtle)', borderRadius: '4px', color: 'var(--text-primary)' }}>
+                  {targetScopeName}
+                </div>
+              ) : (
+                <select
+                  value={targetScopeId}
+                  onChange={(e) => {
+                    setTargetScopeId(e.target.value);
+                    const found = TARGET_SCOPES.find(s => s.value === e.target.value);
+                    if (found) setTargetScopeName(found.rawName);
+                  }}
+                  style={{ fontSize: '13px', border: '1px solid var(--border-subtle)', padding: '6px', borderRadius: '4px' }}
+                >
+                  {TARGET_SCOPES.map(scope => (
+                    <option key={scope.value} value={scope.value}>{scope.label}</option>
+                  ))}
+                </select>
+              )}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

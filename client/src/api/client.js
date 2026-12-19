@@ -64,6 +64,8 @@ export const api = {
   // Leaders & Portfolios
   getLeaders: (params) => apiClient.get('/leaders', { params }).then(r => r.data),
   getLeaderById: (id) => apiClient.get(`/leaders/${id}`).then(r => r.data),
+  voteLeaderPulse: (id, data) => apiClient.post(`/leaders/${id}/pulse`, data).then(r => r.data),
+  getLeaderPulseLeaderboard: (params) => apiClient.get('/leaders/pulse/leaderboard', { params }).then(r => r.data),
   createLeader: (data) => apiClient.post('/leaders', data).then(r => r.data),
   updateLeader: (id, data) => apiClient.put(`/leaders/${id}`, data).then(r => r.data),
   deleteLeader: (id) => apiClient.delete(`/leaders/${id}`).then(r => r.data),
@@ -75,7 +77,10 @@ export const api = {
   getInsights: () => apiClient.get('/insights').then(r => r.data),
   getLiveElections: () => apiClient.get('/insights/live-elections').then(r => r.data),
   getConstituencyResult: (params) => apiClient.get('/elections/constituency', { params }).then(r => r.data),
+  voteConstituencyPulse: (data) => apiClient.post('/elections/constituency/pulse', data).then(r => r.data),
   getConstituenciesByYear: (params) => apiClient.get('/elections/constituencies', { params }).then(r => r.data),
+  getParliamentData: () => apiClient.get('/parliament').then(r => r.data),
+  voteParliamentBillPulse: (id, data) => apiClient.post(`/parliament/bills/${id}/pulse`, data).then(r => r.data),
 
   // Admin
   getAdminStats: () => apiClient.get('/admin/stats').then(r => r.data),

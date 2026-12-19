@@ -11,6 +11,8 @@ import localStateMetadata from '../data/state_elections_metadata.json';
 import localLokSabhaMetadata from '../data/lok_sabha_metadata.json';
 import ByElectionsView from '../components/ByElectionsView';
 import MunicipalView from '../components/MunicipalView';
+import PanchayatView from '../components/PanchayatView';
+import IndiaMapExplorer from '../components/IndiaMapExplorer';
 
 const CustomXAxisTick = ({ x, y, payload }) => {
   const symbol = getPartySymbol(payload.value);
@@ -60,11 +62,12 @@ const formattedLocalLS = (localLokSabhaMetadata || []).map(d => {
   };
 });
 
-export default function ElectionsHub({ 
+export default function ElectionsHub({
   onSelectYear,
   initialType = 'LOK_SABHA',
   initialSelectedState = 'Maharashtra',
   initialSelectedYear = 2024,
+  initialMapOpen = false,
   onTypeChange,
   onStateChange,
   onYearChange,
@@ -83,6 +86,11 @@ export default function ElectionsHub({
 
   const [loading, setLoading] = useState(false);
   const [electionType, setElectionType] = useState(initialType || 'LOK_SABHA');
+  const [showInteractiveMap, setShowInteractiveMap] = useState(Boolean(initialMapOpen));
+
+  useEffect(() => {
+    setShowInteractiveMap(Boolean(initialMapOpen));
+  }, [initialMapOpen]);
 
   useEffect(() => {
     if (initialType && initialType !== electionType) {
@@ -332,7 +340,9 @@ export default function ElectionsHub({
   const handleTypeSwitch = (typeId) => {
     setElectionType(typeId);
     onTypeChange?.(typeId);
-    if (typeId === 'LOK_SABHA') {
+    if (typeId === 'MAP') {
+      window.history.pushState({}, '', '/elections/map');
+    } else if (typeId === 'LOK_SABHA') {
       window.history.pushState({}, '', '/elections/lok-sabha');
     } else if (typeId === 'ASSEMBLY') {
       window.history.pushState({}, '', '/elections/state');
@@ -340,6 +350,8 @@ export default function ElectionsHub({
       window.history.pushState({}, '', '/elections/by-elections');
     } else if (typeId === 'MUNICIPAL') {
       window.history.pushState({}, '', '/elections/municipal');
+    } else if (typeId === 'PANCHAYAT') {
+      window.history.pushState({}, '', '/elections/panchayats');
     }
   };
 
@@ -491,53 +503,112 @@ export default function ElectionsHub({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '32px' }}>
         <div>
           <h1 style={{ fontSize: '36px', fontWeight: 800, color: '#FFFFFF', margin: 0, letterSpacing: '-0.5px' }}>
-            {electionType === 'LOK_SABHA' ? 'Lok Sabha Historical Results' : 
+            {electionType === 'MAP' ? 'Interactive India Electoral Atlas' :
+             electionType === 'LOK_SABHA' ? 'Lok Sabha Historical Results' : 
              electionType === 'ASSEMBLY' ? 'State Assembly Elections' :
-             electionType === 'MUNICIPAL' ? 'Municipal Elections' : 'By-Elections'}
+             electionType === 'MUNICIPAL' ? 'Municipal Elections' :
+             electionType === 'PANCHAYAT' ? 'Panchayati Raj & Zilla Parishads' : 'By-Elections'}
           </h1>
           <p style={{ color: '#A1A1AA', fontSize: '15px', margin: '8px 0 0 0' }}>
-            {electionType === 'LOK_SABHA' ? "A 75-year timeline of India's parliamentary elections" :
-             electionType === 'ASSEMBLY' ? "State assembly election historical data" :
-             electionType === 'MUNICIPAL' ? "Municipal and urban local body election mapping" :
+            {electionType === 'MAP' ? "Click any of India's 543 Parliamentary Seats, States, or Districts" :
+             electionType === 'LOK_SABHA' ? "A 75-year timeline of India's parliamentary elections" :
+             electionType === 'ASSEMBLY' ? "State assembly & Legislative Council (MLC) data" :
+             electionType === 'MUNICIPAL' ? "Municipal corporation, ward breakdown & urban local body results" :
+             electionType === 'PANCHAYAT' ? "73rd Amendment 3-tier rural local governance across all Indian districts" :
              "Recent and scheduled by-elections across parliamentary and assembly seats"}
           </p>
         </div>
 
-        {/* ELECTION TYPE SWITCHER UI */}
-        <div style={{ display: 'flex', gap: '4px', backgroundColor: '#27272A', padding: '6px', borderRadius: '12px', border: '1px solid #3F3F46', flexWrap: 'wrap' }}>
-          {[
-            { id: 'LOK_SABHA', label: 'Lok Sabha', icon: '🏛️' },
-            { id: 'ASSEMBLY', label: 'State Assembly', icon: '🗺️' },
-            { id: 'MUNICIPAL', label: 'Municipal', icon: '🏙️' },
-            { id: 'BY_ELECTION', label: 'By-Election', icon: '🔄' }
-          ].map(type => (
-            <button
-              key={type.id}
-              onClick={() => handleTypeSwitch(type.id)}
-              style={{
-                backgroundColor: electionType === type.id ? '#3F3F46' : 'transparent',
-                color: electionType === type.id ? '#FFFFFF' : '#A1A1AA',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '8px 14px',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.2s',
-                boxShadow: electionType === type.id ? '0 2px 4px rgba(0,0,0,0.2)' : 'none'
-              }}
-            >
-              <span style={{ fontSize: '14px' }}>{type.icon}</span> {type.label}
-            </button>
-          ))}
+        {/* ELECTION TYPE SWITCHER UI + INTERACTIVE MAP TOGGLE */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '4px', backgroundColor: '#27272A', padding: '6px', borderRadius: '12px', border: '1px solid #3F3F46', flexWrap: 'wrap' }}>
+            {[
+              { id: 'MAP', label: 'India Map', icon: '🧭' },
+              { id: 'LOK_SABHA', label: 'Lok Sabha', icon: '🏛️' },
+              { id: 'ASSEMBLY', label: 'State Assembly', icon: '🗺️' },
+              { id: 'MUNICIPAL', label: 'Municipal & Wards', icon: '🏙️' },
+              { id: 'PANCHAYAT', label: 'Panchayati Raj', icon: '🌾' },
+              { id: 'BY_ELECTION', label: 'By-Election', icon: '🔄' }
+            ].map(type => (
+              <button
+                key={type.id}
+                onClick={() => handleTypeSwitch(type.id)}
+                style={{
+                  backgroundColor: electionType === type.id ? '#3F3F46' : 'transparent',
+                  color: electionType === type.id ? '#FFFFFF' : '#A1A1AA',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '8px 12px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  transition: 'all 0.2s',
+                  boxShadow: electionType === type.id ? '0 2px 4px rgba(0,0,0,0.2)' : 'none'
+                }}
+              >
+                <span style={{ fontSize: '14px' }}>{type.icon}</span> {type.label}
+              </button>
+            ))}
+          </div>
+
+          {electionType !== 'MAP' && (
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setShowInteractiveMap(!showInteractiveMap)}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '8px',
+                  border: '1px solid #38BDF8',
+                  backgroundColor: showInteractiveMap ? '#0284C7' : '#27272A',
+                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                {showInteractiveMap ? 'Hide Interactive India Map' : '🧭 Open Interactive India Map (543 Seats / Districts)'}
+              </button>
+              {isAS && ['uttar pradesh', 'maharashtra', 'bihar', 'karnataka', 'andhra pradesh', 'telangana'].includes((selectedState || '').toLowerCase()) && (
+                <button
+                  type="button"
+                  onClick={() => { window.history.pushState({}, '', '/parliament?tab=mlc'); window.dispatchEvent(new Event('popstate')); }}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    color: '#6EE7B7',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  🏛️ {selectedState} Vidhan Parishad (MLC) Quotas →
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
+      {(electionType === 'MAP' || showInteractiveMap) && (
+        <IndiaMapExplorer
+          initialLayer={electionType === 'PANCHAYAT' ? 'districts' : (electionType === 'ASSEMBLY' ? 'states' : 'ls')}
+          dark={true}
+          defaultState={isAS ? selectedState : ''}
+        />
+      )}
+
       {electionType === 'MUNICIPAL' && (
         <MunicipalView />
+      )}
+
+      {electionType === 'PANCHAYAT' && (
+        <PanchayatView />
       )}
 
       {electionType === 'BY_ELECTION' && (

@@ -10,7 +10,7 @@ import LayoutGrid from 'lucide-react/dist/esm/icons/layout-grid';
 import List from 'lucide-react/dist/esm/icons/list';
 import Moon from 'lucide-react/dist/esm/icons/moon';
 import Sun from 'lucide-react/dist/esm/icons/sun';
-import { getPartyColor, getPartySymbol } from '../utils/party_utils';
+import { getPartyColor, getPartySymbol, getPartyFlag } from '../utils/party_utils';
 import geographyData from '../data/geography.json';
 
 const slugify = (text) => text.toString().replace(/&/g, 'and').toLowerCase().trim()
@@ -515,7 +515,11 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                       borderColor: isSelected ? themeColor : t.border
                     }}
                   >
-                    <span>{getPartySymbol(party)}</span>
+                    {getPartyFlag(party) ? (
+                      <img src={getPartyFlag(party)} alt="" loading="lazy" style={{ width: '16px', height: '16px', objectFit: 'contain', borderRadius: '2px', backgroundColor: '#FFFFFF' }} />
+                    ) : (
+                      <span>{getPartySymbol(party)}</span>
+                    )}
                     <span>{party}</span>
                     <span style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '10px', backgroundColor: isSelected ? themeColor : t.border, color: isSelected ? '#FFF' : t.subText }}>
                       {seatCount}

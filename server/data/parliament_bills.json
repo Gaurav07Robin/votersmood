@@ -1,0 +1,258 @@
+{
+  "bills": [
+    {
+      "id": "waqf-amendment-bill-2024",
+      "title": "The Waqf (Amendment) Bill, 2024",
+      "hiTitle": "वक्फ (संशोधन) विधेयक, 2024",
+      "house": "Lok Sabha",
+      "state": "Central",
+      "year": 2024,
+      "status": "Joint Parliamentary Committee / Debate",
+      "category": "Governance & Law",
+      "ministry": "Ministry of Minority Affairs",
+      "summaryBullets": [
+        "Mandates digitised registration and audit trails for all Waqf properties through a centralised portal.",
+        "Proposes inclusion of non-Muslim members and women representation on Central and State Waqf Boards.",
+        "Removes 'Waqf by user' clause for newly claimed properties and assigns District Collectors authority to verify government land disputes."
+      ],
+      "keyDebate": "Supporters argue it brings transparency and women's representation; Opposition MPs contend it alters community autonomy over religious endowments."
+    },
+    {
+      "id": "one-nation-one-election-2024",
+      "title": "The Constitution (129th Amendment) Bill — Simultaneous Elections",
+      "hiTitle": "एक राष्ट्र, एक चुनाव (129वां संविधान संशोधन विधेयक)",
+      "house": "Lok Sabha",
+      "state": "Central",
+      "year": 2024,
+      "status": "Joint Parliamentary Committee",
+      "category": "Electoral Reform",
+      "ministry": "Ministry of Law and Justice",
+      "summaryBullets": [
+        "Amends Articles 82A, 83, 172, and 327 to align Lok Sabha and all State Vidhan Sabha elections onto a unified 5-year cycle.",
+        "Shortens mid-term State Assembly tenures following a mid-term dissolution only to the remainder of the synchronized 5-year term.",
+        "Aims to cut recurring Model Code of Conduct pauses on welfare work and reduce administrative polling expenditure."
+      ],
+      "keyDebate": "Proponents cite reduced polling costs and uninterrupted governance; critics raise federalist concerns about premature curtailment of elected state assemblies."
+    },
+    {
+      "id": "women-reservation-nari-shakti-2023",
+      "title": "Nari Shakti Vandan Adhiniyam (106th Constitutional Amendment)",
+      "hiTitle": "नारी शक्ति वंदन अधिनियम (महिला आरक्षण)",
+      "house": "Lok Sabha & Rajya Sabha",
+      "state": "Central",
+      "year": 2023,
+      "status": "Passed (Act)",
+      "category": "Constitutional Reform",
+      "ministry": "Ministry of Law and Justice",
+      "summaryBullets": [
+        "Reserves 33% of all directly elected seats in the Lok Sabha, State Legislative Assemblies, and Delhi Assembly for women.",
+        "Applies horizontal SC/ST quota within the 33% women's reservation for equitable representation.",
+        "Implementation is linked to the first Census and constituency Delimitation exercise conducted after the Act's passage."
+      ],
+      "keyDebate": "Passed with near-unanimous support across party lines, though Opposition parties pushed for immediate rollout and an OBC sub-quota."
+    },
+    {
+      "id": "digital-personal-data-protection-2023",
+      "title": "Digital Personal Data Protection Act, 2023",
+      "hiTitle": "डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम",
+      "house": "Lok Sabha & Rajya Sabha",
+      "state": "Central",
+      "year": 2023,
+      "status": "Passed (Act)",
+      "category": "Technology & Privacy",
+      "ministry": "Ministry of Electronics & IT",
+      "summaryBullets": [
+        "Requires explicit citizen consent before platforms collect or process personal digital data, with multilingual notice rules.",
+        "Establishes heavy financial penalties (up to ₹250 crore) for companies that fail to safeguard user data against breaches.",
+        "Grants citizens legal rights to review, correct, and erase personal data while creating exemptions for state national-security functions."
+      ],
+      "keyDebate": "Backed by industry for regulatory clarity; privacy advocates questioned broad government agency exemptions and RTI Act Section 8(1)(j) edits."
+    },
+    {
+      "id": "bharatiya-nyaya-sanhita-2023",
+      "title": "Bharatiya Nyaya Sanhita (BNS), 2023",
+      "hiTitle": "भारतीय न्याय संहिता, 2023",
+      "house": "Lok Sabha & Rajya Sabha",
+      "state": "Central",
+      "year": 2023,
+      "status": "Enforced (In Force)",
+      "category": "Criminal Justice",
+      "ministry": "Ministry of Home Affairs",
+      "summaryBullets": [
+        "Replaces the 1860 Indian Penal Code with updated definitions covering cyber-crime, organised syndicates, and mob lynching.",
+        "Introduces Community Service as a non-custodial punishment for minor first-time offences.",
+        "Sets statutory timelines for zero-FIR filing, electronic summons, and forensic videography of serious crime scenes."
+      ],
+      "keyDebate": "Hailed as decolonising India's penal code and speeding trials; legal critics flagged overlap with special security laws and detention periods."
+    },
+    {
+      "id": "banking-laws-amendment-2024",
+      "title": "The Banking Laws (Amendment) Bill, 2024",
+      "hiTitle": "बैंकिंग कानून (संशोधन) विधेयक, 2024",
+      "house": "Lok Sabha",
+      "state": "Central",
+      "year": 2024,
+      "status": "Passed by Lok Sabha",
+      "category": "Economy & Finance",
+      "ministry": "Ministry of Finance",
+      "summaryBullets": [
+        "Allows bank account and locker holders to appoint up to 4 simultaneous or successive nominees (up from 1) for smoother family claims.",
+        "Increases cooperative bank director tenure limit from 8 years to 10 years to align with 97th Constitutional Amendment.",
+        "Updates the statutory reporting Friday schedule and unclaimed dividend transfer rules to IEPF."
+      ],
+      "keyDebate": "Broadly welcomed across consumer groups for cutting nominee settlement bottlenecks for families and senior citizens."
+    },
+    {
+      "id": "up-public-exam-anti-paper-leak-2024",
+      "title": "UP Public Examination (Prevention of Unfair Means) Act, 2024",
+      "hiTitle": "उत्तर प्रदेश सार्वजनिक परीक्षा (अनुचित साधनों का निवारण) कानून",
+      "house": "State Assembly",
+      "state": "Uttar Pradesh",
+      "year": 2024,
+      "status": "Passed (State Act)",
+      "category": "Education & Jobs",
+      "ministry": "Govt. of Uttar Pradesh",
+      "summaryBullets": [
+        "Imposes up to life imprisonment and fines up to ₹1 crore against organised question-paper leak syndicates.",
+        "Makes offences non-bailable and allows attachment/confiscation of properties acquired through recruitment paper leaks.",
+        "Requires defaulting coaching/exam agencies to bear re-examination costs."
+      ],
+      "keyDebate": "Demanded strongly by lakhs of state job aspirants after multiple exam cancellations."
+    },
+    {
+      "id": "karnataka-gig-workers-bill-2024",
+      "title": "Karnataka Platform-Based Gig Workers (Social Security & Welfare) Bill",
+      "hiTitle": "कर्नाटक गिग वर्कर्स सामाजिक सुरक्षा विधेयक",
+      "house": "State Assembly",
+      "state": "Karnataka",
+      "year": 2024,
+      "status": "Draft / Assembly Review",
+      "category": "Labour & Welfare",
+      "ministry": "Dept. of Labour, Karnataka",
+      "summaryBullets": [
+        "Creates a statutory Gig Workers Welfare Board funded via a micro welfare fee (1–5%) on aggregator platform transactions.",
+        "Mandates transparent algorithmic payout disclosures and bars abrupt platform ID deactivation without 14-day written notice.",
+        "Extends accident insurance and maternity/health social security coverage to app-based delivery and cab workers."
+      ],
+      "keyDebate": "Unions praise algorithmic accountability; startup groups caution against compliance friction across platforms."
+    },
+    {
+      "id": "maharashtra-special-public-security-bill-2024",
+      "title": "Maharashtra Special Public Security Bill, 2024",
+      "hiTitle": "महाराष्ट्र विशेष जन सुरक्षा विधेयक, 2024",
+      "house": "State Assembly",
+      "state": "Maharashtra",
+      "year": 2024,
+      "status": "Introduced / Committee",
+      "category": "Law & Order",
+      "ministry": "Home Dept., Maharashtra",
+      "summaryBullets": [
+        "Empowers the state government to declare unlawful organisations linked to urban extremism and freeze assets.",
+        "Makes funding, sheltering, or promoting banned groups a cognisable offence subject to an independent Advisory Board review.",
+        "Models provisions along similar state public security statutes in Telangana, Andhra Pradesh, and Odisha."
+      ],
+      "keyDebate": "Government cites internal security safeguards; civil liberties groups and opposition seek stricter protection for peaceful protest."
+    }
+  ],
+  "speeches": [
+    {
+      "id": "speech-const-debate-2024",
+      "speaker": "Rahul Gandhi",
+      "leaderId": "rahul-gandhi",
+      "party": "INC",
+      "house": "Lok Sabha",
+      "date": "Dec 2024",
+      "topic": "75 Years of the Constitution Debate",
+      "summary": "Focused on caste census representation, institutional independence, and safeguarding Reservation & Constitutional equality.",
+      "billRef": "Constitution Debate"
+    },
+    {
+      "id": "speech-pm-const-2024",
+      "speaker": "Narendra Modi",
+      "leaderId": "narendra-modi",
+      "party": "BJP",
+      "house": "Lok Sabha",
+      "date": "Dec 2024",
+      "topic": "11 Resolutions for Viksit Bharat & Constitution",
+      "summary": "Outlined 11 civic pledges covering zero tolerance for corruption, digital inclusion, and synchronised constitutional governance.",
+      "billRef": "Constitution Debate"
+    },
+    {
+      "id": "speech-akhilesh-budget-2024",
+      "speaker": "Akhilesh Yadav",
+      "leaderId": "akhilesh-yadav",
+      "party": "SP",
+      "house": "Lok Sabha",
+      "date": "July 2024",
+      "topic": "MSP Legal Guarantee & Youth Employment",
+      "summary": "Raised Uttar Pradesh agrarian input costs, youth recruitment vacancies, and rail infrastructure safety during Budget discussion.",
+      "billRef": "Union Budget 2024–25"
+    },
+    {
+      "id": "speech-gadkari-infra-2024",
+      "speaker": "Nitin Gadkari",
+      "leaderId": "nitin-gadkari",
+      "party": "BJP",
+      "house": "Lok Sabha",
+      "date": "Aug 2024",
+      "topic": "National Highway Audits & EV/Hydrogen Transition",
+      "summary": "Detailing strict contractor accountability penalties, toll relief policy updates, and green-fuel public transport targets.",
+      "billRef": "Demands for Grants (MoRTH)"
+    },
+    {
+      "id": "speech-tharoor-federal-2024",
+      "speaker": "Shashi Tharoor",
+      "leaderId": "shashi-tharoor",
+      "party": "INC",
+      "house": "Lok Sabha",
+      "date": "Dec 2024",
+      "topic": "Disaster Relief Grants & Federal Autonomy",
+      "summary": "Pressed for faster SDRF/NDRF clearances for Wayanad landslide rehabilitation and balanced central tax devolution to southern states.",
+      "billRef": "Disaster Management Amendment"
+    }
+  ],
+  "mlcCouncils": [
+    {
+      "state": "Uttar Pradesh",
+      "slug": "uttar-pradesh",
+      "houseName": "Uttar Pradesh Vidhan Parishad",
+      "totalSeats": 100,
+      "quotas": { "mlaElected": 38, "localAuthorities": 36, "teachers": 8, "graduates": 8, "nominated": 10 }
+    },
+    {
+      "state": "Maharashtra",
+      "slug": "maharashtra",
+      "houseName": "Maharashtra Vidhan Parishad",
+      "totalSeats": 78,
+      "quotas": { "mlaElected": 30, "localAuthorities": 22, "teachers": 7, "graduates": 7, "nominated": 12 }
+    },
+    {
+      "state": "Bihar",
+      "slug": "bihar",
+      "houseName": "Bihar Vidhan Parishad",
+      "totalSeats": 75,
+      "quotas": { "mlaElected": 27, "localAuthorities": 24, "teachers": 6, "graduates": 6, "nominated": 12 }
+    },
+    {
+      "state": "Karnataka",
+      "slug": "karnataka",
+      "houseName": "Karnataka Vidhan Parishad",
+      "totalSeats": 75,
+      "quotas": { "mlaElected": 25, "localAuthorities": 25, "teachers": 7, "graduates": 7, "nominated": 11 }
+    },
+    {
+      "state": "Andhra Pradesh",
+      "slug": "andhra-pradesh",
+      "houseName": "Andhra Pradesh Legislative Council",
+      "totalSeats": 58,
+      "quotas": { "mlaElected": 20, "localAuthorities": 20, "teachers": 5, "graduates": 5, "nominated": 8 }
+    },
+    {
+      "state": "Telangana",
+      "slug": "telangana",
+      "houseName": "Telangana Legislative Council",
+      "totalSeats": 40,
+      "quotas": { "mlaElected": 14, "localAuthorities": 14, "teachers": 3, "graduates": 3, "nominated": 6 }
+    }
+  ]
+}

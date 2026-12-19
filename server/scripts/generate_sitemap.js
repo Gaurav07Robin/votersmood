@@ -22,6 +22,9 @@ const corePages = [
   { path: '/elections/state', priority: '0.9', changefreq: 'daily' },
   { path: '/elections/by-elections', priority: '1.0', changefreq: 'daily' },
   { path: '/elections/municipal', priority: '0.9', changefreq: 'daily' },
+  { path: '/elections/panchayats', priority: '0.8', changefreq: 'weekly' },
+  { path: '/elections/map', priority: '0.9', changefreq: 'weekly' },
+  { path: '/parliament', priority: '0.9', changefreq: 'daily' },
   { path: '/polls', priority: '0.8', changefreq: 'daily' },
   { path: '/insights', priority: '0.8', changefreq: 'daily' },
   { path: '/privacy-policy', priority: '0.5', changefreq: 'monthly' }
@@ -117,6 +120,10 @@ const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
   </sitemap>
   <sitemap>
     <loc>${DOMAIN}/sitemap-elections.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${DOMAIN}/sitemap-constituencies-wave1.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>

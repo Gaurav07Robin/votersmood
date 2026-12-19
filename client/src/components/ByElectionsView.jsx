@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { api } from '../api/client';
 import { db } from '../firebase';
 import { collection, getDocs } from 'firebase/firestore';
-import { getPartyColor, getPartySymbol } from '../utils/party_utils';
+import { getPartyColor, getPartySymbol, getPartyFlag } from '../utils/party_utils';
 import { BY_ELECTIONS_DATA } from '../data/by_elections_data';
 import Search from 'lucide-react/dist/esm/icons/search';
 import Trophy from 'lucide-react/dist/esm/icons/trophy';
@@ -387,9 +387,17 @@ export default function ByElectionsView({ defaultLevel = 'ALL', onSelectByElecti
                         color: partyColor,
                         backgroundColor: `${partyColor}15`,
                         padding: '2px 6px',
-                        borderRadius: '4px'
+                        borderRadius: '4px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
                       }}>
-                        {partySymbol} {bp.result.party}
+                        {getPartyFlag(bp.result.party) ? (
+                          <img src={getPartyFlag(bp.result.party)} alt="" loading="lazy" style={{ width: '13px', height: '13px', objectFit: 'contain', borderRadius: '2px', backgroundColor: '#FFFFFF' }} />
+                        ) : (
+                          partySymbol
+                        )}
+                        <span>{bp.result.party}</span>
                       </span>
                     </div>
 

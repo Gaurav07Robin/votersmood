@@ -1,0 +1,677 @@
+{
+  "BJP": {
+    "symbolUrl": "/party-symbols/bharatiya-janata-party.png",
+    "wikiTitle": "Bharatiya Janata Party",
+    "label": "BJP"
+  },
+  "CPI": {
+    "symbolUrl": "/party-symbols/communist-party-of-india.png",
+    "wikiTitle": "Communist Party of India",
+    "label": "CPI"
+  },
+  "SP": {
+    "symbolUrl": "/party-symbols/samajwadi-party.png",
+    "wikiTitle": "Samajwadi Party",
+    "label": "SP"
+  },
+  "TDP": {
+    "symbolUrl": "/party-symbols/telugu-desam-party.png",
+    "wikiTitle": "Telugu Desam Party",
+    "label": "TDP"
+  },
+  "CPM": {
+    "symbolUrl": "/party-symbols/communist-party-of-india-marxist.png",
+    "wikiTitle": "Communist Party of India (Marxist)",
+    "label": "CPM"
+  },
+  "AAP": {
+    "symbolUrl": "/party-symbols/aam-aadmi-party.png",
+    "wikiTitle": "Aam Aadmi Party",
+    "label": "AAP"
+  },
+  "JD(U)": {
+    "symbolUrl": "/party-symbols/janata-dal-united.png",
+    "wikiTitle": "Janata Dal (United)",
+    "label": "JD(U)"
+  },
+  "TVK": {
+    "symbolUrl": "/party-symbols/tamilaga-vettri-kazhagam.png",
+    "wikiTitle": "Tamilaga Vettri Kazhagam",
+    "label": "TVK"
+  },
+  "DMK": {
+    "symbolUrl": "/party-symbols/dravida-munnetra-kazhagam.png",
+    "wikiTitle": "Dravida Munnetra Kazhagam",
+    "label": "DMK"
+  },
+  "SHS": {
+    "symbolUrl": "/party-symbols/shiv-sena.png",
+    "wikiTitle": "Shiv Sena",
+    "label": "SHS"
+  },
+  "TMC": {
+    "symbolUrl": "/party-symbols/all-india-trinamool-congress.png",
+    "wikiTitle": "All India Trinamool Congress",
+    "label": "TMC"
+  },
+  "BSP": {
+    "symbolUrl": "/party-symbols/bahujan-samaj-party.png",
+    "wikiTitle": "Bahujan Samaj Party",
+    "label": "BSP"
+  },
+  "BJD": {
+    "symbolUrl": "/party-symbols/biju-janata-dal.png",
+    "wikiTitle": "Biju Janata Dal",
+    "label": "BJD"
+  },
+  "NPP": {
+    "symbolUrl": "/party-symbols/national-people-s-party-india.png",
+    "wikiTitle": "National People's Party (India)",
+    "label": "NPP"
+  },
+  "JMM": {
+    "symbolUrl": "/party-symbols/jharkhand-mukti-morcha.png",
+    "wikiTitle": "Jharkhand Mukti Morcha",
+    "label": "JMM"
+  },
+  "AIADMK": {
+    "symbolUrl": "/party-symbols/all-india-anna-dravida-munnetra-kazhagam.png",
+    "wikiTitle": "All India Anna Dravida Munnetra Kazhagam",
+    "label": "AIADMK"
+  },
+  "RJD": {
+    "symbolUrl": "/party-symbols/rashtriya-janata-dal.png",
+    "wikiTitle": "Rashtriya Janata Dal",
+    "label": "RJD"
+  },
+  "CPI(M)": {
+    "symbolUrl": "/party-symbols/communist-party-of-india-marxist.png",
+    "wikiTitle": "Communist Party of India (Marxist)",
+    "label": "CPI(M)"
+  },
+  "RSP": {
+    "symbolUrl": "/party-symbols/revolutionary-socialist-party-india.png",
+    "wikiTitle": "Revolutionary Socialist Party (India)",
+    "label": "RSP"
+  },
+  "JNP": {
+    "symbolUrl": "/party-symbols/janata-party.png",
+    "wikiTitle": "Janata Party",
+    "label": "JNP"
+  },
+  "JD": {
+    "symbolUrl": "/party-symbols/janata-dal.png",
+    "wikiTitle": "Janata Dal",
+    "label": "JD"
+  },
+  "BRS": {
+    "symbolUrl": "/party-symbols/bharat-rashtra-samithi.png",
+    "wikiTitle": "Bharat Rashtra Samithi",
+    "label": "BRS"
+  },
+  "JD(S)": {
+    "symbolUrl": "/party-symbols/janata-dal-secular.png",
+    "wikiTitle": "Janata Dal (Secular)",
+    "label": "JD(S)"
+  },
+  "PSP": {
+    "symbolUrl": "/party-symbols/praja-socialist-party.png",
+    "wikiTitle": "Praja Socialist Party",
+    "label": "PSP"
+  },
+  "BJS": {
+    "symbolUrl": "/party-symbols/bharatiya-jana-sangh.png",
+    "wikiTitle": "Bharatiya Jana Sangh",
+    "label": "BJS"
+  },
+  "SWA": {
+    "symbolUrl": "/party-symbols/swatantra-party.png",
+    "wikiTitle": "Swatantra Party",
+    "label": "SWA"
+  },
+  "SKM": {
+    "symbolUrl": "/party-symbols/sikkim-krantikari-morcha.png",
+    "wikiTitle": "Sikkim Krantikari Morcha",
+    "label": "SKM"
+  },
+  "AIMIM": {
+    "symbolUrl": "/party-symbols/all-india-majlis-e-ittehadul-muslimeen.png",
+    "wikiTitle": "All India Majlis-e-Ittehadul Muslimeen",
+    "label": "AIMIM"
+  },
+  "SAD": {
+    "symbolUrl": "/party-symbols/shiromani-akali-dal.png",
+    "wikiTitle": "Shiromani Akali Dal",
+    "label": "SAD"
+  },
+  "MUL": {
+    "symbolUrl": "/party-symbols/indian-union-muslim-league.png",
+    "wikiTitle": "Indian Union Muslim League",
+    "label": "MUL"
+  },
+  "IUML": {
+    "symbolUrl": "/party-symbols/indian-union-muslim-league.png",
+    "wikiTitle": "Indian Union Muslim League",
+    "label": "IUML"
+  },
+  "FBL": {
+    "symbolUrl": "/party-symbols/all-india-forward-bloc.png",
+    "wikiTitle": "All India Forward Bloc",
+    "label": "FBL"
+  },
+  "NDPP": {
+    "symbolUrl": "/party-symbols/nationalist-democratic-progressive-party.png",
+    "wikiTitle": "Nationalist Democratic Progressive Party",
+    "label": "NDPP"
+  },
+  "AITC": {
+    "symbolUrl": "/party-symbols/all-india-trinamool-congress.png",
+    "wikiTitle": "All India Trinamool Congress",
+    "label": "AITC"
+  },
+  "SSP": {
+    "symbolUrl": "/party-symbols/samyukta-socialist-party.png",
+    "wikiTitle": "Samyukta Socialist Party",
+    "label": "SSP"
+  },
+  "JSP": {
+    "symbolUrl": "/party-symbols/jana-sena-party.png",
+    "wikiTitle": "Jana Sena Party",
+    "label": "JSP"
+  },
+  "RLD": {
+    "symbolUrl": "/party-symbols/rashtriya-lok-dal.png",
+    "wikiTitle": "Rashtriya Lok Dal",
+    "label": "RLD"
+  },
+  "SS(UBT)": {
+    "symbolUrl": "/party-symbols/shiv-sena-uddhav-balasaheb-thackeray.png",
+    "wikiTitle": "Shiv Sena (Uddhav Balasaheb Thackeray)",
+    "label": "SS(UBT)"
+  },
+  "AGP": {
+    "symbolUrl": "/party-symbols/asom-gana-parishad.png",
+    "wikiTitle": "Asom Gana Parishad",
+    "label": "AGP"
+  },
+  "MNF": {
+    "symbolUrl": "/party-symbols/mizo-national-front.png",
+    "wikiTitle": "Mizo National Front",
+    "label": "MNF"
+  },
+  "NPF": {
+    "symbolUrl": "/party-symbols/naga-people-s-front.png",
+    "wikiTitle": "Naga People's Front",
+    "label": "NPF"
+  },
+  "YSRCP": {
+    "symbolUrl": "/party-symbols/ysr-congress-party.png",
+    "wikiTitle": "YSR Congress Party",
+    "label": "YSRCP"
+  },
+  "ADMK": {
+    "symbolUrl": "/party-symbols/all-india-anna-dravida-munnetra-kazhagam.png",
+    "wikiTitle": "All India Anna Dravida Munnetra Kazhagam",
+    "label": "ADMK"
+  },
+  "PMK": {
+    "symbolUrl": "/party-symbols/pattali-makkal-katchi.png",
+    "wikiTitle": "Pattali Makkal Katchi",
+    "label": "PMK"
+  },
+  "JKN": {
+    "symbolUrl": "/party-symbols/jammu-kashmir-national-conference.png",
+    "wikiTitle": "Jammu & Kashmir National Conference",
+    "label": "JKN"
+  },
+  "RPI": {
+    "symbolUrl": "/party-symbols/republican-party-of-india.png",
+    "wikiTitle": "Republican Party of India",
+    "label": "RPI"
+  },
+  "UDP": {
+    "symbolUrl": "/party-symbols/united-democratic-party-meghalaya.png",
+    "wikiTitle": "United Democratic Party (Meghalaya)",
+    "label": "UDP"
+  },
+  "MAG": {
+    "symbolUrl": "/party-symbols/maharashtrawadi-gomantak-party.png",
+    "wikiTitle": "Maharashtrawadi Gomantak Party",
+    "label": "MAG"
+  },
+  "AINRC": {
+    "symbolUrl": "/party-symbols/all-india-n-r-congress.png",
+    "wikiTitle": "All India N.R. Congress",
+    "label": "AINRC"
+  },
+  "NCO": {
+    "symbolUrl": "/party-symbols/indian-national-congress-organisation.png",
+    "wikiTitle": "Indian National Congress (Organisation)",
+    "label": "NCO"
+  },
+  "KEC": {
+    "symbolUrl": "/party-symbols/kerala-congress.png",
+    "wikiTitle": "Kerala Congress",
+    "label": "KEC"
+  },
+  "ADK": {
+    "symbolUrl": "/party-symbols/all-india-anna-dravida-munnetra-kazhagam.png",
+    "wikiTitle": "All India Anna Dravida Munnetra Kazhagam",
+    "label": "ADK"
+  },
+  "KEC(M)": {
+    "symbolUrl": "/party-symbols/kerala-congress-m.png",
+    "wikiTitle": "Kerala Congress (M)",
+    "label": "KEC(M)"
+  },
+  "SDF": {
+    "symbolUrl": "/party-symbols/sikkim-democratic-front.png",
+    "wikiTitle": "Sikkim Democratic Front",
+    "label": "SDF"
+  },
+  "TMP": {
+    "symbolUrl": "/party-symbols/tipra-motha-party.png",
+    "wikiTitle": "Tipra Motha Party",
+    "label": "TMP"
+  },
+  "JP": {
+    "symbolUrl": "/party-symbols/janata-party.png",
+    "wikiTitle": "Janata Party",
+    "label": "JP"
+  },
+  "JKP": {
+    "symbolUrl": "/party-symbols/jharkhand-party.png",
+    "wikiTitle": "Jharkhand Party",
+    "label": "JKP"
+  },
+  "JNP(JP)": {
+    "symbolUrl": "/party-symbols/janata-party-jp.png",
+    "wikiTitle": "Janata Party (JP)",
+    "label": "JNP(JP)"
+  },
+  "NCP(SP)": {
+    "symbolUrl": "/party-symbols/nationalist-congress-party-sharadchandra-pawar.png",
+    "wikiTitle": "Nationalist Congress Party – Sharadchandra Pawar",
+    "label": "NCP(SP)"
+  },
+  "PWP": {
+    "symbolUrl": "/party-symbols/peasants-and-workers-party-of-india.png",
+    "wikiTitle": "Peasants and Workers Party of India",
+    "label": "PWP"
+  },
+  "PWPI": {
+    "symbolUrl": "/party-symbols/peasants-and-workers-party-of-india.png",
+    "wikiTitle": "Peasants and Workers Party of India",
+    "label": "PWPI"
+  },
+  "PPA": {
+    "symbolUrl": "/party-symbols/people-s-party-of-arunachal.png",
+    "wikiTitle": "People's Party of Arunachal",
+    "label": "PPA"
+  },
+  "MNS": {
+    "symbolUrl": "/party-symbols/maharashtra-navnirman-sena.png",
+    "wikiTitle": "Maharashtra Navnirman Sena",
+    "label": "MNS"
+  },
+  "CPI(ML)(L)": {
+    "symbolUrl": "/party-symbols/communist-party-of-india-marxist-leninist-liberation.png",
+    "wikiTitle": "Communist Party of India (Marxist–Leninist) Liberation",
+    "label": "CPI(ML)(L)"
+  },
+  "LJP": {
+    "symbolUrl": "/party-symbols/lok-janshakti-party.png",
+    "wikiTitle": "Lok Janshakti Party",
+    "label": "LJP"
+  },
+  "AAAP": {
+    "symbolUrl": "/party-symbols/aam-aadmi-party.png",
+    "wikiTitle": "Aam Aadmi Party",
+    "label": "AAAP"
+  },
+  "SBSP": {
+    "symbolUrl": "/party-symbols/suheldev-bharatiya-samaj-party.png",
+    "wikiTitle": "Suheldev Bharatiya Samaj Party",
+    "label": "SBSP"
+  },
+  "BAP": {
+    "symbolUrl": "/party-symbols/bharat-adivasi-party.png",
+    "wikiTitle": "Bharat Adivasi Party",
+    "label": "BAP"
+  },
+  "KC": {
+    "symbolUrl": "/party-symbols/kerala-congress-b.png",
+    "wikiTitle": "Kerala Congress (B)",
+    "label": "KC"
+  },
+  "VCK": {
+    "symbolUrl": "/party-symbols/viduthalai-chiruthaigal-katchi.png",
+    "wikiTitle": "Viduthalai Chiruthaigal Katchi",
+    "label": "VCK"
+  },
+  "JKD": {
+    "symbolUrl": "/party-symbols/jharkhand-party.png",
+    "wikiTitle": "Jharkhand Party",
+    "label": "JKD"
+  },
+  "KEC(J)": {
+    "symbolUrl": "/party-symbols/kerala-congress-jacob.png",
+    "wikiTitle": "Kerala Congress (Jacob)",
+    "label": "KEC(J)"
+  },
+  "TRS": {
+    "symbolUrl": "/party-symbols/bharat-rashtra-samithi.png",
+    "wikiTitle": "Bharat Rashtra Samithi",
+    "label": "TRS"
+  },
+  "AIFB": {
+    "symbolUrl": "/party-symbols/all-india-forward-bloc.png",
+    "wikiTitle": "All India Forward Bloc",
+    "label": "AIFB"
+  },
+  "NPEP": {
+    "symbolUrl": "/party-symbols/national-people-s-party-india.png",
+    "wikiTitle": "National People's Party (India)",
+    "label": "NPEP"
+  },
+  "SUC": {
+    "symbolUrl": "/party-symbols/socialist-unity-centre-of-india-communist.png",
+    "wikiTitle": "Socialist Unity Centre of India (Communist)",
+    "label": "SUC"
+  },
+  "AIUDF": {
+    "symbolUrl": "/party-symbols/all-india-united-democratic-front.png",
+    "wikiTitle": "All India United Democratic Front",
+    "label": "AIUDF"
+  },
+  "HMS": {
+    "symbolUrl": "/party-symbols/akhil-bharatiya-hindu-mahasabha.png",
+    "wikiTitle": "Akhil Bharatiya Hindu Mahasabha",
+    "label": "HMS"
+  },
+  "ICS(SCS)": {
+    "symbolUrl": "/party-symbols/indian-congress-socialist-sarat-chandra-sinha.png",
+    "wikiTitle": "Indian Congress (Socialist) – Sarat Chandra Sinha",
+    "label": "ICS(SCS)"
+  },
+  "UGDP": {
+    "symbolUrl": "/party-symbols/united-goans-democratic-party.png",
+    "wikiTitle": "United Goans Democratic Party",
+    "label": "UGDP"
+  },
+  "MPP": {
+    "symbolUrl": "/party-symbols/manipur-people-s-party.png",
+    "wikiTitle": "Manipur People's Party",
+    "label": "MPP"
+  },
+  "JS": {
+    "symbolUrl": "/party-symbols/bharatiya-jana-sangh.png",
+    "wikiTitle": "Bharatiya Jana Sangh",
+    "label": "JS"
+  },
+  "AHL": {
+    "symbolUrl": "/party-symbols/all-party-hill-leaders-conference.png",
+    "wikiTitle": "All Party Hill Leaders Conference",
+    "label": "AHL"
+  },
+  "BKD": {
+    "symbolUrl": "/party-symbols/bharatiya-kranti-dal.png",
+    "wikiTitle": "Bharatiya Kranti Dal",
+    "label": "BKD"
+  },
+  "HVP": {
+    "symbolUrl": "/party-symbols/haryana-vikas-party.png",
+    "wikiTitle": "Haryana Vikas Party",
+    "label": "HVP"
+  },
+  "TMC(M)": {
+    "symbolUrl": "/party-symbols/tamil-maanila-congress-moopanar.png",
+    "wikiTitle": "Tamil Maanila Congress (Moopanar)",
+    "label": "TMC(M)"
+  },
+  "MDMK": {
+    "symbolUrl": "/party-symbols/marumalarchi-dravida-munnetra-kazhagam.png",
+    "wikiTitle": "Marumalarchi Dravida Munnetra Kazhagam",
+    "label": "MDMK"
+  },
+  "KEC(B)": {
+    "symbolUrl": "/party-symbols/kerala-congress-b.png",
+    "wikiTitle": "Kerala Congress (B)",
+    "label": "KEC(B)"
+  },
+  "RPI(A)": {
+    "symbolUrl": "/party-symbols/republican-party-of-india-athawale.png",
+    "wikiTitle": "Republican Party of India (Athawale)",
+    "label": "RPI(A)"
+  },
+  "HSPDP": {
+    "symbolUrl": "/party-symbols/hill-state-people-s-democratic-party.png",
+    "wikiTitle": "Hill State People's Democratic Party",
+    "label": "HSPDP"
+  },
+  "GGP": {
+    "symbolUrl": "/party-symbols/gondwana-ganatantra-party.png",
+    "wikiTitle": "Gondwana Ganatantra Party",
+    "label": "GGP"
+  },
+  "RRP": {
+    "symbolUrl": "/party-symbols/akhil-bharatiya-ram-rajya-parishad.png",
+    "wikiTitle": "Akhil Bharatiya Ram Rajya Parishad",
+    "label": "RRP"
+  },
+  "AIIC(T)": {
+    "symbolUrl": "/party-symbols/all-india-indira-congress-tiwari.png",
+    "wikiTitle": "All India Indira Congress (Tiwari)",
+    "label": "AIIC(T)"
+  },
+  "MSCP": {
+    "symbolUrl": "/party-symbols/manipur-state-congress-party.png",
+    "wikiTitle": "Manipur State Congress Party",
+    "label": "MSCP"
+  },
+  "SJP(R)": {
+    "symbolUrl": "/party-symbols/samajwadi-janata-party-rashtriya.png",
+    "wikiTitle": "Samajwadi Janata Party (Rashtriya)",
+    "label": "SJP(R)"
+  },
+  "JKPDP": {
+    "symbolUrl": "/party-symbols/jammu-and-kashmir-peoples-democratic-party.png",
+    "wikiTitle": "Jammu and Kashmir Peoples Democratic Party",
+    "label": "JKPDP"
+  },
+  "CPI(ML)": {
+    "symbolUrl": "/party-symbols/communist-party-of-india-marxist-leninist-liberation.png",
+    "wikiTitle": "Communist Party of India (Marxist–Leninist) Liberation",
+    "label": "CPI(ML)"
+  },
+  "VHP": {
+    "symbolUrl": "/party-symbols/bharatiya-janata-party.png",
+    "wikiTitle": "Bharatiya Janata Party",
+    "label": "VHP"
+  },
+  "MIM": {
+    "symbolUrl": "/party-symbols/all-india-majlis-e-ittehadul-muslimeen.png",
+    "wikiTitle": "All India Majlis-e-Ittehadul Muslimeen",
+    "label": "MIM"
+  },
+  "ASDC": {
+    "symbolUrl": "/party-symbols/communist-party-of-india-marxist-leninist-liberation.png",
+    "wikiTitle": "Communist Party of India (Marxist–Leninist) Liberation",
+    "label": "ASDC"
+  },
+  "KCP": {
+    "symbolUrl": "/party-symbols/kangleipak-communist-party.png",
+    "wikiTitle": "Kangleipak Communist Party",
+    "label": "KCP"
+  },
+  "JVM": {
+    "symbolUrl": "/party-symbols/national-democratic-alliance.png",
+    "wikiTitle": "National Democratic Alliance",
+    "label": "JVM"
+  },
+  "BVA": {
+    "symbolUrl": "/party-symbols/bahujan-vikas-aaghadi.png",
+    "wikiTitle": "Bahujan Vikas Aaghadi",
+    "label": "BVA"
+  },
+  "AJSUP": {
+    "symbolUrl": "/party-symbols/national-people-s-party-india.png",
+    "wikiTitle": "National People's Party (India)",
+    "label": "AJSUP"
+  },
+  "PTC": {
+    "symbolUrl": "/party-symbols/shiromani-akali-dal.png",
+    "wikiTitle": "Shiromani Akali Dal",
+    "label": "PTC"
+  },
+  "INC": {
+    "symbolUrl": "/party-symbols/indian-national-congress.png",
+    "wikiTitle": "Indian National Congress",
+    "label": "INC"
+  },
+  "NCP": {
+    "symbolUrl": "/party-symbols/nationalist-congress-party.png",
+    "wikiTitle": "Nationalist Congress Party",
+    "label": "NCP"
+  },
+  "LJP(RV)": {
+    "symbolUrl": "/party-symbols/lok-janshakti-party-ram-vilas.png",
+    "wikiTitle": "Lok Janshakti Party (Ram Vilas)",
+    "label": "LJP(RV)"
+  },
+  "INC(I)": {
+    "symbolUrl": "/party-symbols/indian-national-congress.png",
+    "wikiTitle": "Indian National Congress",
+    "label": "INC(I)"
+  },
+  "AD(S)": {
+    "symbolUrl": "/party-symbols/apna-dal-sonelal.png",
+    "wikiTitle": "Apna Dal (Sonelal)",
+    "label": "AD(S)"
+  },
+  "INLD": {
+    "symbolUrl": "/party-symbols/indian-national-lok-dal.png",
+    "wikiTitle": "Indian National Lok Dal",
+    "label": "INLD"
+  },
+  "BPF": {
+    "symbolUrl": "/party-symbols/bodoland-people-s-front.png",
+    "wikiTitle": "Bodoland People's Front",
+    "label": "BPF"
+  },
+  "HAM(S)": {
+    "symbolUrl": "/party-symbols/hindustani-awam-morcha.png",
+    "wikiTitle": "Hindustani Awam Morcha",
+    "label": "HAM(S)"
+  },
+  "VPP": {
+    "symbolUrl": "/party-symbols/voice-of-the-people-party-meghalaya.png",
+    "wikiTitle": "Voice of the People Party (Meghalaya)",
+    "label": "VPP"
+  },
+  "GNLF": {
+    "symbolUrl": "/party-symbols/gorkha-national-liberation-front.png",
+    "wikiTitle": "Gorkha National Liberation Front",
+    "label": "GNLF"
+  },
+  "JPP": {
+    "symbolUrl": "/party-symbols/jharkhand-people-s-party.png",
+    "wikiTitle": "Jharkhand People's Party",
+    "label": "JPP"
+  },
+  "KNA": {
+    "symbolUrl": "/party-symbols/kuki-national-assembly.png",
+    "wikiTitle": "Kuki National Assembly",
+    "label": "KNA"
+  },
+  "KPA": {
+    "symbolUrl": "/party-symbols/kuki-people-s-alliance.png",
+    "wikiTitle": "Kuki People's Alliance",
+    "label": "KPA"
+  },
+  "AJSU": {
+    "symbolUrl": "/party-symbols/all-jharkhand-students-union.png",
+    "wikiTitle": "All Jharkhand Students Union",
+    "label": "AJSU"
+  },
+  "DMDK": {
+    "symbolUrl": "/party-symbols/desiya-murpokku-dravida-kazhagam.png",
+    "wikiTitle": "Desiya Murpokku Dravida Kazhagam",
+    "label": "DMDK"
+  },
+  "JDL": {
+    "symbolUrl": "/party-symbols/jansatta-dal-loktantrik.png",
+    "wikiTitle": "Jansatta Dal (Loktantrik)",
+    "label": "JDL"
+  },
+  "GFP": {
+    "symbolUrl": "/party-symbols/goa-forward-party.png",
+    "wikiTitle": "Goa Forward Party",
+    "label": "GFP"
+  },
+  "KMPP": {
+    "symbolUrl": "/party-symbols/kisan-mazdoor-praja-party.png",
+    "wikiTitle": "Kisan Mazdoor Praja Party",
+    "label": "KMPP"
+  },
+  "FB": {
+    "symbolUrl": "/party-symbols/forward-communist-party.png",
+    "wikiTitle": "Forward Communist Party",
+    "label": "FB"
+  },
+  "ADS": {
+    "symbolUrl": "/party-symbols/apna-dal-sonelal.png",
+    "wikiTitle": "Apna Dal (Sonelal)",
+    "label": "ADS"
+  },
+  "BLD": {
+    "symbolUrl": "/party-symbols/bharatiya-lok-dal.png",
+    "wikiTitle": "Bharatiya Lok Dal",
+    "label": "BLD"
+  },
+  "AC": {
+    "symbolUrl": "/party-symbols/all-india-indira-congress-tiwari.png",
+    "wikiTitle": "All India Indira Congress (Tiwari)",
+    "label": "AC"
+  },
+  "HVC": {
+    "symbolUrl": "/party-symbols/himachal-vikas-congress.png",
+    "wikiTitle": "Himachal Vikas Congress",
+    "label": "HVC"
+  },
+  "INL": {
+    "symbolUrl": "/party-symbols/indian-national-league.png",
+    "wikiTitle": "Indian National League",
+    "label": "INL"
+  },
+  "FPM": {
+    "symbolUrl": "/party-symbols/federal-party-of-manipur.png",
+    "wikiTitle": "Federal Party of Manipur",
+    "label": "FPM"
+  },
+  "RD": {
+    "symbolUrl": "/party-symbols/raijor-dal.png",
+    "wikiTitle": "Raijor Dal",
+    "label": "RD"
+  },
+  "RLP": {
+    "symbolUrl": "/party-symbols/rashtriya-loktantrik-party.png",
+    "wikiTitle": "Rashtriya Loktantrik Party",
+    "label": "RLP"
+  },
+  "AJUP": {
+    "symbolUrl": "/party-symbols/aam-janata-unnayan-party.png",
+    "wikiTitle": "Aam Janata Unnayan Party",
+    "label": "AJUP"
+  },
+  "JLKM": {
+    "symbolUrl": "/party-symbols/jharkhand-loktantrik-krantikari-morcha.png",
+    "wikiTitle": "Jharkhand Loktantrik Krantikari Morcha",
+    "label": "JLKM"
+  },
+  "CPIM": {
+    "symbolUrl": "/party-symbols/communist-party-of-india-marxist.png",
+    "wikiTitle": "Communist Party of India (Marxist)",
+    "label": "CPIM"
+  }
+}

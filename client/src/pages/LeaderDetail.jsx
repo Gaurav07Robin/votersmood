@@ -4,6 +4,8 @@ import { api } from '../api/client';
 import PostCard from '../components/PostCard';
 import PostComposer from '../components/PostComposer';
 import ShareLeaderModal from '../components/ShareLeaderModal';
+import LeaderPulseCard from '../components/LeaderPulseCard';
+import { getPartyFlag } from '../utils/party_utils';
 
 const CATEGORIES = [
   'All',
@@ -59,7 +61,7 @@ const buildLeaderSeo = (leaderData) => {
   return { title, desc };
 };
 
-export default function LeaderDetail({ leaderId, onBack }) {
+export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
   const [leader, setLeader] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [relatedLeaders, setRelatedLeaders] = useState([]);
@@ -120,7 +122,8 @@ export default function LeaderDetail({ leaderId, onBack }) {
             }
           }
           
-          let filtered = postsData.filter(p => p.isOpenQuestion === true || p.targetLeaderId === leaderId || p.targetLeaderId === leaderData?.id);
+          let list = Array.isArray(postsData) ? postsData : (postsData?.posts || []);
+          let filtered = list.filter(p => p.isOpenQuestion === true || p.targetLeaderId === leaderId || p.targetLeaderId === leaderData?.id);
           if (statusFilter === 'Answered') filtered = filtered.filter(p => p.responseStatus === 'answered');
           if (statusFilter === 'Unanswered') filtered = filtered.filter(p => p.responseStatus === 'pending');
           
@@ -271,7 +274,16 @@ export default function LeaderDetail({ leaderId, onBack }) {
                   <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '28px', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
                     {leader.name}
                   </h1>
-                  <span className="badge badge-featured">{leader.party}</span>
+                  <span className="badge badge-featured" style={{ gap: '6px' }}>
+                    {getPartyFlag(leader.party) && (
+                      <img
+                        src={getPartyFlag(leader.party)}
+                        alt=""
+                        style={{ width: '16px', height: '16px', objectFit: 'contain', borderRadius: '2px', backgroundColor: '#FFFFFF' }}
+                      />
+                    )}
+                    <span>{leader.party}</span>
+                  </span>
                   <span className="badge badge-verified">{leader.type}</span>
                   {leader.status && leader.status !== 'Active' && (
                     <span 
@@ -335,6 +347,13 @@ export default function LeaderDetail({ leaderId, onBack }) {
                 )}
               </div>
             </div>
+          </div>
+
+          <div style={{ marginTop: '20px' }}>
+            <LeaderPulseCard
+              leader={leader}
+              onPulseUpdated={(newPulse) => setLeader((prev) => (prev ? { ...prev, pulse: newPulse } : prev))}
+            />
           </div>
 
           {/* POLITICAL PROFILE & TIMELINE */}
@@ -446,6 +465,64 @@ export default function LeaderDetail({ leaderId, onBack }) {
             </div>
           )}
         </div>
+      )}
+
+      {/* Citizen Public Questions & Civic Feedback */}
+      {leader && (
+        <section style={{ marginTop: '8px', marginBottom: '28px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+            <div>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--text-primary)' }}>
+                💬 Citizen Feedback & Open Questions for {leader.name}
+              </h2>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
+                Share constituency work updates or ask public civic questions.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                aria-label="Filter feedback by issue category"
+                style={{ width: 'auto', fontSize: '12.5px', padding: '6px 10px' }}
+              >
+                {CATEGORIES.map(c => <option key={c} value={c}>{c === 'All' ? 'All Issues' : c}</option>)}
+              </select>
+              <select
+                value={sortOption}
+                onChange={(e) => setSortOption(e.target.value)}
+                aria-label="Sort feedback"
+                style={{ width: 'auto', fontSize: '12.5px', padding: '6px 10px' }}
+              >
+                <option value="supported">Most Supported</option>
+                <option value="recent">Newest First</option>
+                <option value="discussed">Most Discussed</option>
+              </select>
+            </div>
+          </div>
+
+          <PostComposer
+            presetLeader={leader}
+            openRegisterModal={openRegisterModal}
+            onPostCreated={(newPost) => setQuestions(prev => [newPost, ...prev])}
+          />
+
+          {loading ? (
+            <div style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '12px 0' }}>Loading citizen questions...</div>
+          ) : questions.length === 0 ? (
+            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border-subtle)', borderRadius: '12px', padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13.5px' }}>
+              No civic questions posted yet for {leader.name}. Be the first citizen to start a constructive discussion!
+            </div>
+          ) : (
+            questions.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                onDelete={(id) => setQuestions(prev => prev.filter(p => p.id !== id))}
+              />
+            ))
+          )}
+        </section>
       )}
 
       {/* Share Leader Modal */}

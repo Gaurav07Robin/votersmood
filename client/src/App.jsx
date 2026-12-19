@@ -30,9 +30,10 @@ const ElectionsHub = lazyRetry(() => import('./pages/ElectionsHub'));
 const ElectionYearDetail = lazyRetry(() => import('./pages/ElectionYearDetail'));
 const ConstituencyResult = lazyRetry(() => import('./pages/ConstituencyResult'));
 const ByElectionDetail = lazyRetry(() => import('./pages/ByElectionDetail'));
+const ParliamentHub = lazyRetry(() => import('./pages/ParliamentHub'));
 const PrivacyPolicy = lazyRetry(() => import('./pages/PrivacyPolicy'));
 
-const KNOWN_TABS = ['discussions', 'polls', 'insights', 'directory', 'trending', 'admin', 'elections', 'election', 'by-elections'];
+const KNOWN_TABS = ['discussions', 'polls', 'insights', 'directory', 'parliament', 'trending', 'admin', 'elections', 'election', 'by-elections'];
 
 function AppContent() {
   const { isRegisterOpen, openRegisterModal, closeRegisterModal } = useAuth();
@@ -44,6 +45,7 @@ function AppContent() {
   const [electionCategory, setElectionCategory] = useState('LOK_SABHA');
   const [lastSelectedState, setLastSelectedState] = useState('Maharashtra');
   const [lastSelectedYear, setLastSelectedYear] = useState(2024);
+  const [openMapOnElections, setOpenMapOnElections] = useState(false);
 
   // Sync client route with window.location.pathname
   useEffect(() => {
@@ -99,6 +101,8 @@ function AppContent() {
               setActiveTab('election-year-detail');
           } else {
               setActiveTab('elections');
+              setSelectedElection(null);
+              setSelectedByElection(null);
           }
         }
       } else if (path.startsWith('by-elections/') || path.startsWith('elections/by-elections/')) {
@@ -131,16 +135,29 @@ function AppContent() {
         path === 'by-elections' ||
         path === 'by-election' ||
         path === 'byelections' ||
+        path === 'elections/panchayats' ||
+        path === 'elections/map' ||
+        path === 'election/map' ||
+        path === 'panchayats' ||
         path === 'byelection' ||
         path === 'bypolls'
       ) {
-        if (path.includes('state')) setElectionCategory('ASSEMBLY');
+        if (path === 'elections/map' || path === 'election/map') setElectionCategory('MAP');
+        else if (path.includes('state')) setElectionCategory('ASSEMBLY');
         else if (path.includes('municipal')) setElectionCategory('MUNICIPAL');
+        else if (path.includes('panchayat')) setElectionCategory('PANCHAYAT');
         else if (path.includes('by-election') || path.includes('byelection') || path.includes('bypoll')) setElectionCategory('BY_ELECTION');
         else setElectionCategory('LOK_SABHA');
+        setOpenMapOnElections(path === 'elections/map' || path === 'election/map');
         setActiveTab('elections');
         setSelectedElection(null);
         setSelectedByElection(null);
+      } else if (path === 'parliament' || path.startsWith('parliament/')) {
+        setActiveTab('parliament');
+        setSelectedLeaderSlug(null);
+        setSelectedElection(null);
+        setOpenMapOnElections(false);
+        document.title = 'Parliament & State Assembly Bills | Opinar';
       } else if (path.startsWith('insights/')) {
         const slug = path.split('insights/')[1];
         setSelectedInsightSlug(slug);
@@ -232,11 +249,25 @@ function AppContent() {
     window.history.pushState({}, '', url);
   };
 
+  const handleNavigatePath = (targetPath) => {
+    const cleanTarget = targetPath.startsWith('/') ? targetPath : `/${targetPath}`;
+    if (window.location.pathname + window.location.search === cleanTarget) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    window.history.pushState({}, '', cleanTarget);
+    window.dispatchEvent(new Event('popstate'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-primary)' }}>
       <Navbar 
         activeTab={activeTab} 
+        electionCategory={electionCategory}
         setActiveTab={handleTabChange} 
+        onNavigatePath={handleNavigatePath}
+        onSelectLeader={handleSelectLeader}
         openRegisterModal={openRegisterModal}
       />
 
@@ -259,12 +290,14 @@ function AppContent() {
           />
         )}
         {activeTab === 'directory' && <Leaders onSelectLeader={handleSelectLeader} />}
+        {activeTab === 'parliament' && <ParliamentHub />}
         {activeTab === 'elections' && (
           <ElectionsHub 
             onSelectYear={handleSelectYear} 
             initialType={electionCategory}
             initialSelectedState={lastSelectedState}
             initialSelectedYear={lastSelectedYear}
+            initialMapOpen={openMapOnElections}
             onTypeChange={setElectionCategory}
             onStateChange={setLastSelectedState}
             onYearChange={setLastSelectedYear}
@@ -306,6 +339,7 @@ function AppContent() {
         {activeTab === 'leader-detail' && selectedLeaderSlug && (
           <LeaderDetail 
             leaderId={selectedLeaderSlug} 
+            openRegisterModal={openRegisterModal}
             onBack={() => handleTabChange('directory')} 
           />
         )}
