@@ -127,9 +127,17 @@ textarea::-webkit-scrollbar {
     display: none !important;
   }
   .mobile-hamburger {
+    display: none !important;
+  }
+  .mobile-top-profile {
     display: flex !important;
     align-items: center;
-    justify-content: center;
+  }
+  .mobile-bottom-nav {
+    display: flex !important;
+  }
+  main {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
   .gazette-top-tagline {
     display: none !important;
