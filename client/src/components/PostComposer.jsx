@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
 
-
 const QUESTION_CATEGORIES = [
   'Education',
   'Healthcare',
@@ -34,8 +33,7 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
   const { user } = useAuth();
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
-  // Open Question state
+
   const [isOpenQuestion, setIsOpenQuestion] = useState(Boolean(presetLeader));
   const [targetScopeId, setTargetScopeId] = useState(presetLeader?.id || TARGET_SCOPES[0].value);
   const [targetScopeName, setTargetScopeName] = useState(presetLeader ? `${presetLeader.name} (${presetLeader.constituency || presetLeader.state || 'Representative'})` : TARGET_SCOPES[0].rawName);
@@ -52,7 +50,7 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
   const handleTextareaInput = (e) => {
     setContent(e.target.value.slice(0, 500));
     e.target.style.height = 'auto';
-    e.target.style.height = Math.max(48, e.target.scrollHeight) + 'px';
+    e.target.style.height = Math.max(54, e.target.scrollHeight) + 'px';
   };
 
   const handleSubmit = async (e) => {
@@ -66,7 +64,6 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
 
     setIsSubmitting(true);
     try {
-      // Dynamically extract the first hashtag from the content to use as the topic tag
       const hashtagsMatch = content.trim().match(/#[\w]+/g);
       const extractedTag = hashtagsMatch ? hashtagsMatch[0].replace('#', '').toUpperCase() : 'GENERAL';
 
@@ -77,7 +74,7 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
         targetLeaderName: isOpenQuestion ? targetScopeName : null,
         questionCategory: isOpenQuestion ? questionCategory : null,
         leaderTag: isOpenQuestion ? targetScopeName.toUpperCase() : 'GENERAL FEEDBACK',
-        topicTag: extractedTag,
+        topicTag: extractedTag
       });
 
       setContent('');
@@ -91,74 +88,67 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
   };
 
   return (
-    <form 
-      onSubmit={handleSubmit} 
-      style={{ 
-        backgroundColor: '#FFFFFF', 
-        border: '1px solid var(--border-default)', 
-        borderRadius: '12px', 
-        padding: '14px 16px',
+    <form
+      onSubmit={handleSubmit}
+      className="gazette-card"
+      style={{
+        borderTop: '2px solid var(--ink-black)',
+        padding: '16px 18px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '10px',
-        boxShadow: 'var(--shadow-card)',
+        gap: '12px',
         marginBottom: '20px'
       }}
     >
-      {/* Borderless 2-Row Minimum Auto-Expanding Textarea (Same as Comment Input) */}
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, color: 'var(--ink-pewter)', letterSpacing: '0.1em' }}>
+        § CORRESPONDENCE DESK — FILE A PUBLIC LETTER OR CONSTITUENCY INQUIRY
+      </div>
+
       <textarea
         className="borderless-input"
         value={content}
         onChange={handleTextareaInput}
         onClick={() => { if (!user && openRegisterModal) openRegisterModal(); }}
-        placeholder={user ? (presetLeader ? `Ask an open question or share civic feedback for ${presetLeader.name} (max 500 chars)...` : "Write your insight or raise a public issue (max 500 chars)...") : "Sign in to post an insight (max 500 chars)..."}
+        placeholder={user ? (presetLeader ? `Address a public inquiry or constituency note to ${presetLeader.name} (max 500 characters)...` : 'Compose your public letter, civic observation, or open inquiry (max 500 characters)...') : 'Register or sign in to file a letter to The Opinar Gazette...'}
         disabled={isSubmitting}
         maxLength={500}
-        rows={1}
-        style={{ 
-          width: '100%', 
-          border: 'none !important', 
-          outline: 'none !important', 
-          boxShadow: 'none !important',
-          background: 'transparent', 
-          backgroundColor: 'transparent',
-          fontSize: '14px', 
-          lineHeight: 1.5,
-          color: 'var(--text-primary)', 
+        rows={2}
+        style={{
+          width: '100%',
+          fontFamily: 'var(--font-editorial)',
+          fontSize: '15.5px',
+          lineHeight: 1.55,
+          color: 'var(--ink-black)',
           cursor: user ? 'text' : 'pointer',
           padding: '4px 0',
-          minHeight: '32px',
-          resize: 'none',
-          overflow: 'hidden'
+          minHeight: '48px'
         }}
       />
 
-      {/* Open Question Section Toggle */}
       {user && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '2px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '4px' }}>
           <input
             type="checkbox"
             id="openQuestionCheck"
             checked={isOpenQuestion}
             onChange={(e) => setIsOpenQuestion(e.target.checked)}
-            style={{ width: '16px', height: '16px', accentColor: 'var(--accent-primary)', cursor: 'pointer' }}
+            style={{ width: '15px', height: '15px', accentColor: '#0A0A0A', cursor: 'pointer' }}
           />
-          <label htmlFor="openQuestionCheck" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, color: 'var(--accent-copper-text)', cursor: 'pointer' }}>
-            ❓ MARK THIS POST AS A PUBLIC ISSUE
+          <label htmlFor="openQuestionCheck" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-black)', cursor: 'pointer', letterSpacing: '0.04em' }}>
+            CLASSIFY AS FORMAL PUBLIC INQUIRY
           </label>
         </div>
       )}
 
-      {/* Revealed Open Question Controls */}
       {isOpenQuestion && user && (
-        <div style={{ backgroundColor: 'var(--accent-copper-bg)', border: '1px solid var(--accent-copper-border)', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                TARGET ELECTION
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'var(--ink-black)' }}>
+                ADDRESSED JURISDICTION
               </label>
               {presetLeader ? (
-                <div style={{ fontSize: '13px', fontWeight: 700, padding: '7px 10px', backgroundColor: '#FFFFFF', border: '1px solid var(--border-subtle)', borderRadius: '4px', color: 'var(--text-primary)' }}>
+                <div style={{ fontFamily: 'var(--font-serif)', fontSize: '13.5px', fontWeight: 700, padding: '8px 10px', backgroundColor: 'var(--paper-sheet)', border: '1px solid var(--rule-hairline)' }}>
                   {targetScopeName}
                 </div>
               ) : (
@@ -169,7 +159,6 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
                     const found = TARGET_SCOPES.find(s => s.value === e.target.value);
                     if (found) setTargetScopeName(found.rawName);
                   }}
-                  style={{ fontSize: '13px', border: '1px solid var(--border-subtle)', padding: '6px', borderRadius: '4px' }}
                 >
                   {TARGET_SCOPES.map(scope => (
                     <option key={scope.value} value={scope.value}>{scope.label}</option>
@@ -179,13 +168,12 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                QUESTION CATEGORY
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'var(--ink-black)' }}>
+                SUBJECT CLASSIFICATION
               </label>
               <select
                 value={questionCategory}
                 onChange={(e) => setQuestionCategory(e.target.value)}
-                style={{ fontSize: '13px', border: '1px solid var(--border-subtle)', padding: '6px', borderRadius: '4px' }}
               >
                 {QUESTION_CATEGORIES.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -196,19 +184,17 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
         </div>
       )}
 
-      {/* Action Bar (Clean Borderless Layout matching comment input) */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '4px' }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>
-          {content.length}/500 CHARS MAX
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid var(--rule-light)' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-pewter)' }}>
+          {content.length}/500 CHARACTERS
         </span>
 
         <button
           type="submit"
           disabled={isSubmitting || (user && !content.trim())}
           className="btn-primary"
-          style={{ fontSize: '12px', height: '36px', padding: '0 18px', borderRadius: '18px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
-          <span>✈️</span> {isSubmitting ? 'POSTING...' : isOpenQuestion ? 'POST PUBLIC ISSUE' : 'POST INSIGHT'}
+          {isSubmitting ? 'FILING...' : isOpenQuestion ? 'FILE PUBLIC INQUIRY →' : 'PUBLISH LETTER →'}
         </button>
       </div>
     </form>

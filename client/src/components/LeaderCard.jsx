@@ -9,14 +9,12 @@ export default function LeaderCard({ leader, rank, onSelect }) {
   const cardRef = useRef(null);
   const cleanSlug = (leader?.id || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
 
-  // Deep Link Auto-Scroll & Highlighting Handler for Leader Cards in Directory
   useEffect(() => {
     if (!leader?.id) return;
 
     const urlParams = new URLSearchParams(window.location.search);
     const targetLeaderId = urlParams.get('leader');
     const hashId = window.location.hash.replace('#leader-', '');
-    const cleanSlug = (leader.id || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
 
     if (targetLeaderId === leader.id || targetLeaderId === cleanSlug || hashId === leader.id || hashId === cleanSlug) {
       setIsHighlighted(true);
@@ -26,25 +24,22 @@ export default function LeaderCard({ leader, rank, onSelect }) {
         }
       }, 300);
 
-      // Remove highlight after 4 seconds
       const timer = setTimeout(() => setIsHighlighted(false), 4000);
       return () => clearTimeout(timer);
     }
-  }, [leader?.id]);
+  }, [leader?.id, cleanSlug]);
 
   const handleOpenExternalWebsite = (e) => {
-    e.stopPropagation(); // Prevent card selection navigation
+    e.stopPropagation();
     if (leader.website) {
       let url = leader.website.trim();
-      if (!/^https?:\/\//i.test(url)) {
-        url = `https://${url}`;
-      }
+      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     }
   };
 
   const handleOpenShareModal = (e) => {
-    e.stopPropagation(); // Prevent card selection navigation
+    e.stopPropagation();
     setIsShareOpen(true);
   };
 
@@ -52,163 +47,119 @@ export default function LeaderCard({ leader, rank, onSelect }) {
 
   return (
     <>
-      <div
+      <article
         id={`leader-${leader.id}`}
         ref={cardRef}
         onClick={() => onSelect && onSelect(leader.id)}
         className="gazette-card"
         style={{
-          backgroundColor: '#FFFFFF',
-          border: isHighlighted ? '2px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
-          borderRadius: '12px',
-          padding: '16px 18px',
+          borderTop: '2px solid var(--ink-black)',
+          outline: isHighlighted ? '2px solid var(--ink-black)' : 'none',
+          padding: '18px 20px',
           cursor: 'pointer',
           display: 'flex',
           flexDirection: 'column',
-          justify: 'space-between',
-          boxShadow: isHighlighted ? '0 0 20px rgba(217, 119, 6, 0.35)' : undefined,
-          transition: 'transform 150ms ease, box-shadow 150ms ease, border-color 300ms ease'
+          justifyContent: 'space-between',
+          gap: '12px'
         }}
       >
         <div>
-          {/* Header Badges Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '6px' }}>
+          {/* Header Stamps Bar */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '6px' }}>
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-              {/* Rank badge: Crisp WHITE text on BLACK background */}
               {rank && (
-                <span 
-                  style={{ 
-                    fontSize: '10px', 
-                    fontWeight: 800, 
-                    fontFamily: 'var(--font-mono)',
-                    backgroundColor: '#000000', 
-                    color: '#FFFFFF', 
-                    padding: '2px 7px',
-                    borderRadius: '4px',
-                    letterSpacing: '0.04em'
-                  }}
-                >
-                  #{rank} RANK
+                <span className="badge badge-official">
+                  NO. {String(rank).padStart(2, '0')}
                 </span>
               )}
-              <span className="badge badge-featured" style={{ fontSize: '10px', gap: '5px' }}>
+              <span className="badge badge-official" style={{ gap: '5px' }}>
                 {getPartyFlag(leader.party) && (
                   <img
                     src={getPartyFlag(leader.party)}
                     alt=""
                     loading="lazy"
-                    style={{ width: '14px', height: '14px', objectFit: 'contain', borderRadius: '2px', backgroundColor: '#FFFFFF' }}
+                    style={{ width: '13px', height: '13px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }}
                   />
                 )}
                 <span>{leader.party}</span>
               </span>
+              <span className="badge badge-verified">{leader.type || leader.repType}</span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              {/* Top Row Share Leader Button */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <button
                 type="button"
                 onClick={handleOpenShareModal}
-                title={`Share ${leader.name}'s Profile`}
+                title={`Share ${leader.name} Dossier`}
                 className="btn-ghost"
-                style={{
-                  fontSize: '10px',
-                  fontFamily: 'var(--font-mono)',
-                  padding: '2px 6px',
-                  borderRadius: '4px',
-                  border: '1px solid #BAE6FD',
-                  color: '#0284C7',
-                  backgroundColor: '#F0F9FF',
-                  fontWeight: 700,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '3px'
-                }}
+                style={{ fontSize: '9.5px', padding: '2px 6px', border: '1px solid var(--rule-hairline)' }}
               >
-                <span>📤</span> Share
+                SHARE
               </button>
-
-              {/* Official Website Link Button */}
               {leader.website && (
                 <button
                   type="button"
                   onClick={handleOpenExternalWebsite}
-                  title={`Visit Official Website: ${leader.website}`}
+                  title={`Official Record: ${leader.website}`}
                   className="btn-ghost"
-                  style={{
-                    fontSize: '10px',
-                    fontFamily: 'var(--font-mono)',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    border: '1px solid #CBD5E1',
-                    color: '#0284C7',
-                    backgroundColor: '#F0F9FF',
-                    fontWeight: 600,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '3px'
-                  }}
+                  style={{ fontSize: '9.5px', padding: '2px 6px', border: '1px solid var(--rule-hairline)' }}
                 >
-                  🔗 Website
+                  RECORD ↗
                 </button>
               )}
-              <span className="badge badge-verified" style={{ fontSize: '10px' }}>{leader.type || leader.repType}</span>
             </div>
           </div>
 
-          {/* Leader Profile Photo & Title Row (Crawlable <a> tag for Googlebot SEO) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
-            <a
-              href={`/directory/${cleanSlug}`}
-              onClick={(e) => {
-                e.preventDefault();
-                if (onSelect) onSelect(leader.id);
-              }}
-              style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px', flex: 1, color: 'inherit' }}
-            >
-              {photoUrl ? (
-                <img 
-                  src={photoUrl} 
-                  alt={leader.name} 
-                  style={{ width: '42px', height: '42px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-subtle)', flexShrink: 0, backgroundColor: '#F8FAFC' }} 
-                />
-              ) : (
-                <div style={{ width: '42px', height: '42px', borderRadius: '50%', backgroundColor: 'var(--bg-navbar)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontSize: '18px', fontWeight: 700, flexShrink: 0 }}>
-                  {leader.name?.charAt(0)}
-                </div>
-              )}
-
-              <div>
-                <h3 style={{ fontFamily: 'var(--font-card-title)', fontSize: '19px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-                  {leader.name}
-                </h3>
-
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                  📍 {leader.constituency}, {leader.state}
-                </div>
+          {/* Framed Monochrome Portrait & Name */}
+          <a
+            href={`/directory/${cleanSlug}`}
+            onClick={(e) => {
+              e.preventDefault();
+              if (onSelect) onSelect(leader.id);
+            }}
+            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '14px', color: 'inherit' }}
+          >
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={leader.name}
+                style={{ width: '48px', height: '48px', objectFit: 'cover', border: '1px solid var(--ink-black)', padding: '1px', flexShrink: 0, backgroundColor: 'var(--paper-tint)' }}
+              />
+            ) : (
+              <div style={{ width: '48px', height: '48px', backgroundColor: 'var(--ink-black)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, flexShrink: 0 }}>
+                {leader.name?.charAt(0)}
               </div>
-            </a>
-          </div>
+            )}
+
+            <div style={{ minWidth: 0 }}>
+              <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '19px', fontWeight: 800, color: 'var(--ink-black)', margin: 0, lineHeight: 1.2 }}>
+                {leader.name}
+              </h3>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)', marginTop: '3px' }}>
+                {leader.constituency}, {leader.state}
+              </div>
+            </div>
+          </a>
 
           {leader.portfolio && (
-            <p style={{ fontFamily: 'var(--font-sans)', fontSize: '12.5px', color: 'var(--text-muted)', margin: '6px 0 12px 0', lineHeight: 1.35, fontStyle: 'italic' }}>
-              💼 {leader.portfolio}
+            <p style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '13.5px', color: 'var(--ink-graphite)', margin: '10px 0 0 0', lineHeight: 1.45 }}>
+              {leader.portfolio}
             </p>
           )}
         </div>
 
-        {/* Compact Card Footer (Profile Scorecard Link) */}
-        <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'var(--font-mono)', fontSize: '11px', flexWrap: 'wrap', gap: '6px' }}>
-          <span style={{ color: '#0369A1', fontWeight: 700, fontSize: '11px' }}>
+        {/* Footer Ledger Line */}
+        <div style={{ borderTop: '1px solid var(--rule-light)', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'var(--ink-black)', letterSpacing: '0.04em' }}>
+          <span>
             {(leader.pulse?.totalRatings || 0) > 0
-              ? `⭐ ${leader.pulse.approvalPct}% Approval (${leader.pulse.totalRatings})`
-              : 'View Scorecard & Profile →'}
+              ? `${leader.pulse.approvalPct}% APPROVAL (${leader.pulse.totalRatings} BALLOTS)`
+              : 'INSPECT DOSSIER & SCORECARD'}
           </span>
+          <span>→</span>
         </div>
-      </div>
+      </article>
 
-      {/* Share Leader Modal */}
-      <ShareLeaderModal 
+      <ShareLeaderModal
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
         leader={leader}

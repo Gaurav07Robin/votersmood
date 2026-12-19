@@ -20,7 +20,7 @@ import parliamentRouter from './routes/parliament.js';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 // CORS setup to allow client requests
 app.use(cors({

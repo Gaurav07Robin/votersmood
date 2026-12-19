@@ -27,13 +27,24 @@ export default function ParliamentHub() {
     ? 'mlc'
     : (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab')) || 'bills';
 
-  const [activeTab, setActiveTab] = useState(initialTab); // 'bills' | 'speeches' | 'mlc'
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [data, setData] = useState({ bills: [], speeches: [], mlcCouncils: [] });
   const [loading, setLoading] = useState(true);
   const [houseFilter, setHouseFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [userVotes, setUserVotes] = useState({});
   const [savingBill, setSavingBill] = useState(null);
+
+  useEffect(() => {
+    const syncTab = () => {
+      const nextTab = window.location.pathname.includes('mlc')
+        ? 'mlc'
+        : new URLSearchParams(window.location.search).get('tab') || 'bills';
+      setActiveTab(nextTab);
+    };
+    window.addEventListener('popstate', syncTab);
+    return () => window.removeEventListener('popstate', syncTab);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -101,49 +112,40 @@ export default function ParliamentHub() {
   }, [data.speeches, searchQuery]);
 
   return (
-    <div className="container page-main-container" style={{ padding: '28px 24px 56px', maxWidth: '1120px' }}>
+    <div className="container page-main-container" style={{ padding: '28px 28px 56px' }}>
       <Helmet>
-        <title>Parliament &amp; State Assembly Bills, Speeches &amp; MLCs | Opinar</title>
+        <title>Parliament &amp; State Assembly Bills, Speeches &amp; MLCs | The Opinar Gazette</title>
         <meta name="description" content="Track key Indian Parliament & State Assembly Bills, plain-language citizen summaries, notable MP speeches, and Bicameral Vidhan Parishad (MLC) council structures on Opinar." />
         <meta name="keywords" content="Parliament bills India, Lok Sabha bills, Rajya Sabha debates, State Assembly bills, Vidhan Parishad MLC seats, Indian legislative tracker" />
         <link rel="canonical" href="https://www.opinar.in/parliament" />
-        <meta property="og:title" content="Parliament & State Assembly Bills Tracker | Opinar" />
+        <meta property="og:title" content="Parliament & State Assembly Bills Tracker | The Opinar Gazette" />
         <meta property="og:url" content="https://www.opinar.in/parliament" />
       </Helmet>
 
-      {/* Hero Header */}
-      <header style={{ background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)', color: '#FFFFFF', borderRadius: '16px', padding: '26px 28px', marginBottom: '24px' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: '#38BDF8', letterSpacing: '0.06em', marginBottom: '6px' }}>
-          LEGISLATIVE INTELLIGENCE • संसद एवं विधानसभा
+      {/* BROADSHEET PAGE HEADER */}
+      <header className="broadsheet-page-header">
+        <div className="broadsheet-kicker">
+          SECTION III • PARLIAMENTARY HANSARD &amp; LEGISLATIVE DOCKET • संसद एवं विधानसभा
         </div>
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '30px', fontWeight: 800, margin: '0 0 8px 0', color: '#FFFFFF' }}>
-          Parliament &amp; Assembly Bills, Speeches &amp; MLC Tracker
+        <h1 className="broadsheet-title">
+          Parliament &amp; Assembly Bills, Floor Speeches &amp; MLC Councils
         </h1>
-        <p style={{ margin: '0 0 18px 0', fontSize: '14.5px', color: '#CBD5E1', maxWidth: '760px' }}>
-          Understand major Union &amp; State Bills in 3 plain points, read landmark Lok Sabha debate interventions, and cast your citizen vote on policy impact.
+        <p className="broadsheet-deck" style={{ marginBottom: '20px' }}>
+          Plain-language digests of Union and State legislation, landmark parliamentary debate interventions, and citizen referendum tallies.
         </p>
 
-        {/* Tabs */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {/* Legislative Section Tabs */}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--rule-light)' }}>
           {[
-            { id: 'bills', label: `📜 Bills & Citizen Vote (${data.bills.length})` },
-            { id: 'speeches', label: `🎤 Notable Speeches (${data.speeches.length})` },
-            { id: 'mlc', label: `🏛️ Vidhan Parishad / MLCs (${data.mlcCouncils.length} States)` }
+            { id: 'bills', label: `I. Bills & Citizen Referendum (${data.bills.length})` },
+            { id: 'speeches', label: `II. Notable Floor Speeches (${data.speeches.length})` },
+            { id: 'mlc', label: `III. Vidhan Parishad / MLCs (${data.mlcCouncils.length} States)` }
           ].map(t => (
             <button
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              style={{
-                padding: '8px 14px',
-                borderRadius: '99px',
-                border: activeTab === t.id ? '1px solid #38BDF8' : '1px solid rgba(255,255,255,0.2)',
-                backgroundColor: activeTab === t.id ? '#38BDF8' : 'rgba(255,255,255,0.08)',
-                color: activeTab === t.id ? '#0F172A' : '#F8FAFC',
-                fontWeight: 700,
-                fontSize: '13px',
-                cursor: 'pointer'
-              }}
+              className={`broadsheet-tab ${activeTab === t.id ? 'active' : ''}`}
             >
               {t.label}
             </button>
@@ -151,37 +153,28 @@ export default function ParliamentHub() {
         </div>
       </header>
 
-      {/* Search & Filter Row */}
+      {/* Search & Chamber Filter Ledger */}
       {activeTab !== 'mlc' && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+        <div className="gazette-card" style={{ padding: '14px 18px', marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={activeTab === 'bills' ? 'Search bills by topic, state, ministry...' : 'Search speaker, party or debate topic...'}
+            placeholder={activeTab === 'bills' ? 'Search legislative docket by title, state, or ministry...' : 'Search speaker, party, or floor debate subject...'}
             style={{ flex: '1 1 280px', maxWidth: '460px' }}
           />
           {activeTab === 'bills' && (
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               {[
-                { id: 'ALL', label: 'All Legislatures' },
-                { id: 'CENTRAL', label: 'Parliament (Lok Sabha / RS)' },
+                { id: 'ALL', label: 'All Chambers' },
+                { id: 'CENTRAL', label: 'Union Parliament' },
                 { id: 'STATE', label: 'State Assemblies' }
               ].map(f => (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => setHouseFilter(f.id)}
-                  style={{
-                    padding: '7px 12px',
-                    borderRadius: '99px',
-                    border: houseFilter === f.id ? '1px solid #0F172A' : '1px solid var(--border-subtle)',
-                    backgroundColor: houseFilter === f.id ? '#0F172A' : '#FFFFFF',
-                    color: houseFilter === f.id ? '#FFFFFF' : 'var(--text-primary)',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer'
-                  }}
+                  className={`broadsheet-tab ${houseFilter === f.id ? 'active' : ''}`}
                 >
                   {f.label}
                 </button>
@@ -192,56 +185,61 @@ export default function ParliamentHub() {
       )}
 
       {loading ? (
-        <div style={{ color: 'var(--text-muted)', padding: '32px 0' }}>Loading legislative data...</div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--ink-pewter)', padding: '32px 0', letterSpacing: '0.08em' }}>
+          TYPESETTING LEGISLATIVE HANSARD...
+        </div>
       ) : activeTab === 'bills' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {filteredBills.map((bill) => {
             const p = bill.pulse || { support: 0, review: 0, oppose: 0, totalVotes: 0, supportPct: 0 };
             const picked = userVotes[bill.id];
             return (
-              <article key={bill.id} className="gazette-card" style={{ padding: '22px 24px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="badge badge-authority">{bill.house}</span>
+              <article key={bill.id} className="gazette-card" style={{ padding: '24px 26px', borderTop: '2px solid var(--ink-black)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span className="badge badge-official">{bill.house}</span>
                     <span className="badge badge-featured">{bill.state}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-pewter)' }}>
                       {bill.category} • {bill.year}
                     </span>
                   </div>
                   <span className="badge badge-published">{bill.status}</span>
                 </div>
 
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '21px', fontWeight: 800, margin: '4px 0 4px 0', color: 'var(--text-primary)' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '23px', fontWeight: 800, margin: '4px 0 6px 0', color: 'var(--ink-black)' }}>
                   {bill.title}
                 </h2>
                 {bill.hiTitle && (
-                  <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                    {bill.hiTitle} • {bill.ministry}
+                  <div style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '14px', color: 'var(--ink-slate)', marginBottom: '14px' }}>
+                    {bill.hiTitle} — {bill.ministry}
                   </div>
                 )}
 
-                <ul style={{ margin: '0 0 14px 18px', padding: 0, color: '#334155', fontSize: '14px', lineHeight: 1.6 }}>
+                <ul style={{ margin: '0 0 16px 20px', padding: 0, fontFamily: 'var(--font-editorial)', color: 'var(--ink-charcoal)', fontSize: '15px', lineHeight: 1.65 }}>
                   {(bill.summaryBullets || []).map((pt, i) => (
-                    <li key={i} style={{ marginBottom: '4px' }}>{pt}</li>
+                    <li key={i} style={{ marginBottom: '6px' }}>{pt}</li>
                   ))}
                 </ul>
 
                 {bill.keyDebate && (
-                  <div style={{ backgroundColor: '#F8FAFC', borderLeft: '3px solid #0284C7', padding: '10px 12px', borderRadius: '6px', fontSize: '13px', color: '#475569', marginBottom: '16px' }}>
-                    <strong>Debate Context:</strong> {bill.keyDebate}
+                  <div style={{ backgroundColor: 'var(--paper-tint)', borderLeft: '3px solid var(--ink-black)', padding: '12px 14px', fontFamily: 'var(--font-editorial)', fontSize: '14px', color: 'var(--ink-graphite)', marginBottom: '18px' }}>
+                    <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-black)', marginRight: '6px' }}>
+                      Floor Debate Note:
+                    </strong>
+                    {bill.keyDebate}
                   </div>
                 )}
 
-                {/* Citizen Referendum Vote Strip */}
-                <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                  <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Citizen Poll: Do you support this legislation? ({p.totalVotes} votes)
+                {/* Citizen Referendum Strip */}
+                <div style={{ borderTop: '1px solid var(--rule-hairline)', paddingTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', fontWeight: 700, color: 'var(--ink-black)', letterSpacing: '0.04em' }}>
+                    PUBLIC REFERENDUM ({p.totalVotes} BALLOTS RECORDED):
                   </span>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     {[
-                      { key: 'support', label: '👍 Support', count: p.support, activeBg: '#ECFDF5', activeBorder: '#059669', activeCol: '#065F46' },
-                      { key: 'review', label: '🤔 Needs Review', count: p.review, activeBg: '#FFFBEB', activeBorder: '#D97706', activeCol: '#92400E' },
-                      { key: 'oppose', label: '👎 Oppose', count: p.oppose, activeBg: '#FEF2F2', activeBorder: '#DC2626', activeCol: '#991B1B' }
+                      { key: 'support', mark: '✓', label: 'Support', count: p.support },
+                      { key: 'review', mark: '•', label: 'Needs Review', count: p.review },
+                      { key: 'oppose', mark: '✕', label: 'Oppose', count: p.oppose }
                     ].map(btn => {
                       const active = picked === btn.key;
                       return (
@@ -250,18 +248,10 @@ export default function ParliamentHub() {
                           type="button"
                           disabled={Boolean(savingBill)}
                           onClick={() => handleBillVote(bill.id, btn.key)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            border: active ? `2px solid ${btn.activeBorder}` : '1px solid #CBD5E1',
-                            backgroundColor: active ? btn.activeBg : '#FFFFFF',
-                            color: active ? btn.activeCol : 'var(--text-primary)',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            cursor: 'pointer'
-                          }}
+                          className={`broadsheet-tab ${active ? 'active' : ''}`}
+                          style={{ padding: '6px 12px', fontSize: '11px' }}
                         >
-                          {btn.label} ({btn.count})
+                          <span>[{btn.mark}] {btn.label} ({btn.count})</span>
                         </button>
                       );
                     })}
@@ -272,25 +262,25 @@ export default function ParliamentHub() {
           })}
         </div>
       ) : activeTab === 'speeches' ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '18px' }}>
           {filteredSpeeches.map((sp) => {
             const flagUrl = getPartyFlag(sp.party);
             return (
-              <div key={sp.id} className="gazette-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
+              <article key={sp.id} className="gazette-card" style={{ padding: '22px', borderTop: '2px solid var(--ink-black)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <span className="badge badge-authority">{sp.house} • {sp.date}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
+                    <span className="badge badge-verified">{sp.house} • {sp.date}</span>
                     <span className="badge badge-featured" style={{ gap: '5px' }}>
-                      {flagUrl ? <img src={flagUrl} alt="" style={{ width: '14px', height: '14px', objectFit: 'contain' }} /> : getPartySymbol(sp.party)}
+                      {flagUrl ? <img src={flagUrl} alt="" style={{ width: '13px', height: '13px', objectFit: 'contain' }} /> : getPartySymbol(sp.party)}
                       <span>{sp.party}</span>
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', fontWeight: 800, margin: '0 0 6px 0' }}>{sp.topic}</h3>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#0369A1', marginBottom: '8px' }}>
-                    Speaker: {sp.speaker}
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '19px', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--ink-black)' }}>{sp.topic}</h3>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', fontWeight: 700, color: 'var(--ink-slate)', marginBottom: '10px', letterSpacing: '0.04em' }}>
+                    ORATOR: {sp.speaker.toUpperCase()}
                   </div>
-                  <p style={{ fontSize: '13.5px', color: '#475569', margin: 0, lineHeight: 1.55 }}>
-                    {sp.summary}
+                  <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14.5px', color: 'var(--ink-charcoal)', margin: 0, lineHeight: 1.6 }}>
+                    “{sp.summary}”
                   </p>
                 </div>
                 {sp.leaderId && (
@@ -300,38 +290,39 @@ export default function ParliamentHub() {
                     className="btn-secondary"
                     style={{ width: '100%' }}
                   >
-                    Rate &amp; View {sp.speaker} Scorecard →
+                    Inspect {sp.speaker} Dossier →
                   </button>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>
       ) : (
-        /* Vidhan Parishad / MLC Councils Tab */
         <div>
-          <div className="gazette-card" style={{ padding: '20px', marginBottom: '18px', backgroundColor: '#F8FAFC' }}>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: '0 0 6px 0' }}>
+          <div className="gazette-card" style={{ padding: '22px 24px', marginBottom: '20px', backgroundColor: 'var(--paper-tint)', borderLeft: '4px solid var(--ink-black)' }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '21px', fontWeight: 800, margin: '0 0 6px 0' }}>
               Bicameral State Legislative Councils (Vidhan Parishad — MLC)
             </h2>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', margin: 0 }}>
-              Under Article 169/171 of the Indian Constitution, 6 states maintain an Upper House (MLCs) elected across 5 electoral colleges: MLAs (1/3rd), Local Bodies / Municipalities &amp; Zilla Parishads (1/3rd), Graduates (1/12th), Teachers (1/12th), and Governor Nominations (1/6th).
+            <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14.5px', color: 'var(--ink-graphite)', margin: 0, lineHeight: 1.6 }}>
+              Under Articles 169 &amp; 171 of the Constitution of India, six states maintain an Upper Chamber (Vidhan Parishad) constituted across five electoral colleges: Legislative Assembly Members (1/3rd), Local Authorities (1/3rd), Graduates (1/12th), Teachers (1/12th), and Gubernatorial Nominations (1/6th).
             </p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '18px' }}>
             {(data.mlcCouncils || []).map((mlc) => (
-              <div key={mlc.slug} className="gazette-card" style={{ padding: '20px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '19px', fontWeight: 800, margin: 0 }}>{mlc.state}</h3>
-                  <span className="badge badge-official">{mlc.totalSeats} MLC Seats</span>
+              <div key={mlc.slug} className="gazette-card" style={{ padding: '22px', borderTop: '2px solid var(--ink-black)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: 0 }}>{mlc.state}</h3>
+                  <span className="badge badge-official">{mlc.totalSeats} MLC SEATS</span>
                 </div>
-                <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '14px' }}>{mlc.houseName}</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '12.5px', marginBottom: '14px' }}>
-                  <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '6px' }}>MLAs Quota: <strong>{mlc.quotas.mlaElected}</strong></div>
-                  <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '6px' }}>Local Bodies: <strong>{mlc.quotas.localAuthorities}</strong></div>
-                  <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '6px' }}>Graduates: <strong>{mlc.quotas.graduates}</strong></div>
-                  <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '6px' }}>Teachers: <strong>{mlc.quotas.teachers}</strong></div>
-                  <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '6px', gridColumn: '1 / -1' }}>Governor Nominated: <strong>{mlc.quotas.nominated}</strong></div>
+                <div style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '13.5px', color: 'var(--ink-slate)', marginBottom: '14px' }}>
+                  {mlc.houseName}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '11.5px', marginBottom: '16px' }}>
+                  <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-light)', padding: '8px 10px' }}>MLAs Quota: <strong>{mlc.quotas.mlaElected}</strong></div>
+                  <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-light)', padding: '8px 10px' }}>Local Bodies: <strong>{mlc.quotas.localAuthorities}</strong></div>
+                  <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-light)', padding: '8px 10px' }}>Graduates: <strong>{mlc.quotas.graduates}</strong></div>
+                  <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-light)', padding: '8px 10px' }}>Teachers: <strong>{mlc.quotas.teachers}</strong></div>
+                  <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-light)', padding: '8px 10px', gridColumn: '1 / -1' }}>Governor Nominated: <strong>{mlc.quotas.nominated}</strong></div>
                 </div>
                 <button
                   type="button"
@@ -339,7 +330,7 @@ export default function ParliamentHub() {
                   className="btn-primary"
                   style={{ width: '100%' }}
                 >
-                  Open {mlc.state} Election Hub →
+                  Open {mlc.state} Assembly Archive →
                 </button>
               </div>
             ))}

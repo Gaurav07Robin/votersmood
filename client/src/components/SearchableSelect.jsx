@@ -39,7 +39,7 @@ export default function SearchableSelect({ options = [], value, onChange, placeh
           padding: '10px 14px',
           cursor: 'pointer',
           display: 'flex',
-          justify: 'space-between',
+          justifyContent: 'space-between',
           alignItems: 'center',
           fontSize: '14px',
           color: value ? 'var(--text-primary)' : 'var(--text-muted)'
@@ -93,12 +93,12 @@ export default function SearchableSelect({ options = [], value, onChange, placeh
                   padding: '8px 10px',
                   fontSize: '13px',
                   cursor: 'pointer',
-                  borderRadius: '4px',
+                  borderRadius: '0px',
                   backgroundColor: value === getValue(opt) ? 'var(--bg-secondary)' : 'transparent',
                   fontWeight: value === getValue(opt) ? 700 : 400
                 }}
-                onMouseEnter={(e) => e.target.style.backgroundColor = '#F5F5F5'}
-                onMouseLeave={(e) => e.target.style.backgroundColor = value === getValue(opt) ? 'var(--bg-secondary)' : 'transparent'}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--paper-tint)'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = value === getValue(opt) ? 'var(--bg-secondary)' : 'transparent'}
               >
                 {getLabel(opt)}
               </div>

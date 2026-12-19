@@ -6,11 +6,11 @@ import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firesto
 import { getPartyFlag, getPartySymbol } from '../utils/party_utils';
 
 const ISSUE_OPTIONS = [
-  { key: 'roads', label: 'Roads', icon: '🛣️' },
-  { key: 'water', label: 'Water', icon: '💧' },
-  { key: 'electricity', label: 'Electricity', icon: '⚡' },
-  { key: 'healthSchools', label: 'Health & Schools', icon: '🏥' },
-  { key: 'jobsSafety', label: 'Jobs & Safety', icon: '💼' }
+  { key: 'roads', label: 'Roads & Transit' },
+  { key: 'water', label: 'Water Supply' },
+  { key: 'electricity', label: 'Electricity' },
+  { key: 'healthSchools', label: 'Health & Schools' },
+  { key: 'jobsSafety', label: 'Employment & Order' }
 ];
 
 const normAlpha = (text) => String(text || '')
@@ -64,9 +64,7 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
         if (apiRes && !apiRes.error) {
           resolved = apiRes;
         }
-      } catch {
-        // Continue to Firestore fallback
-      }
+      } catch {}
 
       if (!resolved || !Array.isArray(resolved.candidates) || resolved.candidates.length === 0) {
         try {
@@ -127,19 +125,22 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
   }, [year, stateSlug, constituencySlug, isLS, docId]);
 
   if (loading) {
-    return <div className="container" style={{ padding: '40px 24px', color: 'var(--text-muted)' }}>Loading constituency intelligence...</div>;
+    return (
+      <div className="container" style={{ padding: '48px 28px', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--ink-pewter)', letterSpacing: '0.08em' }}>
+        TYPESETTING CONSTITUENCY RETURN SHEET...
+      </div>
+    );
   }
 
   if (!data) {
     return (
-      <div className="container" style={{ padding: '40px 24px', color: 'var(--text-muted)' }}>
-        <button
-          onClick={onBack}
-          style={{ background: 'transparent', border: 'none', color: 'var(--accent-primary)', cursor: 'pointer', marginBottom: '24px', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}
-        >
-          ← Back to {year} Results
+      <div className="container" style={{ padding: '48px 28px' }}>
+        <button onClick={onBack} className="btn-secondary" style={{ marginBottom: '24px' }}>
+          ← RETURN TO {year} ROLLS
         </button>
-        <div>Result not found for {constituencySlug} ({year}).</div>
+        <div className="gazette-card" style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic' }}>
+          Archival return sheet not found for {constituencySlug} ({year}).
+        </div>
       </div>
     );
   }
@@ -195,7 +196,7 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
 
   const rawTitle = `${data.constituency} Election Result ${year}: ${winner ? winner.name + ' (' + winner.party + ')' : 'Winner'} | Opinar`;
   const seoTitle = rawTitle.length <= 64 ? rawTitle : `${data.constituency} Result ${year} (${winner?.party || ''}) | Opinar`;
-  const seoDescription = `${winner ? winner.name + ' (' + winner.party + ')' : 'Candidate'} won ${data.constituency} (${data.state}) in ${year} by ${data.margin ? data.margin.toLocaleString() : 'declared'} votes. Full candidate returns, historical cycles & citizen pulse on Opinar.`;
+  const seoDescription = `${winner ? winner.name + ' (' + winner.party + ')' : 'Candidate'} won ${data.constituency} (${data.state}) in ${year} by ${data.margin ? data.margin.toLocaleString() : 'declared'} votes.`;
 
   const insights = data.insights || {};
   const history = Array.isArray(data.history) ? data.history : [];
@@ -247,17 +248,7 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
         "@type": "Answer",
         "text": `A total of ${computedTotalVotes ? computedTotalVotes.toLocaleString() : 'valid'} votes were cast across ${candidatesList.length} listed contenders in ${data.constituency}${data.turnout_percentage ? ` (${data.turnout_percentage}% turnout)` : ''}.`
       }
-    },
-    ...(insights.prevYear ? [{
-      "@type": "Question",
-      "name": `Did ${data.constituency} change parties in ${year} compared to ${insights.prevYear}?`,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": insights.flipped
-          ? `Yes, ${data.constituency} flipped from ${insights.prevParty} (${insights.prevWinner}, ${insights.prevYear}) to ${winner?.party} (${winner?.name}) in ${year}.`
-          : `No, ${winner?.party || 'the incumbent party'} retained ${data.constituency} in ${year}, extending its streak to ${insights.incumbencyStreak || 1} consecutive election cycle(s).`
-      }
-    }] : [])
+    }
   ];
 
   const schemaGraph = {
@@ -272,10 +263,7 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
           { "@type": "ListItem", "position": 4, "name": `${data.constituency} (${year})`, "item": canonicalUrl }
         ]
       },
-      {
-        "@type": "FAQPage",
-        "mainEntity": faqEntities
-      }
+      { "@type": "FAQPage", "mainEntity": faqEntities }
     ]
   };
 
@@ -283,116 +271,127 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
   const satPct = totalSeatRatings > 0 ? Math.round(((pulse?.satisfied || 0) / totalSeatRatings) * 100) : 0;
 
   return (
-    <div className="container page-main-container" style={{ padding: '28px 24px 48px', maxWidth: '1080px' }}>
+    <div className="container page-main-container" style={{ padding: '28px 28px 56px', maxWidth: '1080px' }}>
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
-        <meta name="keywords" content={`${data.constituency} election result ${year}, who won ${data.constituency}, ${winner?.name || ''} margin, ${data.constituency} ${isAssembly ? 'mla' : 'mp'} election, ${data.state} election results`} />
         <link rel="canonical" href={canonicalUrl} />
-
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:type" content="article" />
-
         <script type="application/ld+json">{JSON.stringify(schemaGraph)}</script>
       </Helmet>
 
-      {/* Breadcrumbs + Back Button */}
-      <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '14px', flexWrap: 'wrap' }}>
-        <a href="/" onClick={(e) => { e.preventDefault(); navigateSPA('/'); }} style={{ color: '#0369A1', textDecoration: 'none', fontWeight: 600 }}>Home</a>
-        <span>/</span>
-        <a href={isAssembly ? `/elections/state/${resolvedStateSlug}` : `/elections/lok-sabha/${year}`} onClick={(e) => { e.preventDefault(); onBack?.(); }} style={{ color: '#0369A1', textDecoration: 'none', fontWeight: 600 }}>
-          {isAssembly ? `${data.state} ${year}` : `Lok Sabha ${year}`}
-        </a>
-        <span>/</span>
-        <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{data.constituency}</span>
-      </nav>
+      {/* Top Folio Breadcrumbs */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--rule-hairline)' }}>
+        <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-pewter)', flexWrap: 'wrap' }}>
+          <a href="/" onClick={(e) => { e.preventDefault(); navigateSPA('/'); }} style={{ color: 'var(--ink-black)', textDecoration: 'none', fontWeight: 700 }}>FRONT PAGE</a>
+          <span>/</span>
+          <a href={isAssembly ? `/elections/state/${resolvedStateSlug}` : `/elections/lok-sabha/${year}`} onClick={(e) => { e.preventDefault(); onBack?.(); }} style={{ color: 'var(--ink-black)', textDecoration: 'none', fontWeight: 700 }}>
+            {isAssembly ? `${data.state.toUpperCase()} ${year}` : `LOK SABHA ${year}`}
+          </a>
+          <span>/</span>
+          <span style={{ color: 'var(--ink-black)', fontWeight: 700 }}>{data.constituency.toUpperCase()}</span>
+        </nav>
 
-      {/* Hero Constituency Header Card */}
-      <header className="gazette-card" style={{ padding: '24px 26px', marginBottom: '22px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '10px' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#0369A1', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            {electionLabel} • {data.state}
+        <button onClick={onBack} className="btn-secondary" style={{ height: '30px', fontSize: '10.5px', padding: '0 12px' }}>
+          ← RETURN TO {year} ROLLS
+        </button>
+      </div>
+
+      {/* BROADSHEET CONSTITUENCY HEADER */}
+      <header className="broadsheet-page-header">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '8px' }}>
+          <div className="broadsheet-kicker" style={{ marginBottom: 0 }}>
+            OFFICIAL CONSTITUENCY RETURN • {electionLabel.toUpperCase()} • {data.state.toUpperCase()}
           </div>
 
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {insights.flipped ? (
-              <span className="badge" style={{ backgroundColor: '#FEF3C7', color: '#92400E', border: '1px solid #FCD34D' }}>
-                🔄 Flipped ({insights.prevParty} → {winner?.party})
+              <span className="badge badge-official">
+                SEAT FLIPPED ({insights.prevParty} → {winner?.party})
               </span>
             ) : insights.incumbencyStreak >= 2 ? (
-              <span className="badge badge-published">
-                🏛️ {winner?.party} Held ({insights.incumbencyStreak} Cycles)
+              <span className="badge badge-verified">
+                {winner?.party} HELD ({insights.incumbencyStreak} CYCLES)
               </span>
             ) : null}
-
             {insights.notaExceededMargin && (
-              <span className="badge badge-trending">
-                ⚠️ NOTA ({insights.notaVotes?.toLocaleString()}) &gt; Margin
+              <span className="badge badge-featured">
+                NOTA ({insights.notaVotes?.toLocaleString()}) &gt; MARGIN
               </span>
             )}
             {insights.closeContest && (
-              <span className="badge badge-featured">⚡ Close Contest</span>
+              <span className="badge badge-featured">CLOSE CONTEST</span>
             )}
           </div>
         </div>
 
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '34px', fontWeight: 800, margin: '0 0 14px 0', color: 'var(--text-primary)' }}>
-          {data.constituency} Election Result ({year})
+        <h1 className="broadsheet-title" style={{ marginBottom: '16px' }}>
+          {data.constituency} Election Return ({year})
         </h1>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', color: 'var(--text-muted)', fontSize: '15px', marginBottom: insights.narrative ? '16px' : 0 }}>
-          <div>Total Votes: <strong style={{ color: 'var(--text-primary)' }}>{computedTotalVotes ? computedTotalVotes.toLocaleString() : 'N/A'}</strong></div>
-          <div>Winning Margin: <strong style={{ color: '#059669' }}>{typeof data.margin === 'number' ? data.margin.toLocaleString() : (data.margin || 'N/A')}</strong></div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', padding: '14px 16px', backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', marginBottom: insights.narrative ? '16px' : 0 }}>
+          <div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', letterSpacing: '0.08em' }}>TOTAL VALID VOTES</div>
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800 }}>{computedTotalVotes ? computedTotalVotes.toLocaleString() : 'N/A'}</div>
+          </div>
+          <div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', letterSpacing: '0.08em' }}>VICTORY MARGIN</div>
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800 }}>{typeof data.margin === 'number' ? data.margin.toLocaleString() : (data.margin || 'N/A')}</div>
+          </div>
           {data.turnout_percentage ? (
             <div>
-              Turnout: <strong style={{ color: 'var(--text-primary)' }}>{data.turnout_percentage}%</strong>
-              {insights.turnoutVsState !== null && insights.turnoutVsState !== undefined && (
-                <span style={{ fontSize: '12px', marginLeft: '6px', color: insights.turnoutVsState >= 0 ? '#059669' : '#B45309', fontWeight: 600 }}>
-                  ({insights.turnoutVsState >= 0 ? `+${insights.turnoutVsState}%` : `${insights.turnoutVsState}%`} vs {data.state} avg)
-                </span>
-              )}
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', letterSpacing: '0.08em' }}>ELECTORAL TURNOUT</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800 }}>
+                {data.turnout_percentage}%
+                {insights.turnoutVsState !== null && insights.turnoutVsState !== undefined && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', marginLeft: '6px', color: 'var(--ink-slate)', fontWeight: 600 }}>
+                    ({insights.turnoutVsState >= 0 ? `+${insights.turnoutVsState}%` : `${insights.turnoutVsState}%`} vs state)
+                  </span>
+                )}
+              </div>
             </div>
           ) : null}
         </div>
 
         {insights.narrative && (
-          <p style={{ margin: 0, padding: '12px 14px', backgroundColor: '#F8FAFC', borderRadius: '8px', borderLeft: '3px solid #0284C7', fontSize: '14px', color: '#334155', lineHeight: 1.6 }}>
+          <p style={{ margin: 0, padding: '12px 16px', backgroundColor: 'var(--paper-canvas)', borderLeft: '3px solid var(--ink-black)', fontFamily: 'var(--font-editorial)', fontSize: '15px', color: 'var(--ink-charcoal)', lineHeight: 1.65 }}>
             {insights.narrative}
           </p>
         )}
       </header>
 
-      {/* Matched Leader Profiles (Links Seat Pages -> Leader Directory Scorecards) */}
+      {/* Matched Representative Dossiers */}
       {matchedLeaders.length > 0 && (
-        <section style={{ marginBottom: '22px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+        <section style={{ marginBottom: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
             {matchedLeaders.map(leader => (
               <a
                 key={leader.id}
                 href={`/directory/${leader.id}`}
                 onClick={(e) => { e.preventDefault(); navigateSPA(`/directory/${leader.id}`); }}
                 className="gazette-card"
-                style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', textDecoration: 'none', color: 'inherit' }}
+                style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', textDecoration: 'none', color: 'inherit' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                   {leader.profilePhoto ? (
-                    <img src={leader.profilePhoto} alt={leader.name} style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+                    <img src={leader.profilePhoto} alt={leader.name} style={{ width: '46px', height: '46px', border: '1px solid var(--ink-black)', objectFit: 'cover', flexShrink: 0 }} />
                   ) : (
-                    <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: '#0F172A', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flexShrink: 0 }}>
+                    <div style={{ width: '46px', height: '46px', backgroundColor: 'var(--ink-black)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontWeight: 800, flexShrink: 0 }}>
                       {leader.name?.charAt(0)}
                     </div>
                   )}
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: '14.5px', color: 'var(--text-primary)' }}>{leader.name}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                      {leader.party} • Tracked {leader.type === 'MP_LS' ? 'MP' : 'MLA'} Profile
+                    <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: '15.5px', color: 'var(--ink-black)' }}>{leader.name}</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)' }}>
+                      {leader.party} • {leader.type === 'MP_LS' ? 'MP' : 'MLA'} Dossier
                     </div>
                   </div>
                 </div>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', fontWeight: 700, color: '#0369A1', flexShrink: 0 }}>
-                  {leader.totalRatings > 0 ? `${leader.approvalPct}% 👍 →` : 'Rate Leader →'}
+                <span className="badge badge-official">
+                  {leader.totalRatings > 0 ? `${leader.approvalPct}% →` : 'DOSSIER →'}
                 </span>
               </a>
             ))}
@@ -400,29 +399,29 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
         </section>
       )}
 
-      {/* Interactive Constituency Citizen Pulse Poll */}
-      <section className="gazette-card" style={{ padding: '20px 24px', marginBottom: '22px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+      {/* Interactive Constituency Citizen Mood Ballot */}
+      <section className="gazette-card" style={{ padding: '22px 24px', marginBottom: '26px', borderTop: '2px solid var(--ink-black)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: '#0369A1' }}>
-              CONSTITUENCY MOOD PULSE • जनमत सर्वे
+            <div className="broadsheet-kicker" style={{ marginBottom: '4px' }}>
+              CONSTITUENCY SENTIMENT BALLOT • जनमत सर्वे
             </div>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '19px', fontWeight: 800, margin: '2px 0 0 0' }}>
-              Are voters satisfied with local work in {data.constituency}?
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: 0 }}>
+              Are residents satisfied with civic administration in {data.constituency}?
             </h2>
           </div>
           {totalSeatRatings > 0 && (
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '99px', backgroundColor: '#ECFDF5', color: '#047857' }}>
-              {satPct}% Satisfied ({totalSeatRatings} votes)
+            <span className="badge badge-official">
+              {satPct}% SATISFIED ({totalSeatRatings} BALLOTS)
             </span>
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginBottom: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', marginBottom: '16px' }}>
           {[
-            { key: 'satisfied', label: '👍 Satisfied (संतुष्ट)', count: pulse?.satisfied || 0, bg: '#ECFDF5', border: '#059669', color: '#065F46' },
-            { key: 'neutral', label: '😐 Average (ठीक-ठाक)', count: pulse?.neutral || 0, bg: '#FFFBEB', border: '#D97706', color: '#92400E' },
-            { key: 'dissatisfied', label: '👎 Needs Change (बदलाव)', count: pulse?.dissatisfied || 0, bg: '#FEF2F2', border: '#DC2626', color: '#991B1B' }
+            { key: 'satisfied', mark: '✓', label: 'Satisfied (संतुष्ट)', count: pulse?.satisfied || 0 },
+            { key: 'neutral', mark: '•', label: 'Average (ठीक-ठाक)', count: pulse?.neutral || 0 },
+            { key: 'dissatisfied', mark: '✕', label: 'Needs Change (बदलाव)', count: pulse?.dissatisfied || 0 }
           ].map(opt => {
             const active = userVote.rating === opt.key;
             return (
@@ -431,29 +430,18 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
                 type="button"
                 disabled={savingPulse}
                 onClick={() => handleSeatPulse({ rating: opt.key })}
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: '10px',
-                  border: active ? `2px solid ${opt.border}` : '1px solid #E2E8F0',
-                  backgroundColor: active ? opt.bg : '#F8FAFC',
-                  color: active ? opt.color : 'var(--text-primary)',
-                  fontWeight: 700,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center'
-                }}
+                className={`broadsheet-tab ${active ? 'active' : ''}`}
+                style={{ padding: '10px 14px', justifyContent: 'space-between', width: '100%' }}
               >
-                <span>{opt.label}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>{opt.count}</span>
+                <span>[{opt.mark}] {opt.label}</span>
+                <span>{opt.count}</span>
               </button>
             );
           })}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>Top Local Issue:</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', paddingTop: '12px', borderTop: '1px solid var(--rule-light)' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-slate)' }}>PRIMARY ISSUE:</span>
           {ISSUE_OPTIONS.map(iss => {
             const active = (userVote.issues || []).includes(iss.key);
             const cnt = pulse?.issues?.[iss.key] || 0;
@@ -463,18 +451,10 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
                 type="button"
                 disabled={savingPulse}
                 onClick={() => handleSeatPulse({ issueKey: iss.key })}
-                style={{
-                  padding: '5px 10px',
-                  borderRadius: '99px',
-                  border: active ? '1.5px solid #0284C7' : '1px solid #CBD5E1',
-                  backgroundColor: active ? '#E0F2FE' : '#FFFFFF',
-                  color: active ? '#0369A1' : 'var(--text-primary)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
+                className={`broadsheet-tab ${active ? 'active' : ''}`}
+                style={{ padding: '4px 10px', fontSize: '10.5px' }}
               >
-                {iss.icon} {iss.label}{cnt > 0 ? ` (${cnt})` : ''}
+                {iss.label}{cnt > 0 ? ` (${cnt})` : ''}
               </button>
             );
           })}
@@ -482,53 +462,53 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
       </section>
 
       {/* Candidate Returns Table */}
-      <section className="card table-responsive" style={{ padding: '0', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-color)', backgroundColor: '#FFFFFF', marginBottom: '26px' }}>
-        <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <section className="gazette-card table-responsive" style={{ padding: 0, borderTop: '2px solid var(--ink-black)', marginBottom: '28px' }}>
+        <div style={{ padding: '16px 22px', borderBottom: '1px solid var(--rule-hairline)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: 0 }}>
-            Candidate-Wise Votes ({year})
+            Candidate-Wise Electoral Roll ({year})
           </h2>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-            Top {candidatesList.length} Returned
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-pewter)' }}>
+            {candidatesList.length} CONTENDERS RECORDED
           </span>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid var(--border-color)' }}>
-            <tr>
-              <th style={{ padding: '14px 20px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '13px' }}>Position</th>
-              <th style={{ padding: '14px 20px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '13px' }}>Candidate</th>
-              <th style={{ padding: '14px 20px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '13px' }}>Party</th>
-              <th style={{ padding: '14px 20px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '13px', textAlign: 'right' }}>Votes</th>
-              <th style={{ padding: '14px 20px', color: 'var(--text-muted)', fontWeight: 600, fontSize: '13px', textAlign: 'right' }}>Vote Share</th>
+          <thead style={{ backgroundColor: 'var(--paper-tint)', borderBottom: '2px solid var(--ink-black)' }}>
+            <tr style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-black)' }}>
+              <th style={{ padding: '12px 20px' }}>Standing</th>
+              <th style={{ padding: '12px 20px' }}>Candidate</th>
+              <th style={{ padding: '12px 20px' }}>Party</th>
+              <th style={{ padding: '12px 20px', textAlign: 'right' }}>Votes Polled</th>
+              <th style={{ padding: '12px 20px', textAlign: 'right' }}>Share</th>
             </tr>
           </thead>
           <tbody>
             {candidatesList.map((c, idx) => (
-              <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                <td style={{ padding: '14px 20px', color: c.position === 1 ? '#059669' : 'var(--text-primary)', fontWeight: c.position === 1 ? 'bold' : 'normal', fontSize: '14px' }}>
-                  {c.position === 1 ? '🏆 1st (Winner)' : `${c.position}${c.position === 2 ? 'nd' : c.position === 3 ? 'rd' : 'th'}`}
+              <tr key={idx} style={{ borderBottom: '1px solid var(--rule-light)', backgroundColor: c.position === 1 ? 'var(--paper-canvas)' : 'transparent' }}>
+                <td style={{ padding: '13px 20px', fontFamily: 'var(--font-mono)', fontWeight: c.position === 1 ? 700 : 500, fontSize: '12.5px' }}>
+                  {c.position === 1 ? 'I. ELECTED' : `#${c.position}`}
                 </td>
-                <td style={{ padding: '14px 20px', color: 'var(--text-primary)', fontWeight: c.position === 1 ? 'bold' : 'normal', fontSize: '14px' }}>
+                <td style={{ padding: '13px 20px', fontFamily: 'var(--font-serif)', fontWeight: c.position === 1 ? 800 : 500, fontSize: '15px', color: 'var(--ink-black)' }}>
                   {c.name}
                 </td>
-                <td style={{ padding: '14px 20px', color: 'var(--text-muted)', fontSize: '14px' }}>
+                <td style={{ padding: '13px 20px', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--ink-charcoal)' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     {getPartyFlag(c.party) ? (
-                      <img src={getPartyFlag(c.party)} alt="" loading="lazy" style={{ width: '16px', height: '16px', objectFit: 'contain', borderRadius: '2px', backgroundColor: '#FFFFFF' }} />
+                      <img src={getPartyFlag(c.party)} alt="" loading="lazy" style={{ width: '15px', height: '15px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }} />
                     ) : (
                       <span>{getPartySymbol(c.party)}</span>
                     )}
                     <span>{c.party}</span>
                   </span>
                 </td>
-                <td style={{ padding: '14px 20px', color: 'var(--text-primary)', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '13.5px' }}>
+                <td style={{ padding: '13px 20px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>
                   {c.votes ? c.votes.toLocaleString() : '—'}
                 </td>
-                <td style={{ padding: '14px 20px', color: 'var(--text-primary)', textAlign: 'right', fontSize: '13.5px' }}>
+                <td style={{ padding: '13px 20px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
                   {c.percentage !== null && c.percentage !== undefined ? (
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
                       <span>{c.percentage}%</span>
-                      <div style={{ width: '58px', height: '6px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${Math.min(100, c.percentage)}%`, background: c.position === 1 ? '#059669' : '#64748B' }} />
+                      <div style={{ width: '60px', height: '6px', background: 'var(--paper-deep)', border: '1px solid var(--rule-hairline)' }}>
+                        <div style={{ height: '100%', width: `${Math.min(100, c.percentage)}%`, background: c.position === 1 ? 'var(--ink-black)' : 'var(--ink-pewter)' }} />
                       </div>
                     </div>
                   ) : '—'}
@@ -539,20 +519,20 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
         </table>
       </section>
 
-      {/* Historical Winners Timeline Across Past Election Cycles */}
+      {/* Historical Winners Table */}
       {history.length > 1 && (
-        <section className="gazette-card table-responsive" style={{ padding: '20px 24px', marginBottom: '26px' }}>
+        <section className="gazette-card table-responsive" style={{ padding: '22px 24px', marginBottom: '28px', borderTop: '2px solid var(--ink-black)' }}>
           <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: '0 0 6px 0' }}>
-            📜 Past Winners & Election Timeline ({data.constituency})
+            Historical Cycle Winners — {data.constituency}
           </h2>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>
-            Compare multi-decade winners and margins across every recorded cycle for {data.constituency}. Click any year to view full candidates.
+          <p style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '14px', color: 'var(--ink-slate)', margin: '0 0 16px 0' }}>
+            Multi-decade constituency outcomes recorded across past general and assembly elections.
           </p>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
             <thead>
-              <tr style={{ borderBottom: '2px solid #E2E8F0', color: 'var(--text-muted)' }}>
-                <th style={{ padding: '10px 12px' }}>Year</th>
-                <th style={{ padding: '10px 12px' }}>Winner</th>
+              <tr style={{ borderBottom: '2px solid var(--ink-black)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                <th style={{ padding: '10px 12px' }}>Cycle</th>
+                <th style={{ padding: '10px 12px' }}>Returned Winner</th>
                 <th style={{ padding: '10px 12px' }}>Party</th>
                 <th style={{ padding: '10px 12px' }}>Runner-Up</th>
                 <th style={{ padding: '10px 12px', textAlign: 'right' }}>Margin</th>
@@ -566,28 +546,21 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
                   ? `/elections/state/${h.stateSlug || resolvedStateSlug}/${h.year}/${h.constituencySlug || resolvedSeatSlug}`
                   : `/elections/lok-sabha/${h.year}/${h.stateSlug || resolvedStateSlug}/${h.constituencySlug || resolvedSeatSlug}`;
                 return (
-                  <tr key={`${h.year}-${h.winner}`} style={{ borderBottom: '1px solid #F1F5F9', backgroundColor: isCurrent ? '#F0F9FF' : 'transparent' }}>
-                    <td style={{ padding: '10px 12px', fontWeight: 800 }}>
-                      <a href={cycleUrl} onClick={(e) => { e.preventDefault(); navigateSPA(cycleUrl); }} style={{ color: '#0284C7', textDecoration: 'none' }}>
-                        {h.year} {isCurrent ? '•' : ''}
+                  <tr key={`${h.year}-${h.winner}`} style={{ borderBottom: '1px solid var(--rule-light)', backgroundColor: isCurrent ? 'var(--paper-tint)' : 'transparent' }}>
+                    <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                      <a href={cycleUrl} onClick={(e) => { e.preventDefault(); navigateSPA(cycleUrl); }} style={{ color: 'var(--ink-black)' }}>
+                        {h.year}{isCurrent ? ' *' : ''}
                       </a>
                     </td>
-                    <td style={{ padding: '10px 12px', fontWeight: 700 }}>{h.winner || '—'}</td>
-                    <td style={{ padding: '10px 12px' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                        {getPartyFlag(h.party) && (
-                          <img src={getPartyFlag(h.party)} alt="" loading="lazy" style={{ width: '14px', height: '14px', objectFit: 'contain', borderRadius: '2px' }} />
-                        )}
-                        <span>{h.party || '—'}</span>
-                      </span>
-                    </td>
-                    <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>
+                    <td style={{ padding: '10px 12px', fontFamily: 'var(--font-serif)', fontWeight: 700 }}>{h.winner || '—'}</td>
+                    <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>{h.party || '—'}</td>
+                    <td style={{ padding: '10px 12px', fontFamily: 'var(--font-editorial)', color: 'var(--ink-slate)' }}>
                       {h.runnerUp ? `${h.runnerUp} (${h.runnerUpParty})` : '—'}
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                       {h.margin ? h.margin.toLocaleString() : '—'}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                       {h.turnout_percentage ? `${h.turnout_percentage}%` : '—'}
                     </td>
                   </tr>
@@ -598,18 +571,18 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
         </section>
       )}
 
-      {/* Visible Frequently Asked Questions */}
-      <section className="gazette-card" style={{ padding: '20px 24px', marginBottom: '26px' }}>
+      {/* Reference FAQs */}
+      <section className="gazette-card" style={{ padding: '22px 24px', marginBottom: '28px', borderTop: '2px solid var(--ink-black)' }}>
         <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: '0 0 14px 0' }}>
-          ❓ Key Facts & Frequently Asked Questions
+          Archival Digest &amp; Frequently Asked Questions
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {faqEntities.map((faq, idx) => (
-            <div key={idx} style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '14px 16px' }}>
-              <h3 style={{ fontSize: '14.5px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
+            <div key={idx} style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', padding: '14px 16px' }}>
+              <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '15.5px', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--ink-black)' }}>
                 {faq.name}
               </h3>
-              <p style={{ fontSize: '13.5px', color: '#475569', margin: 0, lineHeight: 1.55 }}>
+              <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14.5px', color: 'var(--ink-graphite)', margin: 0, lineHeight: 1.6 }}>
                 {faq.acceptedAnswer.text}
               </p>
             </div>
@@ -617,11 +590,11 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
         </div>
       </section>
 
-      {/* Adjacent Seats in Same State & Year (Internal Mesh) */}
+      {/* Adjacent Seats */}
       {adjacentSeats.length > 0 && (
-        <section className="gazette-card" style={{ padding: '20px 24px' }}>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '19px', fontWeight: 800, margin: '0 0 14px 0' }}>
-            🗺️ Other {data.state} Constituencies ({year})
+        <section className="gazette-card" style={{ padding: '22px 24px', borderTop: '2px solid var(--ink-black)' }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: '0 0 14px 0' }}>
+            Neighboring {data.state} Constituencies ({year})
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
             {adjacentSeats.map((adj) => {
@@ -633,10 +606,10 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
                   key={adj.constituencySlug}
                   href={adjUrl}
                   onClick={(e) => { e.preventDefault(); navigateSPA(adjUrl); }}
-                  style={{ display: 'block', padding: '12px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', textDecoration: 'none', color: 'inherit' }}
+                  style={{ display: 'block', padding: '12px 14px', backgroundColor: 'var(--paper-canvas)', border: '1px solid var(--rule-hairline)', textDecoration: 'none', color: 'inherit' }}
                 >
-                  <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary)', marginBottom: '3px' }}>{adj.constituency}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: '14.5px', color: 'var(--ink-black)', marginBottom: '3px' }}>{adj.constituency}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)' }}>
                     <strong>{adj.party || 'IND'}</strong> • {adj.winner || 'Declared'}
                   </div>
                 </a>

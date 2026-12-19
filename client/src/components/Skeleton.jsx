@@ -4,7 +4,7 @@ export function CardSkeleton() {
   return (
     <div className="gazette-card" style={{ marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-        <div className="skeleton-box" style={{ width: '38px', height: '38px', borderRadius: '6px' }} />
+        <div className="skeleton-box" style={{ width: '38px', height: '38px', borderRadius: '0px' }} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
           <div className="skeleton-box" style={{ width: '40%', height: '14px' }} />
           <div className="skeleton-box" style={{ width: '25%', height: '10px' }} />

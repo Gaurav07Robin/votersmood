@@ -3,11 +3,11 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 const ISSUE_OPTIONS = [
-  { key: 'roads', label: 'Roads', hi: 'सड़कें', icon: '🛣️' },
-  { key: 'water', label: 'Water', hi: 'पानी', icon: '💧' },
-  { key: 'electricity', label: 'Electricity', hi: 'बिजली', icon: '⚡' },
-  { key: 'healthSchools', label: 'Health & Schools', hi: 'अस्पताल/स्कूल', icon: '🏥' },
-  { key: 'jobsSafety', label: 'Jobs & Safety', hi: 'रोजगार/सुरक्षा', icon: '💼' }
+  { key: 'roads', label: 'Roads', hi: 'सड़कें' },
+  { key: 'water', label: 'Water', hi: 'पानी' },
+  { key: 'electricity', label: 'Electricity', hi: 'बिजली' },
+  { key: 'healthSchools', label: 'Health & Schools', hi: 'अस्पताल/स्कूल' },
+  { key: 'jobsSafety', label: 'Employment & Safety', hi: 'रोजगार/सुरक्षा' }
 ];
 
 const getOrCreateVoterToken = () => {
@@ -70,10 +70,10 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
           localStorage.setItem(`opinar_leader_pulse_${leaderId}`, JSON.stringify(res.userVote));
         } catch {}
       }
-      setFeedbackToast(user ? 'Verified citizen voice recorded' : 'Citizen mood recorded');
+      setFeedbackToast(user ? 'Verified citizen ballot recorded' : 'Public ballot recorded');
       setTimeout(() => setFeedbackToast(''), 2500);
     } catch {
-      setFeedbackToast('Could not sync right now. Please try again.');
+      setFeedbackToast('Unable to record ballot right now.');
     } finally {
       setSavingKey(null);
     }
@@ -93,12 +93,11 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
     <section
       aria-label="Citizen Satisfaction Scorecard"
       style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid var(--border-main)',
-        borderRadius: 'var(--radius-card)',
+        backgroundColor: 'var(--paper-canvas)',
+        border: '1px solid var(--ink-black)',
+        borderTop: '2px solid var(--ink-black)',
         padding: '22px 24px',
-        marginBottom: '24px',
-        boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)'
+        marginBottom: '24px'
       }}
     >
       {/* Header Row */}
@@ -106,36 +105,36 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="live-pulse-dot" />
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: '#0369A1', letterSpacing: '0.06em' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'var(--ink-slate)', letterSpacing: '0.1em' }}>
               CITIZEN PERFORMANCE SCORECARD • जनमत सर्वे
             </span>
           </div>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-            How is {leader.name} performing? (काम कैसा रहा?)
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '21px', fontWeight: 800, margin: 0, color: 'var(--ink-black)' }}>
+            Evaluate {leader.name}’s Constituency Performance (काम कैसा रहा?)
           </h2>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {totalRatings > 0 && (
-            <div style={{ backgroundColor: satPct >= 50 ? '#ECFDF5' : '#FEF3C7', color: satPct >= 50 ? '#047857' : '#92400E', border: `1px solid ${satPct >= 50 ? '#A7F3D0' : '#FDE68A'}`, borderRadius: '8px', padding: '6px 12px', textAlign: 'right' }}>
+            <div style={{ backgroundColor: 'var(--ink-black)', color: '#FFFFFF', padding: '6px 12px', textAlign: 'right' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 800, lineHeight: 1.1 }}>{satPct}%</div>
-              <div style={{ fontSize: '10px', fontWeight: 600 }}>Satisfied ({totalRatings})</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.06em' }}>SATISFIED ({totalRatings})</div>
             </div>
           )}
           {feedbackToast && (
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: '#059669', backgroundColor: '#ECFDF5', padding: '5px 10px', borderRadius: '99px' }}>
+            <span className="badge badge-official">
               ✓ {feedbackToast}
             </span>
           )}
         </div>
       </div>
 
-      {/* 1. Three-Tap Bilingual Mood Meter */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px', marginBottom: '14px' }}>
+      {/* 1. Three-Option Monochrome Ballot */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px', marginBottom: '14px' }}>
         {[
-          { key: 'satisfied', emoji: '👍', title: 'Satisfied', hi: 'संतुष्ट', count: pulse.satisfied || 0, pct: satPct, activeBg: '#ECFDF5', activeBorder: '#059669', activeText: '#065F46' },
-          { key: 'neutral', emoji: '😐', title: 'Average', hi: 'ठीक-ठाक', count: pulse.neutral || 0, pct: neuPct, activeBg: '#FFFBEB', activeBorder: '#D97706', activeText: '#92400E' },
-          { key: 'dissatisfied', emoji: '👎', title: 'Dissatisfied', hi: 'असंतुष्ट', count: pulse.dissatisfied || 0, pct: disPct, activeBg: '#FEF2F2', activeBorder: '#DC2626', activeText: '#991B1B' }
+          { key: 'satisfied', mark: 'I.', title: 'Satisfied', hi: 'संतुष्ट', count: pulse.satisfied || 0, pct: satPct },
+          { key: 'neutral', mark: 'II.', title: 'Average', hi: 'ठीक-ठाक', count: pulse.neutral || 0, pct: neuPct },
+          { key: 'dissatisfied', mark: 'III.', title: 'Dissatisfied', hi: 'असंतुष्ट', count: pulse.dissatisfied || 0, pct: disPct }
         ].map((opt) => {
           const isSelected = userVote.rating === opt.key;
           return (
@@ -149,56 +148,54 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '12px 14px',
-                borderRadius: '10px',
-                border: isSelected ? `2px solid ${opt.activeBorder}` : '1px solid #E2E8F0',
-                backgroundColor: isSelected ? opt.activeBg : '#F8FAFC',
+                border: isSelected ? '2px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
+                backgroundColor: isSelected ? 'var(--ink-black)' : 'var(--paper-sheet)',
+                color: isSelected ? '#FFFFFF' : 'var(--ink-black)',
                 cursor: savingKey ? 'wait' : 'pointer',
-                transition: 'all 150ms ease',
                 textAlign: 'left'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '22px' }}>{opt.emoji}</span>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+                <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: '14px' }}>{opt.mark}</span>
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: isSelected ? opt.activeText : 'var(--text-primary)' }}>{opt.title}</div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{opt.hi}</div>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '15px', fontWeight: 800 }}>{opt.title}</div>
+                  <div style={{ fontFamily: 'var(--font-sans)', fontSize: '11px', opacity: 0.75 }}>{opt.hi}</div>
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 800, color: isSelected ? opt.activeText : 'var(--text-primary)' }}>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 700 }}>
                   {totalRatings > 0 ? `${opt.pct}%` : opt.count}
                 </div>
-                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{opt.count} votes</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', opacity: 0.75 }}>{opt.count} votes</div>
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Live Proportional Sentiment Bar */}
+      {/* Monochrome Shaded Sentiment Bar */}
       {totalRatings > 0 && (
-        <div style={{ width: '100%', height: '8px', borderRadius: '99px', overflow: 'hidden', display: 'flex', backgroundColor: '#E2E8F0', marginBottom: '20px' }}>
-          {satPct > 0 && <div style={{ width: `${satPct}%`, backgroundColor: '#10B981', transition: 'width 300ms ease' }} />}
-          {neuPct > 0 && <div style={{ width: `${neuPct}%`, backgroundColor: '#F59E0B', transition: 'width 300ms ease' }} />}
-          {disPct > 0 && <div style={{ width: `${disPct}%`, backgroundColor: '#EF4444', transition: 'width 300ms ease' }} />}
+        <div style={{ width: '100%', height: '8px', overflow: 'hidden', display: 'flex', backgroundColor: 'var(--paper-deep)', border: '1px solid var(--ink-black)', marginBottom: '20px' }}>
+          {satPct > 0 && <div style={{ width: `${satPct}%`, backgroundColor: '#0A0A0A', transition: 'width 300ms ease' }} title={`Satisfied: ${satPct}%`} />}
+          {neuPct > 0 && <div style={{ width: `${neuPct}%`, backgroundColor: '#73736E', transition: 'width 300ms ease' }} title={`Average: ${neuPct}%`} />}
+          {disPct > 0 && <div style={{ width: `${disPct}%`, backgroundColor: '#C8C8C2', transition: 'width 300ms ease' }} title={`Dissatisfied: ${disPct}%`} />}
         </div>
       )}
 
-      {/* 2. Casual / Upcoming Standing Poll + 3. Local Civic Issue Priorities */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', paddingTop: '14px', borderTop: '1px solid #F1F5F9' }}>
-        {/* Casual Backing Poll */}
-        <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', padding: '14px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
-            🗳️ Would you back {leader.name} in the next election?
+      {/* 2. Next Election Backing + 3. Priority Issues */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', paddingTop: '14px', borderTop: '1px solid var(--rule-hairline)' }}>
+        <div style={{ backgroundColor: 'var(--paper-sheet)', border: '1px solid var(--rule-hairline)', padding: '14px' }}>
+          <div style={{ fontFamily: 'var(--font-serif)', fontSize: '14.5px', fontWeight: 800, color: 'var(--ink-black)', marginBottom: '3px' }}>
+            Would you endorse {leader.name} in the next election?
           </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginBottom: '10px' }}>
-            क्या अगले चुनाव में इनका समर्थन करेंगे? ({totalBack} votes)
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-pewter)', marginBottom: '10px' }}>
+            क्या अगले चुनाव में इनका समर्थन करेंगे? ({totalBack} BALLOTS)
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {[
-              { key: 'yes', label: 'Yes / हां', pct: yesPct, color: '#047857', bg: '#ECFDF5', border: '#10B981' },
-              { key: 'undecided', label: 'Maybe / कह नहीं सकते', pct: undPct, color: '#92400E', bg: '#FFFBEB', border: '#F59E0B' },
-              { key: 'no', label: 'No / नहीं', pct: noPct, color: '#991B1B', bg: '#FEF2F2', border: '#EF4444' }
+              { key: 'yes', label: 'Yes / हां', pct: yesPct },
+              { key: 'undecided', label: 'Undecided', pct: undPct },
+              { key: 'no', label: 'No / नहीं', pct: noPct }
             ].map(btn => {
               const active = userVote.backAgain === btn.key;
               return (
@@ -207,17 +204,8 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
                   type="button"
                   disabled={Boolean(savingKey)}
                   onClick={() => submitPulseAction({ backAgain: btn.key }, `back-${btn.key}`)}
-                  style={{
-                    flex: '1 1 auto',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: active ? `2px solid ${btn.border}` : '1px solid #CBD5E1',
-                    backgroundColor: active ? btn.bg : '#FFFFFF',
-                    color: active ? btn.color : 'var(--text-primary)',
-                    fontWeight: 700,
-                    fontSize: '12px',
-                    cursor: 'pointer'
-                  }}
+                  className={`broadsheet-tab ${active ? 'active' : ''}`}
+                  style={{ flex: '1 1 auto', justifyContent: 'center', padding: '7px 8px', fontSize: '10.5px' }}
                 >
                   {btn.label} {totalBack > 0 ? `(${btn.pct}%)` : ''}
                 </button>
@@ -226,15 +214,14 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
           </div>
         </div>
 
-        {/* 5 Civic Issue Priority Chips */}
-        <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', padding: '14px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
-            📌 Top Priority Issue in {leader.constituency || 'Constituency'}
+        <div style={{ backgroundColor: 'var(--paper-sheet)', border: '1px solid var(--rule-hairline)', padding: '14px' }}>
+          <div style={{ fontFamily: 'var(--font-serif)', fontSize: '14.5px', fontWeight: 800, color: 'var(--ink-black)', marginBottom: '3px' }}>
+            Urgent Civic Priority in {leader.constituency || 'Constituency'}
           </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginBottom: '10px' }}>
-            Tap issues that need urgent work (कोई भी मुद्दा चुनें)
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-pewter)', marginBottom: '10px' }}>
+            SELECT PRIORITY SUBJECTS (कोई भी मुद्दा चुनें)
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
             {ISSUE_OPTIONS.map(iss => {
               const active = (userVote.issues || []).includes(iss.key);
               const count = pulse.issues?.[iss.key] || 0;
@@ -244,27 +231,11 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
                   type="button"
                   disabled={Boolean(savingKey)}
                   onClick={() => submitPulseAction({ issueKey: iss.key }, `issue-${iss.key}`)}
-                  style={{
-                    padding: '6px 10px',
-                    borderRadius: '99px',
-                    border: active ? '1.5px solid #0284C7' : '1px solid #CBD5E1',
-                    backgroundColor: active ? '#E0F2FE' : '#FFFFFF',
-                    color: active ? '#0369A1' : 'var(--text-primary)',
-                    fontSize: '11.5px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px'
-                  }}
+                  className={`broadsheet-tab ${active ? 'active' : ''}`}
+                  style={{ padding: '5px 10px', fontSize: '10.5px' }}
                 >
-                  <span>{iss.icon}</span>
                   <span>{iss.label}</span>
-                  {count > 0 && (
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', backgroundColor: active ? '#BAE6FD' : '#F1F5F9', padding: '0 5px', borderRadius: '99px' }}>
-                      {count}
-                    </span>
-                  )}
+                  {count > 0 && <span>({count})</span>}
                 </button>
               );
             })}
@@ -272,10 +243,9 @@ export default function LeaderPulseCard({ leader, onPulseUpdated }) {
         </div>
       </div>
 
-      {/* Safe Civic Disclaimer */}
-      <div style={{ marginTop: '12px', fontSize: '11px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-        <span>ℹ️ Opinar Citizen Sentiment Pulse — Informal civic performance feedback, not an official Election Commission poll.</span>
-        {user && <span style={{ color: '#059669', fontWeight: 600 }}>✓ Signed in as Verified Citizen</span>}
+      <div style={{ marginTop: '12px', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+        <span>§ OPINAR CITIZEN SENTIMENT LEDGER — PUBLIC FEEDBACK REGISTER (NON-ECI BALLOT)</span>
+        {user && <span style={{ color: 'var(--ink-black)', fontWeight: 700 }}>✓ VERIFIED CITIZEN SESSION</span>}
       </div>
     </section>
   );

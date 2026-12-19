@@ -1,29 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
-import { 
-  STATES as DEFAULT_STATES, 
-  getDistrictsForState, 
-  getBlocksForDistrict, 
-  getConstituenciesForDistrict 
+import {
+  STATES as DEFAULT_STATES,
+  getDistrictsForState,
+  getBlocksForDistrict,
+  getConstituenciesForDistrict
 } from '../utils/locationData';
 
 export default function ProfileModal({ isOpen, onClose }) {
   const { userProfile, updateUserProfile } = useAuth();
-  
+
   const [dbLocations, setDbLocations] = useState(null);
   const [isDbLoading, setIsDbLoading] = useState(true);
 
-  // Form Fields
   const [name, setName] = useState(userProfile?.displayName || '');
   const [isRegistered, setIsRegistered] = useState(userProfile?.isRegisteredVoter ?? true);
-  
-  // Location Fields
+
   const [state, setState] = useState(userProfile?.state || 'MH');
   const [districtsList, setDistrictsList] = useState(getDistrictsForState('MH'));
   const [district, setDistrict] = useState(userProfile?.district || 'Nagpur');
 
-  const [blocksList, setBlocksList] = useState(getBlocksForDistrict('Nagpur', 'MH'));
+  const [, setBlocksList] = useState(getBlocksForDistrict('Nagpur', 'MH'));
   const [block, setBlock] = useState(userProfile?.block || 'Nagpur Urban');
 
   const [constituenciesList, setConstituenciesList] = useState(getConstituenciesForDistrict('Nagpur', 'MH'));
@@ -32,7 +30,6 @@ export default function ProfileModal({ isOpen, onClose }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Sync state if userProfile updates
   useEffect(() => {
     if (userProfile) {
       setName(userProfile.displayName || '');
@@ -52,22 +49,13 @@ export default function ProfileModal({ isOpen, onClose }) {
         const data = await api.getLocations();
         if (data && isMounted) {
           setDbLocations(data);
-          
           const currentState = userProfile?.state || 'MH';
           const currentDistrict = userProfile?.district || 'Nagpur';
-
-          const availableDists = data.districtsByState?.[currentState] || getDistrictsForState(currentState);
-          setDistrictsList(availableDists);
-
-          const availableConsts = data.constituenciesByDistrict?.[currentDistrict] || data.constituenciesByState?.[currentState] || getConstituenciesForDistrict(currentDistrict, currentState);
-          setConstituenciesList(availableConsts);
-
-          const availableBlocks = data.blocksByDistrict?.[currentDistrict] || getBlocksForDistrict(currentDistrict, currentState);
-          setBlocksList(availableBlocks);
+          setDistrictsList(data.districtsByState?.[currentState] || getDistrictsForState(currentState));
+          setConstituenciesList(data.constituenciesByDistrict?.[currentDistrict] || data.constituenciesByState?.[currentState] || getConstituenciesForDistrict(currentDistrict, currentState));
+          setBlocksList(data.blocksByDistrict?.[currentDistrict] || getBlocksForDistrict(currentDistrict, currentState));
         }
-      } catch (err) {
-        console.warn('Could not fetch location dataset from DB, using fallback:', err);
-      } finally {
+      } catch {} finally {
         if (isMounted) setIsDbLoading(false);
       }
     };
@@ -79,13 +67,11 @@ export default function ProfileModal({ isOpen, onClose }) {
     setState(newCode);
     const availableDists = dbLocations?.districtsByState?.[newCode] || getDistrictsForState(newCode);
     setDistrictsList(availableDists);
-    const defaultDist = availableDists.length > 0 ? availableDists[0] : '';
+    const defaultDist = availableDists[0] || '';
     setDistrict(defaultDist);
-
     const availableBlocks = dbLocations?.blocksByDistrict?.[defaultDist] || getBlocksForDistrict(defaultDist, newCode);
     setBlocksList(availableBlocks);
     setBlock(availableBlocks[0] || '');
-
     const availableConsts = dbLocations?.constituenciesByDistrict?.[defaultDist] || dbLocations?.constituenciesByState?.[newCode] || getConstituenciesForDistrict(defaultDist, newCode);
     setConstituenciesList(availableConsts);
     setConstituency(availableConsts[0] || '');
@@ -93,11 +79,9 @@ export default function ProfileModal({ isOpen, onClose }) {
 
   const handleDistrictChange = (newDist) => {
     setDistrict(newDist);
-
     const availableBlocks = dbLocations?.blocksByDistrict?.[newDist] || getBlocksForDistrict(newDist, state);
     setBlocksList(availableBlocks);
     setBlock(availableBlocks[0] || '');
-
     const availableConsts = dbLocations?.constituenciesByDistrict?.[newDist] || dbLocations?.constituenciesByState?.[state] || getConstituenciesForDistrict(newDist, state);
     setConstituenciesList(availableConsts);
     setConstituency(availableConsts[0] || '');
@@ -110,17 +94,10 @@ export default function ProfileModal({ isOpen, onClose }) {
     setIsSubmitting(true);
     setErrorMsg('');
     try {
-      await updateUserProfile({
-        name,
-        state,
-        district,
-        block,
-        constituency,
-        isRegisteredVoter: isRegistered
-      });
+      await updateUserProfile({ name, state, district, block, constituency, isRegisteredVoter: isRegistered });
       onClose();
     } catch (err) {
-      setErrorMsg(err?.response?.data?.error || 'Failed to update profile.');
+      setErrorMsg(err?.response?.data?.error || 'Failed to update dossier.');
     } finally {
       setIsSubmitting(false);
     }
@@ -129,66 +106,67 @@ export default function ProfileModal({ isOpen, onClose }) {
   const getNormalizedStates = () => {
     if (!dbLocations?.states) return DEFAULT_STATES;
     if (Array.isArray(dbLocations.states)) return dbLocations.states;
-    return Object.entries(dbLocations.states).map(([code, name]) => ({ code, name }));
+    return Object.entries(dbLocations.states).map(([code, nameVal]) => ({ code, name: nameVal }));
   };
   const normalizedStatesList = getNormalizedStates();
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.65)', backdropFilter: 'blur(2px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', width: '100%', maxWidth: '420px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
-        
-        <button onClick={onClose} type="button" style={{ position: 'absolute', top: '16px', right: '16px', color: '#94A3B8', fontSize: '20px', cursor: 'pointer', background: 'none', border: 'none', zIndex: 10, padding: '4px' }}>✕</button>
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(10, 10, 10, 0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
+      <div style={{ backgroundColor: 'var(--paper-sheet)', border: '2px solid var(--ink-black)', boxShadow: 'var(--shadow-modal)', width: '100%', maxWidth: '430px', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px', borderBottom: '4px double var(--ink-black)' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.1em' }}>CITIZEN DOSSIER RECORD</span>
+          <button onClick={onClose} type="button" className="btn-ghost" style={{ padding: '2px 6px' }}>✕</button>
+        </div>
 
-        <div style={{ padding: '32px 24px 24px 24px', overflowY: 'auto' }}>
-          <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: '24px', fontWeight: 800, color: '#0F172A', margin: '0 0 20px 0', textAlign: 'center' }}>
-            Edit Profile
+        <div style={{ padding: '24px' }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 900, margin: '0 0 18px 0' }}>
+            Amend Citizen Dossier
           </h2>
 
           {errorMsg && (
-            <div style={{ width: '100%', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', marginBottom: '20px', lineHeight: 1.4, textAlign: 'center' }}>
+            <div style={{ backgroundColor: 'var(--paper-tint)', borderLeft: '3px solid var(--ink-black)', padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11.5px', marginBottom: '16px' }}>
               {errorMsg}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 600, color: '#334155' }}>Display Name</label>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your Name" style={{ padding: '12px', borderRadius: '8px', border: '1px solid #CBD5E1', outline: 'none', fontFamily: 'var(--font-sans)', fontSize: '14px' }} />
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700 }}>DISPLAY BYLINE</label>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your Name" />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 600, color: '#334155' }}>Home State</label>
-              <select value={state} onChange={(e) => handleStateChange(e.target.value)} disabled={isDbLoading} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #CBD5E1', outline: 'none', fontFamily: 'var(--font-sans)', fontSize: '14px', backgroundColor: isDbLoading ? '#F8FAFC' : '#FFF' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700 }}>HOME STATE</label>
+              <select value={state} onChange={(e) => handleStateChange(e.target.value)} disabled={isDbLoading}>
                 {isDbLoading ? <option>Loading states...</option> : normalizedStatesList.map((st) => (
                   <option key={st.code} value={st.code}>{st.name}</option>
                 ))}
               </select>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 600, color: '#334155' }}>District</label>
-              <select value={district} onChange={(e) => handleDistrictChange(e.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #CBD5E1', outline: 'none', fontFamily: 'var(--font-sans)', fontSize: '14px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700 }}>DISTRICT</label>
+              <select value={district} onChange={(e) => handleDistrictChange(e.target.value)}>
                 {districtsList.map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 600, color: '#334155' }}>Assembly Constituency</label>
-              <select value={constituency} onChange={(e) => setConstituency(e.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #CBD5E1', outline: 'none', fontFamily: 'var(--font-sans)', fontSize: '14px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700 }}>ASSEMBLY CONSTITUENCY</label>
+              <select value={constituency} onChange={(e) => setConstituency(e.target.value)}>
                 {constituenciesList.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px', marginBottom: '8px' }}>
-              <input type="checkbox" id="profileRegCheck" checked={isRegistered} onChange={(e) => setIsRegistered(e.target.checked)} style={{ width: '18px', height: '18px', accentColor: '#0F172A', cursor: 'pointer' }} />
-              <label htmlFor="profileRegCheck" style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', color: '#475569', cursor: 'pointer', userSelect: 'none' }}>
-                I am a registered voter in this constituency
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+              <input type="checkbox" id="profileRegCheck" checked={isRegistered} onChange={(e) => setIsRegistered(e.target.checked)} style={{ width: '15px', height: '15px', accentColor: '#0A0A0A' }} />
+              <label htmlFor="profileRegCheck" style={{ fontFamily: 'var(--font-editorial)', fontSize: '14px', color: 'var(--ink-charcoal)', cursor: 'pointer' }}>
+                Registered elector in this constituency
               </label>
             </div>
 
-            <button type="submit" disabled={isSubmitting} style={{ width: '100%', padding: '14px', backgroundColor: '#0F172A', color: '#FFF', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'opacity 0.2s', opacity: isSubmitting ? 0.7 : 1 }}>
-              {isSubmitting ? 'Saving...' : 'Save Profile'}
+            <button type="submit" disabled={isSubmitting} className="btn-primary" style={{ width: '100%', height: '40px', marginTop: '6px' }}>
+              {isSubmitting ? 'RECORDING...' : 'SAVE DOSSIER'}
             </button>
           </form>
         </div>

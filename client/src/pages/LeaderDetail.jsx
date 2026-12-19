@@ -23,7 +23,7 @@ const CATEGORIES = [
 const buildLeaderSeo = (leaderData) => {
   if (!leaderData?.name) {
     return {
-      title: 'Leader Profile | Opinar',
+      title: 'Representative Dossier | The Opinar Gazette',
       desc: 'Track elected representative performance and citizen open questions on Opinar.'
     };
   }
@@ -61,17 +61,22 @@ const buildLeaderSeo = (leaderData) => {
   return { title, desc };
 };
 
+const navigateClient = (url) => {
+  window.history.pushState({}, '', url);
+  window.dispatchEvent(new Event('popstate'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
 export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
   const [leader, setLeader] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [relatedLeaders, setRelatedLeaders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  
-  // Filters & Sorting
-  const [sortOption, setSortOption] = useState('supported'); // 'supported' | 'discussed' | 'recent' | 'unanswered' | 'oldest'
+
+  const [sortOption, setSortOption] = useState('supported');
   const [categoryFilter, setCategoryFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [statusFilter] = useState('All');
 
   useEffect(() => {
     let isMounted = true;
@@ -85,7 +90,6 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
         if (isMounted) {
           setLeader(leaderData);
 
-          // Fetch peer representatives from the same state for internal PageRank flow
           if (leaderData?.state) {
             api.getLeaders({ state: leaderData.state, limit: 8 }).then(data => {
               const list = Array.isArray(data) ? data : (data?.leaders || []);
@@ -97,36 +101,27 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
 
           if (leaderData?.name) {
             const { title: pageTitle, desc: pageDesc } = buildLeaderSeo(leaderData);
-            
-            // 2. Update Document Title
             document.title = pageTitle;
-            
-            // 3. Update Standard Meta Description
             const metaDesc = document.querySelector('meta[name="description"]');
             if (metaDesc) metaDesc.setAttribute('content', pageDesc);
-
-            // 4. Update Open Graph (Social) Tags dynamically
             const ogTitle = document.querySelector('meta[property="og:title"]');
             if (ogTitle) ogTitle.setAttribute('content', pageTitle);
-            
             const ogDesc = document.querySelector('meta[property="og:description"]');
             if (ogDesc) ogDesc.setAttribute('content', pageDesc);
-
             const ogUrl = document.querySelector('meta[property="og:url"]');
             if (ogUrl) ogUrl.setAttribute('content', window.location.href);
-
             const photoUrl = leaderData.profilePhoto || leaderData.profilePhotoUrl || leaderData.photoURL;
             if (photoUrl) {
               const ogImage = document.querySelector('meta[property="og:image"]');
               if (ogImage) ogImage.setAttribute('content', photoUrl);
             }
           }
-          
+
           let list = Array.isArray(postsData) ? postsData : (postsData?.posts || []);
           let filtered = list.filter(p => p.isOpenQuestion === true || p.targetLeaderId === leaderId || p.targetLeaderId === leaderData?.id);
           if (statusFilter === 'Answered') filtered = filtered.filter(p => p.responseStatus === 'answered');
           if (statusFilter === 'Unanswered') filtered = filtered.filter(p => p.responseStatus === 'pending');
-          
+
           setQuestions(filtered);
           setLoading(false);
         }
@@ -136,11 +131,7 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
     };
 
     fetchLeaderData(true);
-
-    // Auto-refresh open questions every 1 minute (60,000 ms) from Cloud Firestore DB
-    const intervalId = setInterval(() => {
-      fetchLeaderData(false);
-    }, 60000);
+    const intervalId = setInterval(() => fetchLeaderData(false), 60000);
 
     return () => {
       isMounted = false;
@@ -157,17 +148,15 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
   };
 
   const photoUrl = leader?.profilePhoto || leader?.profilePhotoUrl || leader?.photoURL;
-
   const roleLabel = leader?.type === 'MP_LS' || leader?.repType === 'MP' ? 'MP' : 'MLA';
   const { title: highCtrTitle, desc: highCtrDesc } = buildLeaderSeo(leader);
 
   return (
-    <div className="container page-main-container" style={{ padding: '32px 24px', maxWidth: '1000px' }}>
-
+    <div className="container page-main-container" style={{ padding: '28px 28px 56px', maxWidth: '1040px' }}>
       <Helmet>
         <title>{highCtrTitle}</title>
         <meta name="description" content={highCtrDesc} />
-        <meta name="keywords" content={`${leader?.name || 'Indian politician'}, ${leader?.name || ''} ${leader?.party || ''}, ${roleLabel} ${leader?.name || ''}, ${leader?.name || ''} ${leader?.constituency || ''}, ${leader?.name || ''} MLA, ${leader?.name || ''} MP, ${leader?.constituency || ''} election result, ask question to ${leader?.name || ''}, how to contact ${leader?.name || ''} ${leader?.constituency || ''} representative, ${leader?.name || ''} political career`} />
+        <meta name="keywords" content={`${leader?.name || 'Indian politician'}, ${leader?.name || ''} ${leader?.party || ''}, ${roleLabel} ${leader?.name || ''}, ${leader?.name || ''} ${leader?.constituency || ''}, ${leader?.name || ''} MLA, ${leader?.name || ''} MP, ${leader?.constituency || ''} election result`} />
         <link rel="canonical" href={`https://www.opinar.in/directory/${leader?.id || leaderId || ''}`} />
 
         <meta property="og:title" content={highCtrTitle} />
@@ -233,163 +222,149 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
         )}
       </Helmet>
 
-      
-      {/* Breadcrumb Navigation */}
-      {leader && (
-        <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px', flexWrap: 'wrap' }}>
-          <a href="/" style={{ color: '#0284C7', textDecoration: 'none', fontWeight: 500 }}>Home</a>
-          <span>/</span>
-          <a href="/directory" onClick={(e) => { e.preventDefault(); onBack?.(); }} style={{ color: '#0284C7', textDecoration: 'none', fontWeight: 500 }}>Directory</a>
-          <span>/</span>
-          <span>{leader.state || 'State'}</span>
-          <span>/</span>
-          <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{leader.name}</span>
-        </nav>
-      )}
+      {/* Top Folio Breadcrumb & Return Strip */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '16px', paddingBottom: '10px', borderBottom: '1px solid var(--rule-hairline)' }}>
+        {leader ? (
+          <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-pewter)', flexWrap: 'wrap' }}>
+            <a href="/" onClick={(e) => { e.preventDefault(); navigateClient('/'); }} style={{ color: 'var(--ink-black)', textDecoration: 'none', fontWeight: 700 }}>FRONT PAGE</a>
+            <span>/</span>
+            <a href="/directory" onClick={(e) => { e.preventDefault(); onBack?.(); }} style={{ color: 'var(--ink-black)', textDecoration: 'none', fontWeight: 700 }}>REPRESENTATIVES</a>
+            <span>/</span>
+            <span>{(leader.state || 'STATE').toUpperCase()}</span>
+            <span>/</span>
+            <span style={{ color: 'var(--ink-black)', fontWeight: 700 }}>{leader.name.toUpperCase()}</span>
+          </nav>
+        ) : <span />}
 
-      {/* SEO Friendly Back Navigation Bar */}
-      <button onClick={onBack} className="btn-ghost" style={{ marginBottom: '16px', fontSize: '13px', fontFamily: 'var(--font-mono)' }}>
-        ← BACK TO ELECTED REPRESENTATIVES DIRECTORY
-      </button>
+        <button onClick={onBack} className="btn-secondary" style={{ height: '30px', padding: '0 12px', fontSize: '10.5px' }}>
+          ← RETURN TO REGISTER
+        </button>
+      </div>
 
-      {/* Leader Profile Header */}
+      {/* REPRESENTATIVE BIOGRAPHICAL DOSSIER */}
       {leader && (
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border-main)', borderRadius: 'var(--radius-card)', padding: '24px', marginBottom: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.03)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
-            <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+        <div className="gazette-card" style={{ padding: '28px 30px', marginBottom: '26px', borderTop: '3px solid var(--ink-black)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px', paddingBottom: '22px', borderBottom: '4px double var(--ink-black)' }}>
+            <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
               {photoUrl ? (
-                <img 
-                  src={photoUrl} 
-                  alt={leader.name} 
-                  style={{ width: '68px', height: '68px', borderRadius: '12px', objectFit: 'cover', border: '1px solid var(--border-subtle)', backgroundColor: '#F8FAFC', flexShrink: 0 }} 
+                <img
+                  src={photoUrl}
+                  alt={leader.name}
+                  style={{ width: '82px', height: '82px', objectFit: 'cover', border: '1px solid var(--ink-black)', padding: '2px', backgroundColor: 'var(--paper-sheet)', flexShrink: 0 }}
                 />
               ) : (
-                <div style={{ width: '68px', height: '68px', borderRadius: '12px', backgroundColor: 'var(--bg-navbar)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontSize: '30px', fontWeight: 700, flexShrink: 0 }}>
+                <div style={{ width: '82px', height: '82px', backgroundColor: 'var(--ink-black)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontSize: '34px', fontWeight: 800, flexShrink: 0 }}>
                   {leader.name?.charAt(0)}
                 </div>
               )}
 
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                  <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '28px', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+                <div className="broadsheet-kicker" style={{ marginBottom: '6px' }}>
+                  REPRESENTATIVE DOSSIER • {leader.chamber || 'LEGISLATIVE ASSEMBLY'}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                  <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '32px', fontWeight: 900, margin: 0, color: 'var(--ink-black)', lineHeight: 1.15 }}>
                     {leader.name}
                   </h1>
-                  <span className="badge badge-featured" style={{ gap: '6px' }}>
+                  <span className="badge badge-official" style={{ gap: '6px' }}>
                     {getPartyFlag(leader.party) && (
                       <img
                         src={getPartyFlag(leader.party)}
                         alt=""
-                        style={{ width: '16px', height: '16px', objectFit: 'contain', borderRadius: '2px', backgroundColor: '#FFFFFF' }}
+                        style={{ width: '14px', height: '14px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }}
                       />
                     )}
                     <span>{leader.party}</span>
                   </span>
                   <span className="badge badge-verified">{leader.type}</span>
                   {leader.status && leader.status !== 'Active' && (
-                    <span 
-                      className="badge" 
-                      style={{ 
-                        backgroundColor: leader.status === 'Deceased' ? '#FEE2E2' : '#FEF3C7', 
-                        color: leader.status === 'Deceased' ? '#991B1B' : '#92400E',
-                        border: `1px solid ${leader.status === 'Deceased' ? '#FCA5A5' : '#FCD34D'}`,
-                        fontWeight: 700
-                      }}
-                    >
-                      {leader.status === 'Deceased' ? '🕊️ Deceased' : `🏛️ ${leader.status}`}
+                    <span className="badge badge-featured">
+                      {leader.status.toUpperCase()}
                     </span>
-                  )}
-                  
-                  {/* Share Leader Profile Button */}
-                  <button
-                    onClick={() => setIsShareOpen(true)}
-                    className="btn-ghost"
-                    style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#0284C7', backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', padding: '3px 8px', borderRadius: '4px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}
-                  >
-                    <span>📤</span> Share Profile
-                  </button>
-
-                  {/* Official Website Link Button */}
-                  {leader.website && (
-                    <button
-                      onClick={handleOpenWebsite}
-                      className="btn-ghost"
-                      style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#0284C7', backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', padding: '3px 8px', borderRadius: '4px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
-                    >
-                      🌐 Official Profile Website
-                    </button>
                   )}
                 </div>
 
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                  📍 {leader.constituency}, {leader.state} ({leader.chamber || 'Vidhan Sabha'})
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--ink-charcoal)', letterSpacing: '0.03em' }}>
+                  CONSTITUENCY: <strong>{leader.constituency}</strong> • STATE: <strong>{leader.state}</strong>
                 </div>
 
                 {leader.portfolio && (
-                  <div style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', color: 'var(--text-muted)', marginTop: '4px', fontStyle: 'italic' }}>
-                    💼 {leader.portfolio}
+                  <div style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '15px', color: 'var(--ink-graphite)', marginTop: '6px' }}>
+                    Portfolio: {leader.portfolio}
                   </div>
                 )}
+
                 {leader.statusNote && (
-                  <div style={{ 
-                    backgroundColor: leader.status === 'Deceased' ? '#FEF2F2' : '#FFFBEB',
-                    border: `1px solid ${leader.status === 'Deceased' ? '#FEE2E2' : '#FEF3C7'}`,
-                    borderRadius: '6px',
-                    padding: '8px 12px',
-                    marginTop: '8px',
-                    fontSize: '13px',
-                    color: leader.status === 'Deceased' ? '#991B1B' : '#92400E',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}>
-                    <span>ℹ️</span> <strong>Status Note:</strong> {leader.statusNote}
+                  <div style={{ backgroundColor: 'var(--paper-tint)', borderLeft: '3px solid var(--ink-black)', padding: '8px 12px', marginTop: '10px', fontFamily: 'var(--font-editorial)', fontSize: '13.5px', color: 'var(--ink-charcoal)' }}>
+                    <strong>Archival Note:</strong> {leader.statusNote}
                   </div>
                 )}
               </div>
             </div>
+
+            {/* Dossier Actions */}
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setIsShareOpen(true)}
+                className="btn-secondary"
+                style={{ height: '32px', padding: '0 12px', fontSize: '10.5px' }}
+              >
+                SHARE DOSSIER
+              </button>
+              {leader.website && (
+                <button
+                  type="button"
+                  onClick={handleOpenWebsite}
+                  className="btn-secondary"
+                  style={{ height: '32px', padding: '0 12px', fontSize: '10.5px' }}
+                >
+                  OFFICIAL RECORD ↗
+                </button>
+              )}
+            </div>
           </div>
 
-          <div style={{ marginTop: '20px' }}>
+          <div style={{ marginTop: '24px' }}>
             <LeaderPulseCard
               leader={leader}
               onPulseUpdated={(newPulse) => setLeader((prev) => (prev ? { ...prev, pulse: newPulse } : prev))}
             />
           </div>
 
-          {/* POLITICAL PROFILE & TIMELINE */}
+          {/* POLITICAL CHRONOLOGY & CAREER TIMELINE */}
           {leader.careerTimeline && leader.careerTimeline.length > 0 && (
-            <div style={{ marginTop: '32px', borderTop: '1px solid var(--border-subtle)', paddingTop: '24px' }}>
-              <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '24px' }}>
-                📜 Political Profile & Career History
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', position: 'relative', marginLeft: '8px' }}>
-                {/* Vertical Line */}
-                <div style={{ position: 'absolute', left: '11px', top: '8px', bottom: '8px', width: '2px', backgroundColor: '#E2E8F0', zIndex: 0 }}></div>
-                
+            <div style={{ marginTop: '30px' }}>
+              <div className="broadsheet-section-header">
+                <h3 className="broadsheet-section-title">Political Career &amp; Electoral Chronology</h3>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', position: 'relative', marginLeft: '6px', paddingLeft: '22px', borderLeft: '1px solid var(--ink-black)' }}>
                 {leader.careerTimeline.map((milestone, idx) => (
-                  <div key={idx} style={{ display: 'flex', gap: '24px', position: 'relative', zIndex: 1 }}>
-                    {/* Timeline Node */}
-                    <div style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#0284C7', flexShrink: 0, marginTop: '2px', border: '4px solid #FFFFFF', boxShadow: '0 0 0 1px #CBD5E1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <div style={{ width: '6px', height: '6px', backgroundColor: '#FFFFFF', borderRadius: '50%' }}></div>
+                  <div key={idx} style={{ position: 'relative' }}>
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: '-27px',
+                        top: '5px',
+                        width: '9px',
+                        height: '9px',
+                        backgroundColor: 'var(--ink-black)',
+                        border: '2px solid var(--paper-sheet)'
+                      }}
+                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
+                      <span className="badge badge-official">{milestone.year}</span>
+                      {milestone.place && (
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-pewter)' }}>
+                          {milestone.place.toUpperCase()}
+                        </span>
+                      )}
                     </div>
-                    {/* Timeline Content */}
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
-                        <div style={{ display: 'inline-block', fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 800, color: '#0369A1', backgroundColor: '#F0F9FF', padding: '2px 8px', borderRadius: '4px' }}>
-                          {milestone.year}
-                        </div>
-                        {milestone.place && (
-                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
-                            📍 {milestone.place}
-                          </div>
-                        )}
-                      </div>
-                      <div style={{ fontFamily: 'var(--font-sans)', fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                        {milestone.title}
-                      </div>
-                      <div style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-                        {milestone.description}
-                      </div>
+                    <div style={{ fontFamily: 'var(--font-serif)', fontSize: '17px', fontWeight: 800, color: 'var(--ink-black)', marginBottom: '4px' }}>
+                      {milestone.title}
+                    </div>
+                    <div style={{ fontFamily: 'var(--font-editorial)', fontSize: '14.5px', color: 'var(--ink-graphite)', lineHeight: 1.6 }}>
+                      {milestone.description}
                     </div>
                   </div>
                 ))}
@@ -397,67 +372,61 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
             </div>
           )}
 
-          {/* VISIBLE FREQUENTLY ASKED QUESTIONS */}
-          <div style={{ marginTop: '32px', borderTop: '1px solid var(--border-subtle)', paddingTop: '24px' }}>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '16px' }}>
-              ❓ Frequently Asked Questions about {leader.name}
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '16px' }}>
-                <h4 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
+          {/* FREQUENTLY ASKED QUESTIONS */}
+          <div style={{ marginTop: '32px' }}>
+            <div className="broadsheet-section-header">
+              <h3 className="broadsheet-section-title">Archival Notes &amp; Reference Questions</h3>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+              <div style={{ background: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', padding: '16px' }}>
+                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '15.5px', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--ink-black)' }}>
                   Which constituency does {leader.name} represent?
                 </h4>
-                <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0, lineHeight: '1.5' }}>
+                <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14px', color: 'var(--ink-graphite)', margin: 0, lineHeight: 1.55 }}>
                   {leader.name} represents the <strong>{leader.constituency}</strong> constituency in <strong>{leader.state}</strong> as an elected {roleLabel} affiliated with <strong>{leader.party}</strong>.
                 </p>
               </div>
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '16px' }}>
-                <h4 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
-                  How can I ask an open question to {leader.name}?
+              <div style={{ background: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', padding: '16px' }}>
+                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '15.5px', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--ink-black)' }}>
+                  How may citizens address an open inquiry to {leader.name}?
                 </h4>
-                <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0, lineHeight: '1.5' }}>
-                  Citizens can post verified public questions directly on {leader.name}'s official Opinar profile to debate local civic issues and demand representative accountability.
+                <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14px', color: 'var(--ink-graphite)', margin: 0, lineHeight: 1.55 }}>
+                  Citizens may file verified public inquiries directly below on {leader.name}’s dossier to record constituency grievances and track representative accountability.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* RELATED REPRESENTATIVES FROM STATE (Internal PageRank Mesh) */}
+          {/* PEER STATE REPRESENTATIVES */}
           {relatedLeaders.length > 0 && (
-            <div style={{ marginTop: '32px', borderTop: '1px solid var(--border-subtle)', paddingTop: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-                  🏛️ Elected Representatives from {leader.state}
-                </h3>
+            <div style={{ marginTop: '32px' }}>
+              <div className="broadsheet-section-header">
+                <h3 className="broadsheet-section-title">Colleagues Representing {leader.state}</h3>
                 {leader.state && (
-                  <a 
+                  <a
                     href={`/elections/state/${leader.state.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                    style={{ fontSize: '13px', fontWeight: 600, color: '#0284C7', textDecoration: 'none' }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateClient(`/elections/state/${leader.state.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+                    }}
+                    style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-black)', textDecoration: 'none' }}
                   >
-                    View {leader.state} Assembly Elections &rarr;
+                    {leader.state.toUpperCase()} ASSEMBLY ARCHIVE →
                   </a>
                 )}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
                 {relatedLeaders.map(peer => (
-                  <a 
+                  <a
                     key={peer.id}
                     href={`/directory/${peer.id}`}
-                    style={{
-                      display: 'block',
-                      padding: '14px 16px',
-                      background: '#FFFFFF',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: '8px',
-                      textDecoration: 'none',
-                      color: 'var(--text-primary)',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                      transition: 'border-color 0.2s'
-                    }}
+                    onClick={(e) => { e.preventDefault(); navigateClient(`/directory/${peer.id}`); }}
+                    className="gazette-card"
+                    style={{ display: 'block', padding: '14px 16px', textDecoration: 'none', color: 'var(--ink-black)' }}
                   >
-                    <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '4px' }}>{peer.name}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                      <span style={{ fontWeight: 600, color: '#0F172A' }}>{peer.party}</span> • {peer.constituency}
+                    <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: '15px', marginBottom: '4px' }}>{peer.name}</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)' }}>
+                      <strong style={{ color: 'var(--ink-black)' }}>{peer.party}</strong> • {peer.constituency}
                     </div>
                   </a>
                 ))}
@@ -467,36 +436,34 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
         </div>
       )}
 
-      {/* Citizen Public Questions & Civic Feedback */}
+      {/* CITIZEN PUBLIC INQUIRIES & LETTERS */}
       {leader && (
-        <section style={{ marginTop: '8px', marginBottom: '28px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+        <section style={{ marginTop: '12px', marginBottom: '28px' }}>
+          <div className="broadsheet-section-header">
             <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--text-primary)' }}>
-                💬 Citizen Feedback & Open Questions for {leader.name}
-              </h2>
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-                Share constituency work updates or ask public civic questions.
+              <h2 className="broadsheet-section-title">Public Inquiries &amp; Letters Addressed to {leader.name}</h2>
+              <p style={{ margin: '2px 0 0 0', fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '14px', color: 'var(--ink-slate)' }}>
+                Record constituency infrastructure updates or file open civic inquiries.
               </p>
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                aria-label="Filter feedback by issue category"
-                style={{ width: 'auto', fontSize: '12.5px', padding: '6px 10px' }}
+                aria-label="Filter inquiries by category"
+                style={{ width: 'auto', fontSize: '12px', padding: '6px 10px' }}
               >
-                {CATEGORIES.map(c => <option key={c} value={c}>{c === 'All' ? 'All Issues' : c}</option>)}
+                {CATEGORIES.map(c => <option key={c} value={c}>{c === 'All' ? 'All Subjects' : c}</option>)}
               </select>
               <select
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
-                aria-label="Sort feedback"
-                style={{ width: 'auto', fontSize: '12.5px', padding: '6px 10px' }}
+                aria-label="Sort inquiries"
+                style={{ width: 'auto', fontSize: '12px', padding: '6px 10px' }}
               >
-                <option value="supported">Most Supported</option>
-                <option value="recent">Newest First</option>
-                <option value="discussed">Most Discussed</option>
+                <option value="supported">Most Endorsed</option>
+                <option value="recent">Latest Filed</option>
+                <option value="discussed">Most Debated</option>
               </select>
             </div>
           </div>
@@ -508,10 +475,12 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
           />
 
           {loading ? (
-            <div style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '12px 0' }}>Loading citizen questions...</div>
+            <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--ink-pewter)', fontSize: '11.5px', padding: '12px 0' }}>
+              RETRIEVING FILED CITIZEN INQUIRIES...
+            </div>
           ) : questions.length === 0 ? (
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border-subtle)', borderRadius: '12px', padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13.5px' }}>
-              No civic questions posted yet for {leader.name}. Be the first citizen to start a constructive discussion!
+            <div className="gazette-card" style={{ padding: '24px', textAlign: 'center', fontFamily: 'var(--font-editorial)', fontStyle: 'italic', color: 'var(--ink-slate)', fontSize: '14.5px' }}>
+              No public inquiries have been filed yet for {leader.name}. Be the first constituent to place a question on the public record.
             </div>
           ) : (
             questions.map((post) => (
@@ -525,8 +494,7 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
         </section>
       )}
 
-      {/* Share Leader Modal */}
-      <ShareLeaderModal 
+      <ShareLeaderModal
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
         leader={leader}

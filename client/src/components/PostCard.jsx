@@ -25,7 +25,6 @@ export default function PostCard({ post, onDelete }) {
     setFunnyCount(Math.max(0, post.funnyCount || 0));
   }, [post.agreeCount, post.funnyCount]);
 
-  // Deep Link Auto-Scroll & Highlighting Handler
   useEffect(() => {
     if (!post?.id) return;
 
@@ -41,13 +40,11 @@ export default function PostCard({ post, onDelete }) {
         }
       }, 300);
 
-      // Remove highlight after 4 seconds
       const timer = setTimeout(() => setIsHighlighted(false), 4000);
       return () => clearTimeout(timer);
     }
   }, [post?.id]);
 
-  // Load user post reaction state across page reloads
   useEffect(() => {
     if (!user || !post.id) return;
 
@@ -58,10 +55,9 @@ export default function PostCard({ post, onDelete }) {
         const parsed = JSON.parse(cached);
         if (parsed.agree !== undefined) setHasAgreed(parsed.agree);
         if (parsed.funny !== undefined) setHasFunny(parsed.funny);
-      } catch (e) {}
+      } catch {}
     }
 
-    // Query Cloud Firestore DB for active user reaction receipts
     api.getUserReactions().then(res => {
       if (res && res.userReactions && res.userReactions[post.id]) {
         const rxns = res.userReactions[post.id];
@@ -83,30 +79,14 @@ export default function PostCard({ post, onDelete }) {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
   };
 
-  const handleLeaderTagClick = (tagText) => {
-    if (!tagText) return;
-    const cleanName = tagText.split('(')[0].trim();
-    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    window.history.pushState({}, '', `/directory/${slug}`);
-    window.dispatchEvent(new Event('popstate'));
-  };
-
-  const navigateToLeader = (e) => {
-    e.stopPropagation();
-    const slug = (post.targetLeaderId || post.targetLeaderName).toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    window.history.pushState({}, '', `/directory/${slug}`);
-    window.dispatchEvent(new Event('popstate'));
-  };
-  // Ultra-Fast 0ms Optimistic UI Reaction Toggle Engine for Posts
   const handleReaction = (type) => {
     if (!user) {
-      alert('Please sign in or register to react to political insights.');
+      alert('Please sign in or register to endorse public correspondence.');
       return;
     }
 
     const cacheKey = `janmat_post_rxn_${user.uid}_${post.id}`;
 
-    // 1. INSTANT OPTIMISTIC UI MUTATION (0ms)
     if (type === 'agree') {
       const nextAgreed = !hasAgreed;
       setHasAgreed(nextAgreed);
@@ -119,7 +99,6 @@ export default function PostCard({ post, onDelete }) {
       localStorage.setItem(cacheKey, JSON.stringify({ agree: hasAgreed, funny: nextFunny }));
     }
 
-    // 2. BACKGROUND ASYNC DB SYNC (Non-blocking)
     api.toggleReaction({ targetId: post.id, targetType: 'post', reactionType: type })
       .then(res => {
         if (res && typeof res.newCount === 'number') {
@@ -127,90 +106,75 @@ export default function PostCard({ post, onDelete }) {
           if (type === 'funny') setFunnyCount(Math.max(0, res.newCount));
         }
       })
-      .catch(e => {
-        console.warn('Background post reaction sync warning:', e);
-      });
+      .catch(() => {});
   };
 
   const handleDeletePost = async () => {
-    if (!window.confirm('Are you sure you want to delete this post?')) return;
+    if (!window.confirm('Confirm removal of this filed letter?')) return;
     try {
       await api.deletePost(post.id);
       setIsDeleted(true);
       if (onDelete) onDelete(post.id);
-    } catch (e) {
-      console.warn('Delete error:', e);
+    } catch {
       setIsDeleted(true);
     }
   };
 
   if (isDeleted) return null;
 
-  // Dynamic Avatar Resolution:
   const isCurrentUser = user && (
     (post.authorId && post.authorId === user.uid) ||
     (post.authorName && (post.authorName === user.displayName || post.authorName === user.name || post.authorName === user.email?.split('@')[0].toUpperCase()))
   );
 
   const activeUserAvatar = isCurrentUser ? (userProfile?.avatarUrl || user?.avatarUrl) : null;
-  const authorAvatarUrl = activeUserAvatar 
-    || post.authorAvatar 
+  const authorAvatarUrl = activeUserAvatar
+    || post.authorAvatar
     || `https://api.dicebear.com/10.x/avataaars/svg?seed=${encodeURIComponent(post.authorId || post.authorName || 'voter')}`;
 
-  // 7-Day Streak Verified Tick Check
   const showVerifiedTick = (isCurrentUser && (userProfile?.isVerifiedStreak || user?.isVerifiedStreak)) || post.isVerified === true;
 
   return (
     <>
-      <div 
+      <article
         id={`post-${post.id}`}
         ref={cardRef}
-        style={{ 
-          backgroundColor: '#FFFFFF', 
-          border: isHighlighted ? '2px solid var(--accent-primary)' : post.isOpenQuestion ? '2px solid var(--accent-primary)' : '1px solid #E5E2DC', 
-          borderRadius: '12px', 
-          padding: '10px 14px', 
-          boxShadow: isHighlighted ? '0 0 20px rgba(217, 119, 6, 0.35)' : '0 2px 8px rgba(0,0,0,0.02)', 
+        className="gazette-card"
+        style={{
+          borderLeft: post.isOpenQuestion ? '4px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
+          outline: isHighlighted ? '2px solid var(--ink-black)' : 'none',
+          padding: '16px 18px',
           marginBottom: '16px',
-          transition: 'all 300ms ease',
-          width: 'fit-content',
-          maxWidth: '100%'
+          width: '100%'
         }}
       >
-        
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px', flexWrap: 'wrap', gap: '8px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <img 
-              src={authorAvatarUrl} 
-              alt={post.authorName} 
-              style={{ width: '38px', height: '38px', borderRadius: '50%', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-canvas)', flexShrink: 0 }} 
+        {/* Byline & Dateline Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <img
+              src={authorAvatarUrl}
+              alt={post.authorName}
+              style={{ width: '36px', height: '36px', border: '1px solid var(--ink-black)', backgroundColor: 'var(--paper-canvas)', flexShrink: 0 }}
             />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {/* Post author name 11px */}
-                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '11px', color: 'var(--text-primary)', textTransform: 'uppercase' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '11px', color: 'var(--ink-black)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {post.authorName || 'VERIFIED CITIZEN'}
                 </span>
-
-                {/* Catchy 7-Day Active Streak Tick Badge with Hover Popover */}
-                {showVerifiedTick && <StreakBadge isVerified={true} size="16px" fontSize="10px" />}
+                {showVerifiedTick && <StreakBadge isVerified={true} size="15px" fontSize="9px" />}
               </div>
-              {/* Post time 8px */}
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                {formatDate(post.createdAt)}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: 'var(--ink-pewter)', marginTop: '1px' }}>
+                FILED {formatDate(post.createdAt)}
               </span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
             {post.isOpenQuestion && (
               <>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 800, color: '#B45309', backgroundColor: '#FEF3C7', padding: '3px 8px', borderRadius: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  ❓ OPEN Q
-                </span>
+                <span className="badge badge-official">§ PUBLIC INQUIRY</span>
                 {post.questionCategory && (
-                  <span className="badge badge-verified" style={{ fontSize: '10px', padding: '3px 8px', borderRadius: '4px', backgroundColor: '#E0F2FE', color: '#0369A1', border: 'none' }}>
+                  <span className="badge badge-verified">
                     {post.questionCategory.toUpperCase()}
                   </span>
                 )}
@@ -218,98 +182,78 @@ export default function PostCard({ post, onDelete }) {
             )}
 
             {post.topicTag && (
-              <span className="badge badge-trending" style={{ fontSize: '10px' }}>
+              <span className="badge badge-featured">
                 #{post.topicTag.replace(/^#/, '')}
               </span>
             )}
 
+            <button
+              type="button"
+              onClick={() => setIsShareOpen(true)}
+              className="btn-ghost"
+              style={{ fontSize: '9.5px', padding: '2px 6px' }}
+              title="Share Letter"
+            >
+              SHARE
+            </button>
+
             {(isAdmin || user?.uid === post.authorId) && (
-              <button onClick={handleDeletePost} className="btn-ghost" style={{ fontSize: '14px', padding: '2px 4px', color: 'var(--color-error)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title="Delete Post">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  <line x1="10" y1="11" x2="10" y2="17"></line>
-                  <line x1="14" y1="11" x2="14" y2="17"></line>
-                </svg>
+              <button onClick={handleDeletePost} className="btn-ghost" style={{ fontSize: '10px', padding: '2px 6px' }} title="Remove Letter">
+                ✕
               </button>
             )}
           </div>
         </div>
 
-        {/* Content */}
-        <div style={{ fontFamily: 'var(--font-sans)', fontSize: '15px', lineHeight: 1.55, color: 'var(--text-primary)', marginBottom: '2px', wordBreak: 'break-word' }}>
+        {/* Letter Body */}
+        <div style={{ fontFamily: 'var(--font-editorial)', fontSize: '15.5px', lineHeight: 1.65, color: 'var(--ink-charcoal)', marginBottom: '12px', wordBreak: 'break-word' }}>
           {post.content}
         </div>
 
-        {/* Attached Poll inside Post */}
         {post.poll && (
-          <div style={{ marginBottom: '14px' }}>
+          <div style={{ marginBottom: '12px' }}>
             <PollCard poll={post.poll} />
           </div>
         )}
 
-        {/* Action Bar (Reactions + Insights) */}
-        <div style={{ display: 'flex', gap: '14px', alignItems: 'center', paddingTop: '0px' }}>
-            <button 
-              onClick={() => handleReaction('agree')}
-              className="btn-ghost" 
-              style={{
-                fontSize: '12px',
-                padding: hasAgreed ? '2px 8px' : '2px 4px',
-                borderRadius: '12px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                border: 'none',
-                backgroundColor: hasAgreed ? '#FEF3C7' : 'transparent',
-                color: hasAgreed ? '#92400E' : '#64748B',
-                fontWeight: hasAgreed ? 700 : 500,
-                transition: 'all 150ms ease'
-              }}
-            >
-              <span>👍</span> <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)' }}>{formatCompactNumber(agreeCount)}</span>
-            </button>
+        {/* Action Ledger */}
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid var(--rule-light)' }}>
+          <button
+            type="button"
+            onClick={() => handleReaction('agree')}
+            className={`broadsheet-tab ${hasAgreed ? 'active' : ''}`}
+            style={{ padding: '3px 10px', fontSize: '10.5px' }}
+          >
+            <span>▲ ENDORSE ({formatCompactNumber(agreeCount)})</span>
+          </button>
 
-            <button 
-              onClick={() => handleReaction('funny')}
-              className="btn-ghost" 
-              style={{
-                fontSize: '12px',
-                padding: hasFunny ? '2px 8px' : '2px 4px',
-                borderRadius: '12px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                border: 'none',
-                backgroundColor: hasFunny ? '#F1F5F9' : 'transparent',
-                color: hasFunny ? '#0F172A' : '#64748B',
-                fontWeight: hasFunny ? 700 : 500,
-                transition: 'all 150ms ease'
-              }}
-            >
-              <span>😄</span> <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)' }}>{formatCompactNumber(funnyCount)}</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => handleReaction('funny')}
+            className={`broadsheet-tab ${hasFunny ? 'active' : ''}`}
+            style={{ padding: '3px 10px', fontSize: '10.5px' }}
+          >
+            <span>✦ NOTABLE ({formatCompactNumber(funnyCount)})</span>
+          </button>
 
-            {/* Insights Count */}
-            <button 
-              onClick={() => setShowComments(!showComments)}
-              className="btn-ghost" 
-              style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--bg-navy-authority)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-            >
-              <span>↪</span> {post.commentCount ? `${formatCompactNumber(post.commentCount)} ${post.commentCount === 1 ? 'REPLY' : 'REPLIES'}` : 'REPLY'}
-            </button>
+          <button
+            type="button"
+            onClick={() => setShowComments(!showComments)}
+            className="btn-ghost"
+            style={{ fontSize: '10.5px', padding: '3px 8px' }}
+          >
+            ↪ {post.commentCount ? `${formatCompactNumber(post.commentCount)} ${post.commentCount === 1 ? 'RESPONSE' : 'RESPONSES'}` : 'RESPOND'}
+          </button>
         </div>
 
-        {/* Comments Thread */}
         {showComments && (
-          <div style={{ marginTop: '4px' }}>
+          <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--rule-light)' }}>
             <CommentThread postId={post.id} />
           </div>
         )}
-      </div>
+      </article>
 
-      {/* Interactive Share Modal */}
-      <SharePostModal 
+      <SharePostModal
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
         post={post}

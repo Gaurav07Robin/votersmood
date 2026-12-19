@@ -3,16 +3,16 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from './Toast';
 
 const STYLES = [
-  { id: 'avataaars', label: 'Avataaars' },
-  { id: 'adventurer', label: 'Adventurer' },
-  { id: 'micah', label: 'Micah' },
-  { id: 'bottts', label: 'Bottts' },
-  { id: 'lorelei', label: 'Lorelei' },
-  { id: 'pixel-art', label: 'Pixel' },
+  { id: 'avataaars', label: 'Classic' },
+  { id: 'adventurer', label: 'Sketch' },
+  { id: 'micah', label: 'Editorial' },
+  { id: 'bottts', label: 'Emblem' },
+  { id: 'lorelei', label: 'Portrait' },
+  { id: 'pixel-art', label: 'Blockprint' }
 ];
 
 const SEED_PRESETS = [
-  'Executive', 'Citizen', 'Sentinel', 'Scholar', 
+  'Executive', 'Citizen', 'Sentinel', 'Scholar',
   'Advocate', 'Leader', 'Gazette', 'Observer'
 ];
 
@@ -37,21 +37,17 @@ export default function AvatarSelectionModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
-  const buildAvatarUrl = (style, seed) => {
-    return `https://api.dicebear.com/10.x/${style}/svg?seed=${encodeURIComponent(seed)}`;
-  };
+  const buildAvatarUrl = (style, seed) => `https://api.dicebear.com/10.x/${style}/svg?seed=${encodeURIComponent(seed)}`;
 
   const handleStyleChange = (styleId) => {
     setSelectedStyle(styleId);
-    const newUrl = buildAvatarUrl(styleId, currentSeed);
-    setSelectedAvatarUrl(newUrl);
+    setSelectedAvatarUrl(buildAvatarUrl(styleId, currentSeed));
   };
 
   const handleSelectPreset = (seed) => {
     const seedWithOffset = randomSeedOffset > 0 ? `${seed}_${randomSeedOffset}` : seed;
     setCurrentSeed(seedWithOffset);
-    const newUrl = buildAvatarUrl(selectedStyle, seedWithOffset);
-    setSelectedAvatarUrl(newUrl);
+    setSelectedAvatarUrl(buildAvatarUrl(selectedStyle, seedWithOffset));
   };
 
   const handleRandomize = () => {
@@ -59,94 +55,66 @@ export default function AvatarSelectionModal({ isOpen, onClose }) {
     setRandomSeedOffset(newOffset);
     const randomSeed = `Citizen_${newOffset}`;
     setCurrentSeed(randomSeed);
-    const newUrl = buildAvatarUrl(selectedStyle, randomSeed);
-    setSelectedAvatarUrl(newUrl);
+    setSelectedAvatarUrl(buildAvatarUrl(selectedStyle, randomSeed));
   };
 
   const handleSave = async () => {
     if (!user) {
-      showError('Please sign in to save custom avatar');
+      showError('Sign in required to save engraving portrait.');
       return;
     }
 
     setSaving(true);
     try {
       await updateUserAvatar(selectedAvatarUrl, selectedStyle);
-      showSuccess('🎨 2D Avatar Saved to Cloud Firestore DB!');
+      showSuccess('Engraving Portrait Saved.');
       onClose();
-    } catch (err) {
-      showError('Failed to save 2D avatar');
+    } catch {
+      showError('Failed to save portrait.');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 999, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-      <div 
-        className="gazette-card" 
-        style={{ 
-          backgroundColor: '#FFFFFF', 
-          borderRadius: '16px', 
-          width: '100%', 
-          maxWidth: '460px', 
-          padding: '24px', 
-          boxShadow: 'var(--shadow-modal)',
-          border: '1px solid var(--border-subtle)',
-          position: 'relative'
-        }}
-      >
-        {/* Modal Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 999, backgroundColor: 'rgba(10,10,10,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+      <div style={{ backgroundColor: 'var(--paper-sheet)', border: '2px solid var(--ink-black)', boxShadow: 'var(--shadow-modal)', width: '100%', maxWidth: '460px', padding: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '4px double var(--ink-black)', paddingBottom: '12px' }}>
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--accent-primary)', letterSpacing: '0.08em' }}>
-              🎨 CITIZEN PROFILE CUSTOMIZATION
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, color: 'var(--ink-pewter)', letterSpacing: '0.1em' }}>
+              CITIZEN DOSSIER ENGRAVING
             </div>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-              Choose your avatar
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, margin: 0 }}>
+              Select Engraving Portrait
             </h2>
           </div>
-          <button 
-            onClick={onClose} 
-            style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)' }}
-          >
-            ✕
-          </button>
+          <button type="button" onClick={onClose} className="btn-ghost" style={{ padding: '2px 6px' }}>✕</button>
         </div>
 
-        {/* Styles Selector Tabs */}
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px' }}>
-            Styles
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'var(--ink-slate)', marginBottom: '8px' }}>
+            ENGRAVING SERIES
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
             {STYLES.map(st => (
               <button
                 key={st.id}
                 type="button"
                 onClick={() => handleStyleChange(st.id)}
-                className={selectedStyle === st.id ? 'btn-primary' : 'btn-secondary'}
-                style={{
-                  fontSize: '12px',
-                  height: '34px',
-                  padding: '0 8px',
-                  borderRadius: '6px',
-                  fontFamily: 'var(--font-mono)',
-                  fontWeight: selectedStyle === st.id ? 700 : 500
-                }}
+                className={`broadsheet-tab ${selectedStyle === st.id ? 'active' : ''}`}
+                style={{ justifyContent: 'center' }}
               >
-                [ {st.label} ]
+                {st.label}
               </button>
             ))}
           </div>
         </div>
 
-        {/* 2D Avatar Gallery Grid */}
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px' }}>
-            Presets
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'var(--ink-slate)', marginBottom: '8px' }}>
+            PORTRAIT PLATES
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
             {SEED_PRESETS.map((seedName) => {
               const seedVal = randomSeedOffset > 0 ? `${seedName}_${randomSeedOffset}` : seedName;
               const imgUrl = buildAvatarUrl(selectedStyle, seedVal);
@@ -157,25 +125,17 @@ export default function AvatarSelectionModal({ isOpen, onClose }) {
                   key={seedName}
                   onClick={() => handleSelectPreset(seedName)}
                   style={{
-                    backgroundColor: isSelected ? '#EFF6FF' : 'var(--bg-canvas)',
-                    border: isSelected ? '2px solid var(--bg-navy-authority)' : '1px solid var(--border-subtle)',
-                    borderRadius: '10px',
+                    backgroundColor: isSelected ? 'var(--paper-tint)' : 'var(--paper-canvas)',
+                    border: isSelected ? '2px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
                     padding: '8px',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'all 150ms ease',
-                    transform: isSelected ? 'scale(1.05)' : 'scale(1)'
+                    alignItems: 'center'
                   }}
                 >
-                  <img 
-                    src={imgUrl} 
-                    alt={seedName} 
-                    style={{ width: '48px', height: '48px', borderRadius: '50%' }} 
-                  />
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-muted)', marginTop: '4px', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
+                  <img src={imgUrl} alt={seedName} style={{ width: '44px', height: '44px' }} />
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--ink-slate)', marginTop: '4px' }}>
                     {seedName}
                   </span>
                 </div>
@@ -184,48 +144,26 @@ export default function AvatarSelectionModal({ isOpen, onClose }) {
           </div>
         </div>
 
-        {/* 🎲 Randomize Button */}
-        <div style={{ marginBottom: '18px', textAlign: 'center' }}>
-          <button
-            type="button"
-            onClick={handleRandomize}
-            className="btn-secondary"
-            style={{ width: '100%', height: '36px', fontSize: '12.5px', gap: '6px', fontFamily: 'var(--font-mono)' }}
-          >
-            🎲 Randomize Seeds
+        <div style={{ marginBottom: '16px' }}>
+          <button type="button" onClick={handleRandomize} className="btn-secondary" style={{ width: '100%' }}>
+            GENERATE NEW PLATES
           </button>
         </div>
 
-        {/* Preview Badge (◯ AVATAR ◯) */}
-        <div style={{ backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '12px', padding: '14px', marginBottom: '20px', textAlign: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px', letterSpacing: '0.06em' }}>
-            Preview
-          </div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#FFFFFF', padding: '6px 14px', borderRadius: '24px', border: '1px solid var(--border-subtle)' }}>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>◯</span>
-            <img 
-              src={selectedAvatarUrl} 
-              alt="Avatar Preview" 
-              style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }} 
-            />
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>◯</span>
-          </div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-primary)', marginTop: '6px', fontWeight: 600 }}>
+        <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', padding: '14px', marginBottom: '18px', textAlign: 'center' }}>
+          <img
+            src={selectedAvatarUrl}
+            alt="Portrait Preview"
+            style={{ width: '48px', height: '48px', backgroundColor: '#FFFFFF', border: '1px solid var(--ink-black)', padding: '2px' }}
+          />
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-black)', marginTop: '6px', fontWeight: 700 }}>
             {user?.displayName || 'VERIFIED CITIZEN'}
           </div>
         </div>
 
-        {/* Action Button: [ Save Avatar ] */}
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving}
-          className="btn-primary"
-          style={{ width: '100%', height: '42px', fontSize: '14px', borderRadius: '8px' }}
-        >
-          {saving ? 'Saving...' : '[ Save Avatar ]'}
+        <button type="button" onClick={handleSave} disabled={saving} className="btn-primary" style={{ width: '100%', height: '40px' }}>
+          {saving ? 'SAVING PLATE...' : 'SAVE ENGRAVING PORTRAIT'}
         </button>
-
       </div>
     </div>
   );

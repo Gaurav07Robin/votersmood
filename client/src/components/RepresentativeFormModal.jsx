@@ -191,15 +191,15 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
         </div>
 
         {errorMsg && (
-          <div className="badge badge-alert" style={{ width: '100%', padding: '10px', fontSize: '12px', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', color: '#DC2626' }}>
-            ⚠️ {errorMsg}
+          <div className="badge badge-official" style={{ width: '100%', padding: '10px', fontSize: '12px' }}>
+            ! {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
           {/* Section 1: Representative Type Selection & Custom Type */}
-          <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-main)' }}>
+          <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '16px', borderRadius: '0px', border: '1px solid var(--border-main)' }}>
             <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.05em', color: 'var(--accent-primary)', display: 'block', marginBottom: '8px' }}>
               1. REPRESENTATIVE TYPE (SELECT OR TYPE CUSTOM TYPE)
             </label>
@@ -209,7 +209,7 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
                 { id: 'MP_RS', label: 'MP (Rajya Sabha)' },
                 { id: 'MLA', label: 'MLA (Assembly)' },
                 { id: 'MLC', label: 'MLC (Council)' },
-                { id: 'OTHER', label: '✏️ Custom / Other' }
+                { id: 'OTHER', label: '+ Custom / Other' }
               ].map(type => (
                 <button
                   key={type.id}
@@ -256,34 +256,34 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
             </div>
 
             {/* DEDICATED PROMINENT MEDIA & PROFILE LINKS HIGHLIGHT BOX */}
-            <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '10px', padding: '16px', margin: '14px 0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: '#0284C7', letterSpacing: '0.05em' }}>
-                📷 REPRESENTATIVE MEDIA & PROFILE URLS
+            <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--ink-black)', padding: '16px', margin: '14px 0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'var(--ink-black)', letterSpacing: '0.05em' }}>
+                § REPRESENTATIVE MEDIA &amp; PROFILE URLS
               </div>
 
               <div>
-                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: '4px' }}>
-                  📷 PROFILE PHOTO / IMAGE URL
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-black)', display: 'block', marginBottom: '4px' }}>
+                  PORTRAIT IMAGE URL
                 </label>
                 <input 
                   type="url" 
                   value={profilePhoto} 
                   onChange={(e) => setProfilePhoto(e.target.value)} 
-                  placeholder="e.g. https://images.unsplash.com/... or https://upload.wikimedia.org/.../Devendra_Fadnavis.jpg" 
-                  style={{ width: '100%', backgroundColor: '#FFFFFF', border: '1px solid #93C5FD' }}
+                  placeholder="e.g. https://upload.wikimedia.org/..." 
+                  style={{ width: '100%', backgroundColor: '#FFFFFF' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: '#0F172A', display: 'block', marginBottom: '4px' }}>
-                  🔗 OFFICIAL WEBSITE / PROFILE LINK (URL)
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-black)', display: 'block', marginBottom: '4px' }}>
+                  OFFICIAL ARCHIVE / WEBSITE URL
                 </label>
                 <input 
                   type="url" 
                   value={website} 
                   onChange={(e) => setWebsite(e.target.value)} 
-                  placeholder="e.g. https://devendrafadnavis.in or https://rahulgandhi.in" 
-                  style={{ width: '100%', backgroundColor: '#FFFFFF', border: '1px solid #93C5FD' }}
+                  placeholder="e.g. https://sansad.in/..." 
+                  style={{ width: '100%', backgroundColor: '#FFFFFF' }}
                 />
               </div>
             </div>
@@ -296,7 +296,7 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
                   {Object.keys(PARTIES).map(p => (
                     <option key={p} value={p}>{p} ({PARTIES[p].name})</option>
                   ))}
-                  <option value="CUSTOM">➕ Custom Party / Independent Party...</option>
+                  <option value="CUSTOM">+ Custom Party / Independent Party...</option>
                 </select>
 
                 {party === 'CUSTOM' && (
@@ -341,7 +341,7 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
           </div>
 
           {/* Section 3: Dynamic Specifications based on Representative Type */}
-          <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-main)' }}>
+          <div style={{ backgroundColor: 'var(--bg-secondary)', padding: '16px', borderRadius: '0px', border: '1px solid var(--border-main)' }}>
             <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', marginBottom: '12px', color: 'var(--text-primary)' }}>
               Geographic & Chamber Details ({repType === 'OTHER' ? customRepType || 'Custom' : repType})
             </h3>
@@ -454,7 +454,7 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
                     type="button"
                     onClick={() => toggleArrayItem(selectedPositions, setSelectedPositions, pos)}
                     className={isSelected ? 'btn-primary' : 'btn-secondary'}
-                    style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px' }}
+                    style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '0px' }}
                   >
                     {isSelected ? '✓ ' : '+ '} {pos}
                   </button>
@@ -492,7 +492,7 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
                     type="button"
                     onClick={() => toggleArrayItem(selectedPortfolios, setSelectedPortfolios, port)}
                     className={isSelected ? 'btn-primary' : 'btn-secondary'}
-                    style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px' }}
+                    style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '0px' }}
                   >
                     {isSelected ? '✓ ' : '+ '} {port}
                   </button>
@@ -530,7 +530,7 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
                     type="button"
                     onClick={() => toggleArrayItem(selectedCommittees, setSelectedCommittees, comm)}
                     className={isSelected ? 'btn-primary' : 'btn-secondary'}
-                    style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px' }}
+                    style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '0px' }}
                   >
                     {isSelected ? '✓ ' : '+ '} {comm}
                   </button>
@@ -560,7 +560,7 @@ export default function RepresentativeFormModal({ isOpen, onClose, onSave, editi
               Cancel
             </button>
             <button type="submit" className="btn-primary">
-              💾 Save Representative Record
+              Save Representative Record
             </button>
           </div>
 

@@ -22,10 +22,10 @@ export default function EngagementSidebar() {
           counts[p.targetElection] = (counts[p.targetElection] || 0) + 1;
         }
       });
-      
-      const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]).slice(0, 5);
+
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
       setTrending(sorted);
-    }).catch(console.error);
+    }).catch(() => {});
   }, []);
 
   const getLabel = (val) => {
@@ -34,26 +34,28 @@ export default function EngagementSidebar() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div className="gazette-card" style={{ padding: '20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-            📈 Trending Polls
-          </h3>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      <div>
+        <div className="broadsheet-section-header">
+          <h3 className="broadsheet-section-title">Active Electoral Jurisdictions</h3>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {trending.length > 0 ? trending.map(([election, count], idx) => (
-            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', borderBottom: idx !== trending.length - 1 ? '1px solid #F1F5F9' : 'none' }}>
-              <span style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 600, color: '#0369A1', wordBreak: 'break-word', display: 'inline-block', lineHeight: 1.3, paddingRight: '12px' }}>
-                {getLabel(election)}
-              </span>
-              <span className="badge badge-trending" style={{ fontSize: '10px', flexShrink: 0 }}>
-                {count} POLLS
-              </span>
-            </div>
-          )) : (
-            <div style={{ fontSize: '13px', color: '#94A3B8' }}>No polls trending yet.</div>
-          )}
+        <div className="gazette-card" style={{ padding: '18px 20px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {trending.length > 0 ? trending.map(([election, count], idx) => (
+              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '10px', borderBottom: idx !== trending.length - 1 ? '1px solid var(--rule-light)' : 'none', gap: '10px' }}>
+                <span style={{ fontFamily: 'var(--font-serif)', fontSize: '14px', fontWeight: 700, color: 'var(--ink-black)', lineHeight: 1.3 }}>
+                  {getLabel(election)}
+                </span>
+                <span className="badge badge-verified" style={{ flexShrink: 0 }}>
+                  {count} BALLOTS
+                </span>
+              </div>
+            )) : (
+              <div style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '14px', color: 'var(--ink-pewter)' }}>
+                No community ballots indexed yet.
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

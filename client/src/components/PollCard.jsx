@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
 import SharePollModal from './SharePollModal';
 
 export default function PollCard({ poll }) {
-  const { user } = useAuth();
   const [hasVoted, setHasVoted] = useState(false);
   const [votedOption, setVotedOption] = useState(null);
   const [isResident, setIsResident] = useState(true);
@@ -17,7 +15,6 @@ export default function PollCard({ poll }) {
   const totalVotes = pollState.totalVotes || 1470;
   const isElectionPoll = pollState.type === 'election' || pollState.isElectionPoll || pollState.authorRole === 'admin';
 
-  // Deep Link Auto-Scroll & Highlighting Handler for Polls
   useEffect(() => {
     if (!pollState?.id) return;
 
@@ -33,7 +30,6 @@ export default function PollCard({ poll }) {
         }
       }, 300);
 
-      // Remove highlight after 4 seconds
       const timer = setTimeout(() => setIsHighlighted(false), 4000);
       return () => clearTimeout(timer);
     }
@@ -55,95 +51,72 @@ export default function PollCard({ poll }) {
         options: updatedOptions,
         totalVotes: (prev.totalVotes || 0) + 1,
         residentVotes: isResident ? (prev.residentVotes || 0) + 1 : (prev.residentVotes || 0),
-        nonResidentVotes: !isResident ? (prev.nonResidentVotes || 0) + 1 : (prev.nonResidentVotes || 0),
+        nonResidentVotes: !isResident ? (prev.nonResidentVotes || 0) + 1 : (prev.nonResidentVotes || 0)
       }));
 
       await api.votePoll(pollState.id, { optionId: optId, isResident });
-    } catch (e) {
-      console.warn('Vote error:', e);
-    }
+    } catch {}
   };
 
   return (
     <>
-      <div 
+      <div
         id={`poll-${pollState.id}`}
         ref={cardRef}
-        className="gazette-card" 
-        style={{ 
-          marginBottom: '24px', 
-          borderLeft: isElectionPoll ? '4px solid var(--text-primary)' : '1px solid var(--border-main)',
-          border: isHighlighted ? '2px solid var(--accent-primary)' : undefined,
-          boxShadow: isHighlighted ? '0 0 20px rgba(217, 119, 6, 0.35)' : undefined,
-          transition: 'all 300ms ease'
+        className="gazette-card"
+        style={{
+          marginBottom: '20px',
+          borderLeft: isElectionPoll ? '4px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
+          outline: isHighlighted ? '2px solid var(--ink-black)' : 'none'
         }}
       >
-        {/* Poll Header Top Row Aligned Right */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-              {pollState.authorName || 'Official Gazette Poll Engine'}
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)', textTransform: 'uppercase' }}>
+              {pollState.authorName || 'Official Gazette Ballot'}
             </span>
             {pollState.authorRole === 'admin' && (
-              <span className="badge badge-featured">ADMIN OFFICIAL</span>
+              <span className="badge badge-official">OFFICIAL</span>
             )}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {isElectionPoll && (
-              <span className="badge badge-live">LIVE ELECTION POLL</span>
+              <span className="badge badge-published">OPEN BALLOT</span>
             )}
-
-            {/* Broadcast Loudspeaker Share Poll Button in Top Row Right Hand Side */}
             <button
+              type="button"
               onClick={() => setIsShareOpen(true)}
-              className="btn-ghost"
-              title="Share Polls"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '11px',
-                color: '#0284C7',
-                backgroundColor: '#F0F9FF',
-                border: '1px solid #BAE6FD',
-                borderRadius: '6px',
-                padding: '3px 8px',
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                cursor: 'pointer'
-              }}
+              className="btn-secondary"
+              style={{ height: '26px', padding: '0 8px', fontSize: '10px' }}
             >
-              <span style={{ fontSize: '13px' }}>📢</span> Share Polls
+              SHARE
             </button>
           </div>
         </div>
 
-        {/* Question */}
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '16px', lineHeight: 1.35 }}>
+        <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, color: 'var(--ink-black)', marginBottom: '14px', lineHeight: 1.3 }}>
           {pollState.question || pollState.title}
-        </h2>
+        </h3>
 
-        {/* Election Resident Notice Box */}
         {isElectionPoll && !hasVoted && (
-          <div style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-divider)', padding: '12px 14px', borderRadius: 'var(--radius-input)', marginBottom: '16px' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-              🛡 RESIDENCY DECLARATION FOR CONSTITUENCY VOTING
+          <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', padding: '12px 14px', marginBottom: '14px' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-black)', marginBottom: '6px' }}>
+              § RESIDENCY DECLARATION
             </div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-              <input 
-                type="checkbox" 
-                checked={isResident} 
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--ink-charcoal)', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={isResident}
                 onChange={(e) => setIsResident(e.target.checked)}
-                style={{ width: '16px', height: '16px', accentColor: 'var(--accent-primary)' }} 
+                style={{ width: '15px', height: '15px', accentColor: '#0A0A0A' }}
               />
-              I am a registered resident voter in {pollState.constituency || 'this constituency'} ({pollState.state || 'MH'})
+              I am a registered voter in {pollState.constituency || 'this constituency'} ({pollState.state || 'MH'})
             </label>
           </div>
         )}
 
-        {/* Poll Options */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
           {pollState.options && pollState.options.map((opt) => {
             const votes = opt.votes || 0;
             const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
@@ -155,15 +128,12 @@ export default function PollCard({ poll }) {
                 onClick={() => handleVote(opt.id)}
                 style={{
                   position: 'relative',
-                  backgroundColor: 'var(--bg-secondary)',
-                  border: isSelected ? '2px solid var(--accent-primary)' : '1px solid var(--border-main)',
-                  borderRadius: 'var(--radius-input)',
+                  backgroundColor: 'var(--paper-canvas)',
+                  border: isSelected ? '2px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
                   overflow: 'hidden',
-                  cursor: hasVoted ? 'default' : 'pointer',
-                  transition: 'border-color 150ms ease',
+                  cursor: hasVoted ? 'default' : 'pointer'
                 }}
               >
-                {/* Saffron Progress Fill */}
                 {hasVoted && (
                   <div
                     style={{
@@ -172,17 +142,17 @@ export default function PollCard({ poll }) {
                       left: 0,
                       height: '100%',
                       width: `${percentage}%`,
-                      backgroundColor: 'rgba(217, 119, 6, 0.25)',
+                      backgroundColor: 'var(--paper-wash)',
                       zIndex: 1,
-                      transition: 'width 400ms ease',
+                      transition: 'width 400ms ease'
                     }}
                   />
                 )}
 
-                <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', fontFamily: 'var(--font-sans)', fontSize: '15px', color: 'var(--text-primary)', fontWeight: 500 }}>
-                  <span>{opt.text}</span>
+                <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '11px 14px', fontFamily: 'var(--font-editorial)', fontSize: '15px', color: 'var(--ink-black)', fontWeight: isSelected ? 700 : 500 }}>
+                  <span>{isSelected ? `✓ ${opt.text}` : opt.text}</span>
                   {hasVoted && (
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 700, color: 'var(--accent-primary)' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700 }}>
                       {percentage}% ({votes})
                     </span>
                   )}
@@ -192,19 +162,17 @@ export default function PollCard({ poll }) {
           })}
         </div>
 
-        {/* Poll Breakdown Footer */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-divider)', paddingTop: '10px', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--rule-light)', paddingTop: '8px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-pewter)', flexWrap: 'wrap', gap: '8px' }}>
           <span>TOTAL VOTES: {totalVotes}</span>
           {isElectionPoll && (
             <span>
-              RESIDENTS: <strong style={{ color: 'var(--accent-primary)' }}>{pollState.residentVotes || 980}</strong>
+              CONSTITUENTS: <strong style={{ color: 'var(--ink-black)' }}>{pollState.residentVotes || 980}</strong>
             </span>
           )}
         </div>
       </div>
 
-      {/* Share Poll Modal */}
-      <SharePollModal 
+      <SharePollModal
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
         poll={pollState}

@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './components/Toast';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import RegisterModal from './components/RegisterModal';
 import ErrorBoundary from './components/ErrorBoundary';
 import Home from './pages/Home';
-// Resilient dynamic chunk loader: reloads page once if a newly deployed chunk fails to load
+
 const lazyRetry = (componentImport) =>
   React.lazy(async () => {
     const refreshedKey = 'opinar_chunk_retry_' + window.location.pathname;
@@ -33,26 +34,24 @@ const ByElectionDetail = lazyRetry(() => import('./pages/ByElectionDetail'));
 const ParliamentHub = lazyRetry(() => import('./pages/ParliamentHub'));
 const PrivacyPolicy = lazyRetry(() => import('./pages/PrivacyPolicy'));
 
-const KNOWN_TABS = ['discussions', 'polls', 'insights', 'directory', 'parliament', 'trending', 'admin', 'elections', 'election', 'by-elections'];
+const KNOWN_TABS = ['discussions', 'polls', 'insights', 'directory', 'parliament', 'trending', 'admin', 'elections', 'election', 'by-elections', 'privacy-policy'];
 
 function AppContent() {
   const { isRegisterOpen, openRegisterModal, closeRegisterModal } = useAuth();
   const [activeTab, setActiveTab] = useState('discussions');
   const [selectedLeaderSlug, setSelectedLeaderSlug] = useState(null);
   const [selectedInsightSlug, setSelectedInsightSlug] = useState(null);
-  const [selectedElection, setSelectedElection] = useState(null); // { year, stateSlug, constituencySlug }
-  const [selectedByElection, setSelectedByElection] = useState(null); // { stateSlug, constituencySlug }
+  const [selectedElection, setSelectedElection] = useState(null);
+  const [selectedByElection, setSelectedByElection] = useState(null);
   const [electionCategory, setElectionCategory] = useState('LOK_SABHA');
   const [lastSelectedState, setLastSelectedState] = useState('Maharashtra');
   const [lastSelectedYear, setLastSelectedYear] = useState(2024);
   const [openMapOnElections, setOpenMapOnElections] = useState(false);
 
-  // Sync client route with window.location.pathname
   useEffect(() => {
     const parseUrlRoute = () => {
       const path = window.location.pathname.replace(/^\/+/, '').trim();
-      
-      // Keep canonical URL synchronized with the active route for SEO
+
       const canonicalHref = path ? `https://www.opinar.in/${path}` : 'https://www.opinar.in/';
       let canonicalLink = document.querySelector('link[rel="canonical"]');
       if (!canonicalLink) {
@@ -66,7 +65,12 @@ function AppContent() {
         setActiveTab('discussions');
         setSelectedLeaderSlug(null);
         setSelectedElection(null);
-        document.title = "Opinar | Political Intelligence & Verified Constituency Portal";
+        document.title = 'The Opinar Gazette | Public Voice & Electoral Chronicle';
+      } else if (path === 'privacy-policy' || path.startsWith('privacy-policy/')) {
+        setActiveTab('privacy-policy');
+        setSelectedLeaderSlug(null);
+        setSelectedElection(null);
+        document.title = 'Privacy Policy & Terms of Service | The Opinar Gazette';
       } else if (path.startsWith('directory/')) {
         const slug = path.split('directory/')[1];
         setSelectedLeaderSlug(slug);
@@ -79,11 +83,11 @@ function AppContent() {
           const stateSlug = parts[3];
           const constituencySlug = parts[4];
           if (constituencySlug) {
-              setSelectedElection({ year, stateSlug, constituencySlug, isLS: true });
-              setActiveTab('constituency-result');
+            setSelectedElection({ year, stateSlug, constituencySlug, isLS: true });
+            setActiveTab('constituency-result');
           } else if (year) {
-              setSelectedElection({ year, isLS: true });
-              setActiveTab('election-year-detail');
+            setSelectedElection({ year, isLS: true });
+            setActiveTab('election-year-detail');
           }
         } else if (parts[1] === 'state') {
           setElectionCategory('ASSEMBLY');
@@ -94,15 +98,15 @@ function AppContent() {
           if (state) setLastSelectedState(state);
           if (year) setLastSelectedYear(parseInt(year, 10));
           if (constituencySlug) {
-              setSelectedElection({ year, stateSlug, constituencySlug, state, isLS: false });
-              setActiveTab('constituency-result');
+            setSelectedElection({ year, stateSlug, constituencySlug, state, isLS: false });
+            setActiveTab('constituency-result');
           } else if (year) {
-              setSelectedElection({ year, stateSlug, state, isLS: false });
-              setActiveTab('election-year-detail');
+            setSelectedElection({ year, stateSlug, state, isLS: false });
+            setActiveTab('election-year-detail');
           } else {
-              setActiveTab('elections');
-              setSelectedElection(null);
-              setSelectedByElection(null);
+            setActiveTab('elections');
+            setSelectedElection(null);
+            setSelectedByElection(null);
           }
         }
       } else if (path.startsWith('by-elections/') || path.startsWith('elections/by-elections/')) {
@@ -125,10 +129,10 @@ function AppContent() {
         path === 'election/lok-sabha' ||
         path === 'election/state' ||
         path === 'election/by-elections' ||
-        path === 'election/municipal' || 
-        path === 'elections/lok-sabha' || 
-        path === 'elections/state' || 
-        path === 'elections/by-elections' || 
+        path === 'election/municipal' ||
+        path === 'elections/lok-sabha' ||
+        path === 'elections/state' ||
+        path === 'elections/by-elections' ||
         path === 'elections/municipal' ||
         path === 'municipal' ||
         path === 'municipal-elections' ||
@@ -157,22 +161,21 @@ function AppContent() {
         setSelectedLeaderSlug(null);
         setSelectedElection(null);
         setOpenMapOnElections(false);
-        document.title = 'Parliament & State Assembly Bills | Opinar';
+        document.title = 'Parliament & State Assembly Bills | The Opinar Gazette';
       } else if (path.startsWith('insights/')) {
         const slug = path.split('insights/')[1];
         setSelectedInsightSlug(slug);
         setActiveTab('insights');
         setSelectedLeaderSlug(null);
         setSelectedElection(null);
-        document.title = `Political Reel • Opinar`;
+        document.title = 'Political Dispatch • The Opinar Gazette';
       } else if (KNOWN_TABS.includes(path)) {
         setActiveTab(path);
         setSelectedLeaderSlug(null);
         setSelectedElection(null);
         setSelectedInsightSlug(null);
-        document.title = `Opinar Gazette • ${path.toUpperCase()}`;
+        document.title = `The Opinar Gazette • ${path.toUpperCase()}`;
       } else {
-        // Fallback for old URLs
         setSelectedLeaderSlug(path);
         setActiveTab('leader-detail');
       }
@@ -190,12 +193,14 @@ function AppContent() {
     setSelectedLeaderSlug(cleanSlug);
     setActiveTab('leader-detail');
     window.history.pushState({}, '', `/directory/${cleanSlug}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectByElection = (stateSlug, constituencySlug) => {
     setSelectedByElection({ stateSlug, constituencySlug });
     setActiveTab('by-election-detail');
     window.history.pushState({}, '', `/by-elections/${stateSlug}/${constituencySlug}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToByElections = () => {
@@ -213,6 +218,7 @@ function AppContent() {
     setActiveTab(tab);
     const newPath = tab === 'discussions' ? '/' : `/${tab}`;
     window.history.pushState({}, '', newPath);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectYear = (year, isLS = true, state = null) => {
@@ -229,6 +235,7 @@ function AppContent() {
       const stateSlug = state.replace(/&/g, 'and').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       window.history.pushState({}, '', `/elections/state/${stateSlug}/${year}`);
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackFromElection = () => {
@@ -247,6 +254,7 @@ function AppContent() {
       ? `/elections/lok-sabha/${year}/${stateSlug}/${constituencySlug}`
       : `/elections/state/${stateSlug}/${year}/${constituencySlug}`;
     window.history.pushState({}, '', url);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNavigatePath = (targetPath) => {
@@ -261,11 +269,11 @@ function AppContent() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-primary)' }}>
-      <Navbar 
-        activeTab={activeTab} 
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--paper-canvas)' }}>
+      <Navbar
+        activeTab={activeTab}
         electionCategory={electionCategory}
-        setActiveTab={handleTabChange} 
+        setActiveTab={handleTabChange}
         onNavigatePath={handleNavigatePath}
         onSelectLeader={handleSelectLeader}
         openRegisterModal={openRegisterModal}
@@ -273,82 +281,83 @@ function AppContent() {
 
       <main style={{ flex: 1 }}>
         <ErrorBoundary>
-        <React.Suspense fallback={<div style={{padding:"40px", textAlign:"center", fontFamily:"var(--font-mono)", fontSize:"12px"}}>LOADING MODULE...</div>}>
-        {activeTab === 'discussions' && <Home openRegisterModal={openRegisterModal} />}
-        {activeTab === 'polls' && <Polls />}
-        {activeTab === 'insights' && (
-          <Insights 
-            initialSlug={selectedInsightSlug}
-            onSelectSlug={(slug) => {
-              setSelectedInsightSlug(slug);
-              if (slug) {
-                window.history.pushState({}, '', `/insights/${slug}`);
-              } else {
-                window.history.pushState({}, '', `/insights`);
-              }
-            }}
-          />
-        )}
-        {activeTab === 'directory' && <Leaders onSelectLeader={handleSelectLeader} />}
-        {activeTab === 'parliament' && <ParliamentHub />}
-        {activeTab === 'elections' && (
-          <ElectionsHub 
-            onSelectYear={handleSelectYear} 
-            initialType={electionCategory}
-            initialSelectedState={lastSelectedState}
-            initialSelectedYear={lastSelectedYear}
-            initialMapOpen={openMapOnElections}
-            onTypeChange={setElectionCategory}
-            onStateChange={setLastSelectedState}
-            onYearChange={setLastSelectedYear}
-            onSelectConstituency={handleSelectConstituency}
-            onSelectByElection={handleSelectByElection}
-            onSelectLeader={handleSelectLeader}
-          />
-        )}
-        
-        {activeTab === 'by-election-detail' && selectedByElection && (
-          <ByElectionDetail 
-            stateSlug={selectedByElection.stateSlug} 
-            constituencySlug={selectedByElection.constituencySlug}
-            onBack={handleBackToByElections}
-          />
-        )}
+          <React.Suspense fallback={<div style={{ padding: '48px', textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '0.1em' }}>TYPESETTING BROADSHEET EDITION...</div>}>
+            {activeTab === 'discussions' && <Home openRegisterModal={openRegisterModal} />}
+            {activeTab === 'polls' && <Polls />}
+            {activeTab === 'insights' && (
+              <Insights
+                initialSlug={selectedInsightSlug}
+                onSelectSlug={(slug) => {
+                  setSelectedInsightSlug(slug);
+                  if (slug) {
+                    window.history.pushState({}, '', `/insights/${slug}`);
+                  } else {
+                    window.history.pushState({}, '', `/insights`);
+                  }
+                }}
+              />
+            )}
+            {activeTab === 'directory' && <Leaders onSelectLeader={handleSelectLeader} />}
+            {activeTab === 'parliament' && <ParliamentHub />}
+            {activeTab === 'elections' && (
+              <ElectionsHub
+                onSelectYear={handleSelectYear}
+                initialType={electionCategory}
+                initialSelectedState={lastSelectedState}
+                initialSelectedYear={lastSelectedYear}
+                initialMapOpen={openMapOnElections}
+                onTypeChange={setElectionCategory}
+                onStateChange={setLastSelectedState}
+                onYearChange={setLastSelectedYear}
+                onSelectConstituency={handleSelectConstituency}
+                onSelectByElection={handleSelectByElection}
+                onSelectLeader={handleSelectLeader}
+              />
+            )}
 
-        {activeTab === 'election-year-detail' && selectedElection?.year && (
-          <ElectionYearDetail 
-            year={selectedElection.year} 
-            isLS={selectedElection.isLS}
-            state={selectedElection.state}
-            onBack={handleBackFromElection}
-            onSelectConstituency={handleSelectConstituency}
-          />
-        )}
-        
-        {activeTab === 'constituency-result' && selectedElection?.constituencySlug && (
-          <ConstituencyResult 
-            year={selectedElection.year}
-            stateSlug={selectedElection.stateSlug}
-            constituencySlug={selectedElection.constituencySlug}
-            isLS={selectedElection.isLS !== false}
-            docId={selectedElection.docId}
-            onBack={() => handleSelectYear(selectedElection.year, selectedElection.isLS !== false, selectedElection.state || (selectedElection.stateSlug ? selectedElection.stateSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : null))}
-          />
-        )}
+            {activeTab === 'by-election-detail' && selectedByElection && (
+              <ByElectionDetail
+                stateSlug={selectedByElection.stateSlug}
+                constituencySlug={selectedByElection.constituencySlug}
+                onBack={handleBackToByElections}
+              />
+            )}
 
-        {activeTab === 'leader-detail' && selectedLeaderSlug && (
-          <LeaderDetail 
-            leaderId={selectedLeaderSlug} 
-            openRegisterModal={openRegisterModal}
-            onBack={() => handleTabChange('directory')} 
-          />
-        )}
-        {activeTab === 'admin' && <Admin />}
-        </React.Suspense>
+            {activeTab === 'election-year-detail' && selectedElection?.year && (
+              <ElectionYearDetail
+                year={selectedElection.year}
+                isLS={selectedElection.isLS}
+                state={selectedElection.state}
+                onBack={handleBackFromElection}
+                onSelectConstituency={handleSelectConstituency}
+              />
+            )}
+
+            {activeTab === 'constituency-result' && selectedElection?.constituencySlug && (
+              <ConstituencyResult
+                year={selectedElection.year}
+                stateSlug={selectedElection.stateSlug}
+                constituencySlug={selectedElection.constituencySlug}
+                isLS={selectedElection.isLS !== false}
+                docId={selectedElection.docId}
+                onBack={() => handleSelectYear(selectedElection.year, selectedElection.isLS !== false, selectedElection.state || (selectedElection.stateSlug ? selectedElection.stateSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : null))}
+              />
+            )}
+
+            {activeTab === 'leader-detail' && selectedLeaderSlug && (
+              <LeaderDetail
+                leaderId={selectedLeaderSlug}
+                openRegisterModal={openRegisterModal}
+                onBack={() => handleTabChange('directory')}
+              />
+            )}
+            {activeTab === 'admin' && <Admin />}
+            {activeTab === 'privacy-policy' && <PrivacyPolicy />}
+          </React.Suspense>
         </ErrorBoundary>
       </main>
 
-      
+      <Footer onNavigatePath={handleNavigatePath} />
 
       <RegisterModal isOpen={isRegisterOpen} onClose={closeRegisterModal} />
     </div>
@@ -356,10 +365,6 @@ function AppContent() {
 }
 
 export default function App() {
-  if (window.location.pathname.includes('/privacy-policy')) {
-    return <React.Suspense fallback={<div>Loading...</div>}><PrivacyPolicy /></React.Suspense>;
-  }
-
   return (
     <ErrorBoundary>
       <AuthProvider>

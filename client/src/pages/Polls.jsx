@@ -9,7 +9,7 @@ import EngagementSidebar from '../components/EngagementSidebar';
 
 export default function Polls() {
   const initialLeaderboard = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'leaderboard';
-  const [categoryFilter, setCategoryFilter] = useState(initialLeaderboard ? 'Leader Scorecards' : 'All');
+  const [categoryFilter, setCategoryFilter] = useState(initialLeaderboard ? 'Approval Standings' : 'All');
   const [officialElections, setOfficialElections] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +18,7 @@ export default function Polls() {
   useEffect(() => {
     const syncViewFromUrl = () => {
       const view = new URLSearchParams(window.location.search).get('view');
-      if (view === 'leaderboard') setCategoryFilter('Leader Scorecards');
+      if (view === 'leaderboard') setCategoryFilter('Approval Standings');
     };
     window.addEventListener('popstate', syncViewFromUrl);
     return () => window.removeEventListener('popstate', syncViewFromUrl);
@@ -28,7 +28,7 @@ export default function Polls() {
     let isMounted = true;
     setLoading(true);
 
-    if (categoryFilter === 'Leader Scorecards') {
+    if (categoryFilter === 'Approval Standings') {
       api.getLeaderPulseLeaderboard({ limit: 18 }).then(data => {
         if (isMounted) {
           setLeaderboard(data?.leaders || []);
@@ -67,14 +67,14 @@ export default function Polls() {
   };
 
   return (
-    <div className="container" style={{ padding: '32px 24px' }}>
+    <div className="container page-main-container" style={{ padding: '28px 28px 56px' }}>
       <Helmet>
-        <title>Official Civic Polls, Approval Scorecards & Surveys | Opinar</title>
+        <title>Public Sentiment Ballots, Approval Standings &amp; Surveys | The Opinar Gazette</title>
         <meta name="description" content="Participate in live voter sentiment polls, leader satisfaction scorecards, state election predictions, and community civic surveys across India." />
         <meta name="keywords" content="civic polls, opinion polls India, election survey, voter sentiment, live political polls India, leader approval rating, state assembly poll survey" />
         <link rel="canonical" href="https://www.opinar.in/polls" />
 
-        <meta property="og:title" content="Official Civic Polls & Citizen Opinion Surveys | Opinar" />
+        <meta property="og:title" content="Public Sentiment Ballots & Citizen Opinion Surveys | The Opinar Gazette" />
         <meta property="og:description" content="Participate in live voter sentiment polls and leadership approval ratings across India." />
         <meta property="og:url" content="https://www.opinar.in/polls" />
         <meta property="og:type" content="website" />
@@ -105,38 +105,36 @@ export default function Polls() {
         </script>
       </Helmet>
 
-      {/* Header + Filter Pills */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-          🗳️ Polls & Citizen Approval Rankings
+      {/* BROADSHEET SECTION HEADER */}
+      <header className="broadsheet-page-header">
+        <div className="broadsheet-kicker">
+          SECTION V • PUBLIC BALLOT LEDGER &amp; REPRESENTATIVE STANDINGS
+        </div>
+        <h1 className="broadsheet-title">
+          Public Sentiment Polls &amp; Approval Rankings
         </h1>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {['All', 'National Elections', 'State Elections', 'By-Elections', 'Leader Scorecards'].map((tab) => {
+        <p className="broadsheet-deck" style={{ marginBottom: '20px' }}>
+          Anonymous citizen polling segregated between verified constituency residents and national observers, paired with live MP and MLA approval standings.
+        </p>
+
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--rule-light)' }}>
+          {['All', 'National Elections', 'State Elections', 'By-Elections', 'Approval Standings'].map((tab) => {
             const active = categoryFilter === tab;
             return (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setCategoryFilter(tab)}
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: '99px',
-                  border: active ? '1px solid #0F172A' : '1px solid var(--border-subtle)',
-                  backgroundColor: active ? '#0F172A' : '#FFFFFF',
-                  color: active ? '#FFFFFF' : 'var(--text-primary)',
-                  fontSize: '12.5px',
-                  fontWeight: active ? 700 : 500,
-                  cursor: 'pointer'
-                }}
+                className={`broadsheet-tab ${active ? 'active' : ''}`}
               >
-                {tab === 'Leader Scorecards' ? '⭐ Leader Scorecards' : tab}
+                {tab}
               </button>
             );
           })}
         </div>
-      </div>
+      </header>
 
-      {/* Main Two-Column Layout */}
+      {/* Main Two-Column Broadsheet Layout */}
       <div className="two-column-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '32px' }}>
         <div>
           {loading ? (
@@ -144,15 +142,15 @@ export default function Polls() {
               <PollSkeleton />
               <PollSkeleton />
             </div>
-          ) : categoryFilter === 'Leader Scorecards' ? (
-            <div className="gazette-card" style={{ padding: '20px' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 800, margin: '0 0 6px 0' }}>
-                ⭐ Citizen Approval & Standing Rankings
+          ) : categoryFilter === 'Approval Standings' ? (
+            <div className="gazette-card" style={{ padding: '24px', borderTop: '2px solid var(--ink-black)' }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, margin: '0 0 6px 0' }}>
+                Citizen Approval &amp; Standing Ledger
               </h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 18px 0' }}>
-                Click any representative to cast your 1-tap satisfaction vote or view their complete scorecard.
+              <p style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '14px', color: 'var(--ink-slate)', margin: '0 0 18px 0', paddingBottom: '12px', borderBottom: '1px solid var(--rule-hairline)' }}>
+                Select any elected representative below to file your satisfaction ballot or inspect their complete parliamentary dossier.
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {leaderboard.map((leader, idx) => {
                   const ratings = leader.pulse?.totalRatings || 0;
                   const pct = leader.pulse?.approvalPct || 0;
@@ -164,28 +162,36 @@ export default function Polls() {
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        gap: '12px',
-                        padding: '12px 14px',
-                        backgroundColor: '#F8FAFC',
-                        border: '1px solid #E2E8F0',
-                        borderRadius: '10px',
-                        cursor: 'pointer'
+                        gap: '14px',
+                        padding: '13px 12px',
+                        borderBottom: idx !== leaderboard.length - 1 ? '1px solid var(--rule-light)' : 'none',
+                        cursor: 'pointer',
+                        transition: 'background-color 140ms ease'
                       }}
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--paper-tint)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 800, color: '#64748B', width: '24px' }}>
-                          #{idx + 1}
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', minWidth: 0 }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, color: 'var(--ink-pewter)', width: '28px' }}>
+                          {String(idx + 1).padStart(2, '0')}.
                         </span>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: 700, fontSize: '14.5px', color: 'var(--text-primary)' }}>{leader.name}</div>
-                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                            <strong style={{ color: '#0F172A' }}>{leader.party}</strong> • {leader.constituency}, {leader.state}
+                          <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: '16px', color: 'var(--ink-black)' }}>{leader.name}</div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)' }}>
+                            <strong style={{ color: 'var(--ink-black)' }}>{leader.party}</strong> • {leader.constituency}, {leader.state}
                           </div>
                         </div>
                       </div>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, padding: '5px 10px', borderRadius: '99px', backgroundColor: ratings > 0 ? (pct >= 50 ? '#ECFDF5' : '#FEF3C7') : '#EFF6FF', color: ratings > 0 ? (pct >= 50 ? '#047857' : '#92400E') : '#1D4ED8', flexShrink: 0 }}>
-                        {ratings > 0 ? `${pct}% Satisfied (${ratings})` : 'Rate Leader →'}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                        {ratings > 0 && (
+                          <div style={{ width: '64px', height: '6px', backgroundColor: 'var(--paper-deep)', border: '1px solid var(--rule-hairline)' }}>
+                            <div style={{ width: `${Math.min(100, pct)}%`, height: '100%', backgroundColor: 'var(--ink-black)' }} />
+                          </div>
+                        )}
+                        <span className={ratings > 0 ? 'badge badge-official' : 'badge badge-verified'}>
+                          {ratings > 0 ? `${pct}% (${ratings})` : 'RATE DOSSIER →'}
+                        </span>
+                      </div>
                     </div>
                   );
                 })}

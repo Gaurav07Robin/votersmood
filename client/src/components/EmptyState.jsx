@@ -1,36 +1,37 @@
 import React from 'react';
 
-export default function EmptyState({ 
-  icon = '🏛', 
-  title = 'No Records Found', 
-  description = 'There are no entries available under this selection right now.', 
-  actionLabel, 
-  onAction 
+export default function EmptyState({
+  icon = '§',
+  title = 'No Archival Entries Found',
+  description = 'There are no records matching this selection in the current edition.',
+  actionLabel,
+  onAction
 }) {
   return (
-    <div 
-      className="gazette-card" 
-      style={{ 
-        textAlign: 'center', 
-        padding: '48px 24px', 
-        display: 'flex', 
-        flexDirection: 'column', 
-        alignItems: 'center', 
-        justify: 'center',
-        gap: '12px',
-        margin: '16px 0'
+    <div
+      className="gazette-card"
+      style={{
+        textAlign: 'center',
+        padding: '48px 24px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '10px',
+        margin: '16px 0',
+        borderTop: '2px solid var(--ink-black)'
       }}
     >
-      <div style={{ fontSize: '40px', lineHeight: 1, marginBottom: '4px' }}>{icon}</div>
-      <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
+      <div style={{ fontFamily: 'var(--font-serif)', fontSize: '28px', fontWeight: 900, lineHeight: 1, color: 'var(--ink-black)' }}>{icon}</div>
+      <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '21px', fontWeight: 800, margin: 0, color: 'var(--ink-black)' }}>
         {title}
       </h3>
-      <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', color: 'var(--text-secondary)', maxWidth: '420px', margin: 0 }}>
+      <p style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '15px', color: 'var(--ink-slate)', maxWidth: '440px', margin: 0 }}>
         {description}
       </p>
 
       {actionLabel && onAction && (
-        <button onClick={onAction} className="btn-primary" style={{ marginTop: '12px', fontSize: '12px', padding: '8px 16px' }}>
+        <button type="button" onClick={onAction} className="btn-primary" style={{ marginTop: '12px' }}>
           {actionLabel}
         </button>
       )}

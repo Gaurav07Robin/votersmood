@@ -190,9 +190,9 @@ const stateHubGridHtml = stateNames.map(st => {
   const stSlug = toStateSlug(st);
   const count = leadersByState[st].length;
   return `
-    <a href="https://www.opinar.in/elections/state/${stSlug}" style="display: block; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; text-decoration: none; color: #0f172a; transition: all 0.15s ease;">
-      <div style="font-weight: 700; font-size: 15px; color: #0284c7; margin-bottom: 4px;">${st}</div>
-      <div style="font-size: 13px; color: #64748b;">${count} Elected Representatives &rarr;</div>
+    <a href="https://www.opinar.in/elections/state/${stSlug}" style="display: block; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 14px 18px; text-decoration: none; color: #0a0a0a; transition: all 0.15s ease;">
+      <div style="font-weight: 700; font-size: 15px; color: #0a0a0a; margin-bottom: 4px;">${st}</div>
+      <div style="font-size: 13px; color: #73736e;">${count} Elected Representatives &rarr;</div>
     </a>`;
 }).join('\n');
 
@@ -202,9 +202,9 @@ const lsYearsGridHtml = lsElections.map(d => {
   const pw = d.partyWins || d.party_wins || {};
   const topP = Object.entries(pw).filter(([p]) => p !== 'Others').sort((a, b) => b[1] - a[1])[0];
   return `
-    <a href="https://www.opinar.in/elections/lok-sabha/${y}" style="display: block; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; text-decoration: none; color: #0f172a;">
-      <div style="font-weight: 800; font-size: 18px; color: #0284c7;">Lok Sabha ${y}</div>
-      <div style="font-size: 13px; color: #475569; margin-top: 4px;">${total} Seats${topP ? ` • Winner: ${escapeAttr(topP[0])} (${topP[1]})` : ''}</div>
+    <a href="https://www.opinar.in/elections/lok-sabha/${y}" style="display: block; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 14px 18px; text-decoration: none; color: #0a0a0a;">
+      <div style="font-weight: 800; font-size: 18px; color: #0a0a0a;">Lok Sabha ${y}</div>
+      <div style="font-size: 13px; color: #575753; margin-top: 4px;">${total} Seats${topP ? ` • Winner: ${escapeAttr(topP[0])} (${topP[1]})` : ''}</div>
     </a>`;
 }).join('\n');
 
@@ -216,15 +216,15 @@ const coreRoutes = [
     keywords: 'politician directory, Indian MPs, Indian MLAs, elected representatives, search MP by constituency, contact MLA online, ask politicians open questions, India leader tracker',
     canonical: 'https://www.opinar.in/directory',
     bodyHtml: `
-      <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, -apple-system, sans-serif;">
-        <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
-          <div style="font-family: monospace; font-size: 11px; font-weight: 700; color: #d97706; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">
-            🗂️ Official Constituency Directory
+      <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Georgia, serif;">
+        <header style="background: #ffffff; border-top: 2px solid #0a0a0a; border-bottom: 4px double #0a0a0a; padding: 28px 0; margin-bottom: 24px;">
+          <div style="font-family: monospace; font-size: 11px; font-weight: 700; color: #575753; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 6px;">
+            § Official Constituency Directory
           </div>
-          <h1 style="font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">
+          <h1 style="font-size: 32px; font-weight: 800; color: #0a0a0a; margin: 0 0 10px 0;">
             Elected Representatives & Citizen Open Questions
           </h1>
-          <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.5;">
+          <p style="font-size: 15px; color: #3a3a38; margin: 0; line-height: 1.5;">
             Server-indexed performance metrics, verified citizen open questions, and constituency accountability statistics across 4,100+ Indian MPs and MLAs.
           </p>
         </header>
@@ -237,25 +237,25 @@ const coreRoutes = [
     keywords: 'Indian election results, Lok Sabha elections 1952 to 2024, Vidhan Sabha state elections, by election tracker, municipal elections India, voter turnout, party seat tallies',
     canonical: 'https://www.opinar.in/elections',
     bodyHtml: `
-      <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, sans-serif;">
-        <header style="background: #18181b; color: #ffffff; border: 1px solid #27272a; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Georgia, serif;">
+        <header style="background: #ffffff; color: #0a0a0a; border-top: 2px solid #0a0a0a; border-bottom: 4px double #0a0a0a; padding: 28px 0; margin-bottom: 24px;">
           <h1 style="font-size: 32px; font-weight: 800; margin: 0 0 10px 0;">Elections Intelligence Hub</h1>
-          <p style="font-size: 15px; color: #a1a1aa; margin: 0;">
+          <p style="font-size: 15px; color: #3a3a38; margin: 0;">
             Track historical general elections, state assemblies, live by-elections, and municipal corporations across India from 1952 to 2026.
           </p>
         </header>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 24px;">
-          <a href="https://www.opinar.in/elections/lok-sabha" style="background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 20px; text-decoration: none; color: #ffffff;">
-            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #3b82f6;">🇮🇳 Lok Sabha General Elections</h2>
-            <p style="font-size: 13px; color: #a1a1aa; margin: 0;">72 years of parliamentary results across all 543 constituencies from 1952 to 2024.</p>
+          <a href="https://www.opinar.in/elections/lok-sabha" style="background: #ffffff; border: 1px solid #c8c8c2; padding: 20px; text-decoration: none; color: #0a0a0a;">
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #0a0a0a;">Lok Sabha General Elections</h2>
+            <p style="font-size: 13px; color: #575753; margin: 0;">72 years of parliamentary results across all 543 constituencies from 1952 to 2024.</p>
           </a>
-          <a href="https://www.opinar.in/elections/state" style="background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 20px; text-decoration: none; color: #ffffff;">
-            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #10b981;">🏛️ State Vidhan Sabha Assemblies</h2>
-            <p style="font-size: 13px; color: #a1a1aa; margin: 0;">Vidhan Sabha election trends and 4,100+ sitting MLAs across ${stateNames.length} States & UTs.</p>
+          <a href="https://www.opinar.in/elections/state" style="background: #ffffff; border: 1px solid #c8c8c2; padding: 20px; text-decoration: none; color: #0a0a0a;">
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #0a0a0a;">State Vidhan Sabha Assemblies</h2>
+            <p style="font-size: 13px; color: #575753; margin: 0;">Vidhan Sabha election trends and 4,100+ sitting MLAs across ${stateNames.length} States & UTs.</p>
           </a>
-          <a href="https://www.opinar.in/elections/by-elections" style="background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 20px; text-decoration: none; color: #ffffff;">
-            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #f59e0b;">⚡ Live By-Election Radar</h2>
-            <p style="font-size: 13px; color: #a1a1aa; margin: 0;">Live tracking of critical parliamentary and assembly by-polls across India.</p>
+          <a href="https://www.opinar.in/elections/by-elections" style="background: #ffffff; border: 1px solid #c8c8c2; padding: 20px; text-decoration: none; color: #0a0a0a;">
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 8px 0; color: #0a0a0a;">Live By-Election Radar</h2>
+            <p style="font-size: 13px; color: #575753; margin: 0;">Live tracking of critical parliamentary and assembly by-polls across India.</p>
           </a>
         </div>
       </div>`
@@ -268,18 +268,18 @@ const coreRoutes = [
     canonical: 'https://www.opinar.in/elections/lok-sabha',
     bodyHtml: `
       <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, sans-serif;">
-        <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-          <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
-          <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
-          <span style="color: #0f172a; font-weight: 600;">Lok Sabha (1952–2024)</span>
+        <nav aria-label="Breadcrumb" style="font-size: 13px; color: #73736e; margin-bottom: 20px;">
+          <a href="https://www.opinar.in/" style="color: #0a0a0a; text-decoration: none;">Home</a> &gt; 
+          <a href="https://www.opinar.in/elections" style="color: #0a0a0a; text-decoration: none;">Elections</a> &gt; 
+          <span style="color: #0a0a0a; font-weight: 600;">Lok Sabha (1952–2024)</span>
         </nav>
-        <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
-          <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">Lok Sabha General Elections (1952–2024)</h1>
-          <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+        <header style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 28px; margin-bottom: 24px;">
+          <h1 style="font-size: 30px; font-weight: 800; color: #0a0a0a; margin: 0 0 10px 0;">Lok Sabha General Elections (1952–2024)</h1>
+          <p style="font-size: 15px; color: #575753; margin: 0; line-height: 1.6;">
             Explore comprehensive historical results across all 18 Indian General Elections. From the 1st Lok Sabha under Jawaharlal Nehru in 1952 to the 18th Lok Sabha under Narendra Modi in 2024.
           </p>
         </header>
-        <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Browse All 18 General Elections by Year</h2>
+        <h2 style="font-size: 20px; font-weight: 700; color: #0a0a0a; margin: 0 0 16px 0;">Browse All 18 General Elections by Year</h2>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;">
           ${lsYearsGridHtml}
         </div>
@@ -293,18 +293,18 @@ const coreRoutes = [
     canonical: 'https://www.opinar.in/elections/state',
     bodyHtml: `
       <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, sans-serif;">
-        <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-          <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
-          <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
-          <span style="color: #0f172a; font-weight: 600;">State Assemblies</span>
+        <nav aria-label="Breadcrumb" style="font-size: 13px; color: #73736e; margin-bottom: 20px;">
+          <a href="https://www.opinar.in/" style="color: #0a0a0a; text-decoration: none;">Home</a> &gt; 
+          <a href="https://www.opinar.in/elections" style="color: #0a0a0a; text-decoration: none;">Elections</a> &gt; 
+          <span style="color: #0a0a0a; font-weight: 600;">State Assemblies</span>
         </nav>
-        <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
-          <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">State Legislative Assembly Elections (Vidhan Sabha)</h1>
-          <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+        <header style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 28px; margin-bottom: 24px;">
+          <h1 style="font-size: 30px; font-weight: 800; color: #0a0a0a; margin: 0 0 10px 0;">State Legislative Assembly Elections (Vidhan Sabha)</h1>
+          <p style="font-size: 15px; color: #575753; margin: 0; line-height: 1.6;">
             Interactive election archives and current elected MLAs across ${stateNames.length} Indian States & Union Territories. Select a state below to explore Vidhan Sabha historical margins and sitting representatives.
           </p>
         </header>
-        <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Browse State Assemblies & Sitting MLAs</h2>
+        <h2 style="font-size: 20px; font-weight: 700; color: #0a0a0a; margin: 0 0 16px 0;">Browse State Assemblies & Sitting MLAs</h2>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;">
           ${stateHubGridHtml}
         </div>
@@ -395,9 +395,9 @@ for (const stateName of stateNames) {
   stateUrlsForSitemap.push(stateCanonical);
   const stHistoryYears = stateElecYearsBySlug[stateSlug] || [];
   const stateYearsHtml = stHistoryYears.length > 0 ? `
-      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">${escapeAttr(stateName)} Assembly Elections by Year</h2>
+      <h2 style="font-size: 20px; font-weight: 700; color: #0a0a0a; margin: 0 0 14px 0;">${escapeAttr(stateName)} Assembly Elections by Year</h2>
       <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px;">
-        ${stHistoryYears.map(sy => `<a href="https://www.opinar.in/elections/state/${stateSlug}/${sy.year}" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #0284c7; text-decoration: none;">${sy.year} Results (${sy.total} seats)</a>`).join('')}
+        ${stHistoryYears.map(sy => `<a href="https://www.opinar.in/elections/state/${stateSlug}/${sy.year}" style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #0a0a0a; text-decoration: none;">${sy.year} Results (${sy.total} seats)</a>`).join('')}
       </div>` : '';
 
   const stateMlaCardsHtml = stateLeaders.map(l => {
@@ -405,51 +405,51 @@ for (const stateName of stateNames) {
     const constLabel = l.constituency || 'Constituency';
     const party = l.party || 'Independent';
     return `
-      <a href="https://www.opinar.in/directory/${l.id}" style="display: flex; gap: 12px; align-items: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; text-decoration: none; color: inherit; transition: box-shadow 0.15s ease;">
-        <img src="${photo}" alt="${l.name}" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid #cbd5e1; background: #f8fafc;" onerror="this.src='https://www.opinar.in/og-image.jpg'" />
+      <a href="https://www.opinar.in/directory/${l.id}" style="display: flex; gap: 12px; align-items: center; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 12px 14px; text-decoration: none; color: inherit; transition: box-shadow 0.15s ease;">
+        <img src="${photo}" alt="${l.name}" style="width: 44px; height: 44px; border-radius: 0px; object-fit: cover; border: 1px solid #c8c8c2; background: #f5f5f2;" onerror="this.src='https://www.opinar.in/og-image.jpg'" />
         <div style="min-width: 0; flex: 1;">
-          <div style="font-weight: 700; font-size: 14px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${l.name}</div>
-          <div style="font-size: 12px; color: #64748b; margin-top: 2px;">📍 ${constLabel}</div>
-          <div style="display: inline-block; font-size: 10px; font-weight: 700; background: #0f172a; color: #ffffff; padding: 1px 6px; border-radius: 4px; margin-top: 4px;">${party}</div>
+          <div style="font-weight: 700; font-size: 14px; color: #0a0a0a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${l.name}</div>
+          <div style="font-size: 12px; color: #73736e; margin-top: 2px;">📍 ${constLabel}</div>
+          <div style="display: inline-block; font-size: 10px; font-weight: 700; background: #0a0a0a; color: #ffffff; padding: 1px 6px; border-radius: 0px; margin-top: 4px;">${party}</div>
         </div>
       </a>`;
   }).join('\n');
 
   const stateHubBodyHtml = `
     <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; font-family: Inter, -apple-system, sans-serif;">
-      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-        <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
-        <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
-        <a href="https://www.opinar.in/elections/state" style="color: #0284c7; text-decoration: none;">State Assembly</a> &gt; 
-        <span style="color: #0f172a; font-weight: 600;">${stateName}</span>
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #73736e; margin-bottom: 20px;">
+        <a href="https://www.opinar.in/" style="color: #0a0a0a; text-decoration: none;">Home</a> &gt; 
+        <a href="https://www.opinar.in/elections" style="color: #0a0a0a; text-decoration: none;">Elections</a> &gt; 
+        <a href="https://www.opinar.in/elections/state" style="color: #0a0a0a; text-decoration: none;">State Assembly</a> &gt; 
+        <span style="color: #0a0a0a; font-weight: 600;">${stateName}</span>
       </nav>
 
-      <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+      <header style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 28px; margin-bottom: 24px;">
         <div style="display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-          <span style="background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">Vidhan Sabha</span>
-          <span style="background: #0f172a; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${stateLeaders.length} Sitting MLAs</span>
+          <span style="background: #0a0a0a; color: #ffffff; padding: 2px 8px; border-radius: 0px; font-size: 11px; font-weight: 700;">Vidhan Sabha</span>
+          <span style="background: #0a0a0a; color: #ffffff; padding: 2px 8px; border-radius: 0px; font-size: 11px; font-weight: 700;">${stateLeaders.length} Sitting MLAs</span>
         </div>
-        <h1 style="font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">${stateName} Vidhan Sabha Elections & Sitting MLAs</h1>
-        <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+        <h1 style="font-size: 32px; font-weight: 800; color: #0a0a0a; margin: 0 0 10px 0;">${stateName} Vidhan Sabha Elections & Sitting MLAs</h1>
+        <p style="font-size: 15px; color: #575753; margin: 0; line-height: 1.6;">
           Complete directory of ${stateLeaders.length} elected Members of Legislative Assembly (MLAs) representing ${stateName}. Explore constituency-level margins, legislative track records, and citizen debates.
         </p>
       </header>
 
-      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Sitting MLAs of ${stateName} (${stateLeaders.length})</h2>
+      <h2 style="font-size: 20px; font-weight: 700; color: #0a0a0a; margin: 0 0 16px 0;">Sitting MLAs of ${stateName} (${stateLeaders.length})</h2>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 32px;">
         ${stateMlaCardsHtml}
       </div>
       ${stateYearsHtml}
 
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 24px;">
-        <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Frequently Asked Questions</h3>
+      <div style="background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px; margin-top: 24px;">
+        <h3 style="font-size: 17px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Frequently Asked Questions</h3>
         <div style="margin-bottom: 12px;">
-          <strong style="font-size: 14px; color: #0f172a;">How many MLAs represent ${stateName}?</strong>
-          <p style="font-size: 13.5px; color: #475569; margin: 4px 0 0 0;">There are ${stateLeaders.length} elected Legislative Assembly members representing constituencies across ${stateName}.</p>
+          <strong style="font-size: 14px; color: #0a0a0a;">How many MLAs represent ${stateName}?</strong>
+          <p style="font-size: 13.5px; color: #575753; margin: 4px 0 0 0;">There are ${stateLeaders.length} elected Legislative Assembly members representing constituencies across ${stateName}.</p>
         </div>
         <div>
-          <strong style="font-size: 14px; color: #0f172a;">How can I view a representative's track record?</strong>
-          <p style="font-size: 13.5px; color: #475569; margin: 4px 0 0 0;">Click on any representative card above to view verified election history, vote margins, assets, and citizen accountability questions on Opinar.</p>
+          <strong style="font-size: 14px; color: #0a0a0a;">How can I view a representative's track record?</strong>
+          <p style="font-size: 13.5px; color: #575753; margin: 4px 0 0 0;">Click on any representative card above to view verified election history, vote margins, assets, and citizen accountability questions on Opinar.</p>
         </div>
       </div>
     </div>`;
@@ -674,10 +674,10 @@ for (const leader of leaders) {
 
   // Build balanced peer links HTML (district + neighboring state constituencies)
   const peerLinksHtml = peers.length > 0 ? `
-    <section style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-      <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Nearby & Peer Representatives in ${escapeAttr(state)}</h3>
+    <section style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #c8c8c2;">
+      <h3 style="font-size: 16px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Nearby & Peer Representatives in ${escapeAttr(state)}</h3>
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        ${peers.map(p => `<a href="https://www.opinar.in/directory/${p.id}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0f172a; font-size: 13px; font-weight: 600;">${escapeAttr(p.name)} (${escapeAttr(p.party || 'IND')}) - ${escapeAttr(p.constituency || 'Constituency')}</a>`).join('')}
+        ${peers.map(p => `<a href="https://www.opinar.in/directory/${p.id}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; text-decoration: none; color: #0a0a0a; font-size: 13px; font-weight: 600;">${escapeAttr(p.name)} (${escapeAttr(p.party || 'IND')}) - ${escapeAttr(p.constituency || 'Constituency')}</a>`).join('')}
       </div>
     </section>
   ` : '';
@@ -697,13 +697,13 @@ for (const leader of leaders) {
   ].filter(Boolean);
 
   const keyFactsHtml = `
-    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">Verified Constituency & Profile Facts</h2>
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 14px 0;">Verified Constituency & Profile Facts</h2>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
         ${factItems.map(item => `
-          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
-            <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em;">${escapeAttr(item.label)}</div>
-            <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px;">${escapeAttr(item.value)}</div>
+          <div style="background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; padding: 10px 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #73736e; text-transform: uppercase; letter-spacing: 0.04em;">${escapeAttr(item.label)}</div>
+            <div style="font-size: 14px; font-weight: 700; color: #0a0a0a; margin-top: 2px;">${escapeAttr(item.value)}</div>
           </div>
         `).join('')}
       </div>
@@ -712,14 +712,14 @@ for (const leader of leaders) {
 
   // Career Timeline HTML snippet (3,477+ leaders)
   const careerHtml = careerMilestones.length > 0 ? `
-    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Political Career & Election Timeline</h2>
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 16px 0;">Political Career & Election Timeline</h2>
       <div style="display: flex; flex-direction: column; gap: 14px;">
         ${careerMilestones.map(m => `
-          <div style="border-left: 3px solid #0284c7; padding-left: 14px;">
-            <div style="font-size: 12px; font-weight: 700; color: #0284c7;">${escapeAttr(m.year || '')}${m.place ? ` • ${escapeAttr(m.place)}` : ''}</div>
-            <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px;">${escapeAttr(m.title || '')}</div>
-            ${m.description ? `<p style="font-size: 13.5px; color: #475569; margin: 4px 0 0 0; line-height: 1.5;">${escapeAttr(m.description)}</p>` : ''}
+          <div style="border-left: 3px solid #0a0a0a; padding-left: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: #0a0a0a;">${escapeAttr(m.year || '')}${m.place ? ` • ${escapeAttr(m.place)}` : ''}</div>
+            <div style="font-size: 15px; font-weight: 700; color: #0a0a0a; margin-top: 2px;">${escapeAttr(m.title || '')}</div>
+            ${m.description ? `<p style="font-size: 13.5px; color: #575753; margin: 4px 0 0 0; line-height: 1.5;">${escapeAttr(m.description)}</p>` : ''}
           </div>
         `).join('')}
       </div>
@@ -728,11 +728,11 @@ for (const leader of leaders) {
 
   // Election history table if available
   const timelineHtml = (leader.electionHistory && leader.electionHistory.length > 0) ? `
-    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Official Election Performance History</h2>
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 16px 0;">Official Election Performance History</h2>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
         <thead>
-          <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
+          <tr style="border-bottom: 2px solid #c8c8c2; color: #73736e; font-size: 12px; text-transform: uppercase;">
             <th style="padding: 8px 12px;">Year</th>
             <th style="padding: 8px 12px;">Constituency</th>
             <th style="padding: 8px 12px;">Party</th>
@@ -742,12 +742,12 @@ for (const leader of leaders) {
         </thead>
         <tbody>
           ${leader.electionHistory.map(eh => `
-            <tr style="border-bottom: 1px solid #f1f5f9;">
-              <td style="padding: 10px 12px; font-weight: 700; color: #0f172a;">${escapeAttr(eh.year || '—')}</td>
-              <td style="padding: 10px 12px; color: #334155;">${escapeAttr(eh.constituency || constituency)}</td>
-              <td style="padding: 10px 12px; color: #334155;">${escapeAttr(eh.party || party)}</td>
-              <td style="padding: 10px 12px;"><span style="background: ${eh.outcome === 'Won' ? '#dcfce7' : '#fee2e2'}; color: ${eh.outcome === 'Won' ? '#15803d' : '#b91c1c'}; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;">${escapeAttr(eh.outcome || 'Elected')}</span></td>
-              <td style="padding: 10px 12px; color: #64748b;">${eh.margin ? `+${Number(eh.margin).toLocaleString('en-IN')} votes` : '—'}</td>
+            <tr style="border-bottom: 1px solid #ecece8;">
+              <td style="padding: 10px 12px; font-weight: 700; color: #0a0a0a;">${escapeAttr(eh.year || '—')}</td>
+              <td style="padding: 10px 12px; color: #3a3a38;">${escapeAttr(eh.constituency || constituency)}</td>
+              <td style="padding: 10px 12px; color: #3a3a38;">${escapeAttr(eh.party || party)}</td>
+              <td style="padding: 10px 12px;"><span style="background: ${eh.outcome === 'Won' ? '#0a0a0a' : '#ecece8'}; color: ${eh.outcome === 'Won' ? '#ffffff' : '#3a3a38'}; border: 1px solid #0a0a0a; padding: 2px 8px; border-radius: 0px; font-size: 12px; font-weight: 700;">${escapeAttr(eh.outcome || 'Elected')}</span></td>
+              <td style="padding: 10px 12px; color: #73736e;">${eh.margin ? `+${Number(eh.margin).toLocaleString('en-IN')} votes` : '—'}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -757,12 +757,12 @@ for (const leader of leaders) {
 
   // FAQ HTML snippet for Rich Results
   const faqHtml = `
-    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Frequently Asked Questions about ${escapeAttr(name)}</h2>
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 16px 0;">Frequently Asked Questions about ${escapeAttr(name)}</h2>
       ${faqEntries.map((f, idx) => `
         <div style="${idx < faqEntries.length - 1 ? 'margin-bottom: 16px;' : ''}">
-          <h3 style="font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 4px 0;">${escapeAttr(f.q)}</h3>
-          <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">${escapeAttr(f.a)}</p>
+          <h3 style="font-size: 15px; font-weight: 600; color: #0a0a0a; margin: 0 0 4px 0;">${escapeAttr(f.q)}</h3>
+          <p style="font-size: 14px; color: #575753; margin: 0; line-height: 1.5;">${escapeAttr(f.a)}</p>
         </div>
       `).join('')}
     </section>
@@ -770,31 +770,31 @@ for (const leader of leaders) {
 
   const bodyHtml = `
     <div style="max-width: 1000px; margin: 0 auto; padding: 32px 24px; font-family: Inter, -apple-system, sans-serif;">
-      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-        <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
-        <a href="https://www.opinar.in/directory" style="color: #0284c7; text-decoration: none;">Directory</a> &gt; 
-        <a href="${stateHubUrl}" style="color: #0284c7; text-decoration: none;">${escapeAttr(state)}</a> &gt; 
-        <span style="color: #0f172a; font-weight: 600;">${escapeAttr(name)}</span>
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #73736e; margin-bottom: 20px;">
+        <a href="https://www.opinar.in/" style="color: #0a0a0a; text-decoration: none;">Home</a> &gt; 
+        <a href="https://www.opinar.in/directory" style="color: #0a0a0a; text-decoration: none;">Directory</a> &gt; 
+        <a href="${stateHubUrl}" style="color: #0a0a0a; text-decoration: none;">${escapeAttr(state)}</a> &gt; 
+        <span style="color: #0a0a0a; font-weight: 600;">${escapeAttr(name)}</span>
       </nav>
 
-      <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; display: flex; gap: 20px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-        <img src="${escapeAttr(photo)}" alt="${escapeAttr(name)}" style="width: 76px; height: 76px; border-radius: 12px; object-fit: cover; border: 1px solid #cbd5e1; background: #f8fafc;" onerror="this.style.display='none'" />
+      <header style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px; margin-bottom: 24px; display: flex; gap: 20px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <img src="${escapeAttr(photo)}" alt="${escapeAttr(name)}" style="width: 76px; height: 76px; border-radius: 0px; object-fit: cover; border: 1px solid #c8c8c2; background: #f5f5f2;" onerror="this.style.display='none'" />
         <div>
           <div style="display: flex; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-            <span style="background: #0f172a; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${escapeAttr(party)}</span>
-            <span style="background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${roleTag}</span>
-            <span style="background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${escapeAttr(leader.chamber || 'Legislative Assembly')}</span>
-            ${leader.status && leader.status !== 'Active' ? `<span style="background: ${leader.status === 'Deceased' ? '#fee2e2' : '#fef3c7'}; color: ${leader.status === 'Deceased' ? '#991b1b' : '#92400e'}; border: 1px solid ${leader.status === 'Deceased' ? '#fca5a5' : '#fcd34d'}; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">${leader.status === 'Deceased' ? '🕊️ Deceased' : '🏛️ ' + escapeAttr(leader.status)}</span>` : ''}
+            <span style="background: #0a0a0a; color: #ffffff; padding: 2px 8px; border-radius: 0px; font-size: 11px; font-weight: 700;">${escapeAttr(party)}</span>
+            <span style="background: #0a0a0a; color: #ffffff; padding: 2px 8px; border-radius: 0px; font-size: 11px; font-weight: 700;">${roleTag}</span>
+            <span style="background: #ecece8; color: #3a3a38; padding: 2px 8px; border-radius: 0px; font-size: 11px; font-weight: 600;">${escapeAttr(leader.chamber || 'Legislative Assembly')}</span>
+            ${leader.status && leader.status !== 'Active' ? `<span style="background: #ecece8; color: #0a0a0a; border: 1px solid #0a0a0a; padding: 2px 8px; border-radius: 0px; font-size: 11px; font-weight: 700;">${escapeAttr(leader.status)}</span>` : ''}
           </div>
-          ${leader.statusNote ? `<div style="background: ${leader.status === 'Deceased' ? '#fef2f2' : '#fffbeb'}; border: 1px solid ${leader.status === 'Deceased' ? '#fee2e2' : '#fef3c7'}; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; color: ${leader.status === 'Deceased' ? '#991b1b' : '#92400e'};"><strong>Status Note:</strong> ${escapeAttr(leader.statusNote)}</div>` : ''}
-          <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">${escapeAttr(name)}</h1>
-          <p style="font-size: 14px; color: #64748b; margin: 0;">📍 ${escapeAttr(constituency)}, ${escapeAttr(state)} • 💼 ${escapeAttr(portfolio)}</p>
+          ${leader.statusNote ? `<div style="background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; color: #3a3a38;"><strong>Status Note:</strong> ${escapeAttr(leader.statusNote)}</div>` : ''}
+          <h1 style="font-size: 28px; font-weight: 800; color: #0a0a0a; margin: 0 0 4px 0;">${escapeAttr(name)}</h1>
+          <p style="font-size: 14px; color: #73736e; margin: 0;">${escapeAttr(constituency)}, ${escapeAttr(state)} • ${escapeAttr(portfolio)}</p>
         </div>
       </header>
 
-      <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-        <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Political Track Record & Citizen Accountability</h2>
-        <p style="font-size: 14.5px; color: #334155; line-height: 1.6; margin: 0;">
+      <section style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+        <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Political Track Record & Citizen Accountability</h2>
+        <p style="font-size: 14.5px; color: #3a3a38; line-height: 1.6; margin: 0;">
           Verified profile of <strong>${escapeAttr(name)}</strong> (${escapeAttr(party)}), ${standingLabel} <strong>${roleTag}</strong> representing <strong>${escapeAttr(constituency)}</strong>${leader.district ? ` (${escapeAttr(leader.district)} district)` : ''}, <strong>${escapeAttr(state)}</strong>${leader.electionYear ? `, elected in ${escapeAttr(leader.electionYear)}` : ''}. Citizens and voters can inspect milestones, public records, and submit verified open questions on Opinar.
         </p>
       </section>
@@ -831,11 +831,11 @@ function renderPartyTallyTable(partyWins, totalSeats) {
     .sort((a, b) => b[1] - a[1]);
   if (entries.length === 0) return '';
   return `
-    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">Party-Wise Seat Breakdown (${totalSeats} Total Seats)</h2>
+    <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 16px 0;">Party-Wise Seat Breakdown (${totalSeats} Total Seats)</h2>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
         <thead>
-          <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
+          <tr style="border-bottom: 2px solid #c8c8c2; color: #73736e; font-size: 12px; text-transform: uppercase;">
             <th style="padding: 8px 12px;">Rank</th>
             <th style="padding: 8px 12px;">Political Party</th>
             <th style="padding: 8px 12px;">Seats Won</th>
@@ -844,11 +844,11 @@ function renderPartyTallyTable(partyWins, totalSeats) {
         </thead>
         <tbody>
           ${entries.map(([p, s], idx) => `
-            <tr style="border-bottom: 1px solid #f1f5f9;">
-              <td style="padding: 10px 12px; color: #64748b; font-weight: 600;">#${idx + 1}</td>
-              <td style="padding: 10px 12px; font-weight: 700; color: #0f172a;">${escapeAttr(p)}</td>
-              <td style="padding: 10px 12px; font-weight: 700; color: #0284c7;">${s}</td>
-              <td style="padding: 10px 12px; color: #475569;">${((s / Math.max(1, totalSeats)) * 100).toFixed(1)}%</td>
+            <tr style="border-bottom: 1px solid #ecece8;">
+              <td style="padding: 10px 12px; color: #73736e; font-weight: 600;">#${idx + 1}</td>
+              <td style="padding: 10px 12px; font-weight: 700; color: #0a0a0a;">${escapeAttr(p)}</td>
+              <td style="padding: 10px 12px; font-weight: 700; color: #0a0a0a;">${s}</td>
+              <td style="padding: 10px 12px; color: #575753;">${((s / Math.max(1, totalSeats)) * 100).toFixed(1)}%</td>
             </tr>
           `).join('')}
         </tbody>
@@ -907,24 +907,24 @@ for (const d of lsElections) {
   const otherLsYears = lsElections.filter(x => (x.year || x.Year) !== y).slice(0, 8);
   const bodyHtml = `
     <div style="max-width: 1000px; margin: 0 auto; padding: 32px 24px; font-family: Inter, -apple-system, sans-serif;">
-      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-        <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
-        <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
-        <a href="https://www.opinar.in/elections/lok-sabha" style="color: #0284c7; text-decoration: none;">Lok Sabha</a> &gt; 
-        <span style="color: #0f172a; font-weight: 600;">${y} Results</span>
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #73736e; margin-bottom: 20px;">
+        <a href="https://www.opinar.in/" style="color: #0a0a0a; text-decoration: none;">Home</a> &gt; 
+        <a href="https://www.opinar.in/elections" style="color: #0a0a0a; text-decoration: none;">Elections</a> &gt; 
+        <a href="https://www.opinar.in/elections/lok-sabha" style="color: #0a0a0a; text-decoration: none;">Lok Sabha</a> &gt; 
+        <span style="color: #0a0a0a; font-weight: 600;">${y} Results</span>
       </nav>
-      <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
-        <div style="font-size: 11px; font-weight: 800; color: #0284c7; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Indian General Election Archive</div>
-        <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">Lok Sabha General Election Results ${y}</h1>
-        <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+      <header style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 28px; margin-bottom: 24px;">
+        <div style="font-size: 11px; font-weight: 800; color: #0a0a0a; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Indian General Election Archive</div>
+        <h1 style="font-size: 30px; font-weight: 800; color: #0a0a0a; margin: 0 0 10px 0;">Lok Sabha General Election Results ${y}</h1>
+        <p style="font-size: 15px; color: #575753; margin: 0; line-height: 1.6;">
           Verified national results for the <strong>${y} Lok Sabha General Election</strong> across <strong>${total}</strong> parliamentary seats${top3Str ? `: ${escapeAttr(top3Str)}` : ''}.
         </p>
       </header>
       ${renderPartyTallyTable(pw, total)}
-      <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-        <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Other Lok Sabha General Elections</h3>
+      <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+        <h3 style="font-size: 16px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Other Lok Sabha General Elections</h3>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          ${otherLsYears.map(o => `<a href="https://www.opinar.in/elections/lok-sabha/${o.year || o.Year}" style="padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0284c7; font-weight: 700; font-size: 13px;">Lok Sabha ${o.year || o.Year}</a>`).join('')}
+          ${otherLsYears.map(o => `<a href="https://www.opinar.in/elections/lok-sabha/${o.year || o.Year}" style="padding: 6px 12px; background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; text-decoration: none; color: #0a0a0a; font-weight: 700; font-size: 13px;">Lok Sabha ${o.year || o.Year}</a>`).join('')}
         </div>
       </section>
     </div>`;
@@ -988,33 +988,33 @@ for (const se of stateElections) {
   const stLeaders = (leadersByState[cleanState] || leadersByState[cleanState === 'Jammu & Kashmir' ? 'Jammu and Kashmir' : cleanState] || []).slice(0, 8);
   const bodyHtml = `
     <div style="max-width: 1000px; margin: 0 auto; padding: 32px 24px; font-family: Inter, -apple-system, sans-serif;">
-      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-        <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt; 
-        <a href="https://www.opinar.in/elections" style="color: #0284c7; text-decoration: none;">Elections</a> &gt; 
-        <a href="https://www.opinar.in/elections/state" style="color: #0284c7; text-decoration: none;">State Assembly</a> &gt; 
-        <a href="${stateCanonical}" style="color: #0284c7; text-decoration: none;">${escapeAttr(cleanState)}</a> &gt; 
-        <span style="color: #0f172a; font-weight: 600;">${y}</span>
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #73736e; margin-bottom: 20px;">
+        <a href="https://www.opinar.in/" style="color: #0a0a0a; text-decoration: none;">Home</a> &gt; 
+        <a href="https://www.opinar.in/elections" style="color: #0a0a0a; text-decoration: none;">Elections</a> &gt; 
+        <a href="https://www.opinar.in/elections/state" style="color: #0a0a0a; text-decoration: none;">State Assembly</a> &gt; 
+        <a href="${stateCanonical}" style="color: #0a0a0a; text-decoration: none;">${escapeAttr(cleanState)}</a> &gt; 
+        <span style="color: #0a0a0a; font-weight: 600;">${y}</span>
       </nav>
-      <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
-        <div style="font-size: 11px; font-weight: 800; color: #0284c7; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">State Legislative Assembly Archive</div>
-        <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0;">${escapeAttr(cleanState)} Assembly Election Results ${y}</h1>
-        <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;">
+      <header style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 28px; margin-bottom: 24px;">
+        <div style="font-size: 11px; font-weight: 800; color: #0a0a0a; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">State Legislative Assembly Archive</div>
+        <h1 style="font-size: 30px; font-weight: 800; color: #0a0a0a; margin: 0 0 10px 0;">${escapeAttr(cleanState)} Assembly Election Results ${y}</h1>
+        <p style="font-size: 15px; color: #575753; margin: 0; line-height: 1.6;">
           Official party-wise seat tally for the <strong>${y} ${escapeAttr(cleanState)} Vidhan Sabha election</strong> (${total} seats)${top3Str ? `: ${escapeAttr(top3Str)}` : ''}.
         </p>
       </header>
       ${renderPartyTallyTable(pw, total)}
       ${siblingYears.length > 0 ? `
-        <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-          <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Other ${escapeAttr(cleanState)} Elections</h3>
+        <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Other ${escapeAttr(cleanState)} Elections</h3>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            ${siblingYears.map(o => `<a href="https://www.opinar.in/elections/state/${cleanSlug}/${o.year}" style="padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0284c7; font-weight: 700; font-size: 13px;">${escapeAttr(cleanState)} ${o.year}</a>`).join('')}
+            ${siblingYears.map(o => `<a href="https://www.opinar.in/elections/state/${cleanSlug}/${o.year}" style="padding: 6px 12px; background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; text-decoration: none; color: #0a0a0a; font-weight: 700; font-size: 13px;">${escapeAttr(cleanState)} ${o.year}</a>`).join('')}
           </div>
         </section>` : ''}
       ${stLeaders.length > 0 ? `
-        <section style="margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-          <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Current Sitting MLAs of ${escapeAttr(cleanState)}</h3>
+        <section style="margin-top: 24px; background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Current Sitting MLAs of ${escapeAttr(cleanState)}</h3>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            ${stLeaders.map(l => `<a href="https://www.opinar.in/directory/${l.id}" style="padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 13px;">${escapeAttr(l.name)} (${escapeAttr(l.party || 'IND')}) - ${escapeAttr(l.constituency || '')}</a>`).join('')}
+            ${stLeaders.map(l => `<a href="https://www.opinar.in/directory/${l.id}" style="padding: 6px 12px; background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; text-decoration: none; color: #0a0a0a; font-weight: 600; font-size: 13px;">${escapeAttr(l.name)} (${escapeAttr(l.party || 'IND')}) - ${escapeAttr(l.constituency || '')}</a>`).join('')}
           </div>
         </section>` : ''}
     </div>`;
@@ -1157,50 +1157,50 @@ if (fs.existsSync(geArchivePath)) {
 
       const bodyHtml = `
         <div style="max-width: 1020px; margin: 0 auto; padding: 32px 24px; font-family: Inter, -apple-system, sans-serif;">
-          <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 16px;">
-            <a href="https://www.opinar.in/" style="color: #0284c7; text-decoration: none;">Home</a> &gt;
-            <a href="https://www.opinar.in/elections/lok-sabha/2019" style="color: #0284c7; text-decoration: none;">Lok Sabha 2019</a> &gt;
-            <a href="https://www.opinar.in/elections/state/${stateSlug}" style="color: #0284c7; text-decoration: none;">${escapeAttr(rec.s)}</a> &gt;
-            <span style="color: #0f172a; font-weight: 600;">${escapeAttr(rec.c)}</span>
+          <nav aria-label="Breadcrumb" style="font-size: 13px; color: #73736e; margin-bottom: 16px;">
+            <a href="https://www.opinar.in/" style="color: #0a0a0a; text-decoration: none;">Home</a> &gt;
+            <a href="https://www.opinar.in/elections/lok-sabha/2019" style="color: #0a0a0a; text-decoration: none;">Lok Sabha 2019</a> &gt;
+            <a href="https://www.opinar.in/elections/state/${stateSlug}" style="color: #0a0a0a; text-decoration: none;">${escapeAttr(rec.s)}</a> &gt;
+            <span style="color: #0a0a0a; font-weight: 600;">${escapeAttr(rec.c)}</span>
           </nav>
-          <header style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 20px;">
-            <div style="font-size: 11px; font-weight: 800; color: #0284c7; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Lok Sabha 2019 • ${escapeAttr(rec.s)}</div>
-            <h1 style="font-size: 30px; font-weight: 800; color: #0f172a; margin: 0 0 12px 0;">${escapeAttr(rec.c)} Election Result (2019)</h1>
-            <p style="font-size: 14.5px; color: #334155; margin: 0; line-height: 1.6;">${escapeAttr(narrative)}</p>
+          <header style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 24px; margin-bottom: 20px;">
+            <div style="font-size: 11px; font-weight: 800; color: #0a0a0a; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Lok Sabha 2019 • ${escapeAttr(rec.s)}</div>
+            <h1 style="font-size: 30px; font-weight: 800; color: #0a0a0a; margin: 0 0 12px 0;">${escapeAttr(rec.c)} Election Result (2019)</h1>
+            <p style="font-size: 14.5px; color: #3a3a38; margin: 0; line-height: 1.6;">${escapeAttr(narrative)}</p>
           </header>
           ${matchedLeader ? `
-          <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;">
+          <section style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 16px 20px; margin-bottom: 20px;">
             <strong>Tracked Representative:</strong>
-            <a href="https://www.opinar.in/directory/${escapeAttr(matchedLeader.id)}" style="color: #0284c7; font-weight: 700; text-decoration: none; margin-left: 8px;">${escapeAttr(matchedLeader.name)} (${escapeAttr(matchedLeader.party || 'IND')}) → View Scorecard &amp; Ask Question</a>
+            <a href="https://www.opinar.in/directory/${escapeAttr(matchedLeader.id)}" style="color: #0a0a0a; font-weight: 700; text-decoration: none; margin-left: 8px;">${escapeAttr(matchedLeader.name)} (${escapeAttr(matchedLeader.party || 'IND')}) → View Scorecard &amp; Ask Question</a>
           </section>` : ''}
-          <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Candidate-Wise Votes (2019)</h2>
+          <section style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 20px; margin-bottom: 20px;">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Candidate-Wise Votes (2019)</h2>
             <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
-              <thead><tr style="border-bottom: 2px solid #e2e8f0; color: #64748b;"><th style="padding: 8px 10px;">Pos</th><th style="padding: 8px 10px;">Candidate</th><th style="padding: 8px 10px;">Party</th><th style="padding: 8px 10px; text-align: right;">Votes</th><th style="padding: 8px 10px; text-align: right;">Share</th></tr></thead>
+              <thead><tr style="border-bottom: 2px solid #c8c8c2; color: #73736e;"><th style="padding: 8px 10px;">Pos</th><th style="padding: 8px 10px;">Candidate</th><th style="padding: 8px 10px;">Party</th><th style="padding: 8px 10px; text-align: right;">Votes</th><th style="padding: 8px 10px; text-align: right;">Share</th></tr></thead>
               <tbody>
-                ${cands.map((c, idx) => `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 10px;">#${c.pos || idx + 1}</td><td style="padding: 8px 10px; font-weight: ${idx === 0 ? '700' : '400'};">${escapeAttr(c.n)}</td><td style="padding: 8px 10px;">${escapeAttr(c.p)}</td><td style="padding: 8px 10px; text-align: right;">${Number(c.v || 0).toLocaleString()}</td><td style="padding: 8px 10px; text-align: right;">${c.pct !== undefined && c.pct !== null ? `${c.pct}%` : '—'}</td></tr>`).join('')}
+                ${cands.map((c, idx) => `<tr style="border-bottom: 1px solid #ecece8;"><td style="padding: 8px 10px;">#${c.pos || idx + 1}</td><td style="padding: 8px 10px; font-weight: ${idx === 0 ? '700' : '400'};">${escapeAttr(c.n)}</td><td style="padding: 8px 10px;">${escapeAttr(c.p)}</td><td style="padding: 8px 10px; text-align: right;">${Number(c.v || 0).toLocaleString()}</td><td style="padding: 8px 10px; text-align: right;">${c.pct !== undefined && c.pct !== null ? `${c.pct}%` : '—'}</td></tr>`).join('')}
               </tbody>
             </table>
           </section>
           ${seatHistory.length > 1 ? `
-          <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Past Winners Timeline (${escapeAttr(rec.c)})</h2>
+          <section style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 20px; margin-bottom: 20px;">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Past Winners Timeline (${escapeAttr(rec.c)})</h2>
             <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left;">
-              <thead><tr style="border-bottom: 2px solid #e2e8f0; color: #64748b;"><th style="padding: 8px 10px;">Year</th><th style="padding: 8px 10px;">Winner</th><th style="padding: 8px 10px;">Party</th><th style="padding: 8px 10px; text-align: right;">Margin</th></tr></thead>
+              <thead><tr style="border-bottom: 2px solid #c8c8c2; color: #73736e;"><th style="padding: 8px 10px;">Year</th><th style="padding: 8px 10px;">Winner</th><th style="padding: 8px 10px;">Party</th><th style="padding: 8px 10px; text-align: right;">Margin</th></tr></thead>
               <tbody>
-                ${seatHistory.map(h => `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 10px;"><a href="https://www.opinar.in/elections/lok-sabha/${h.y}/${h.ss}/${h.cs}" style="color: #0284c7; font-weight: 700; text-decoration: none;">${h.y}</a></td><td style="padding: 8px 10px;">${escapeAttr(h.cands?.[0]?.n || '—')}</td><td style="padding: 8px 10px;">${escapeAttr(h.cands?.[0]?.p || '—')}</td><td style="padding: 8px 10px; text-align: right;">${Number(h.m || 0).toLocaleString()}</td></tr>`).join('')}
+                ${seatHistory.map(h => `<tr style="border-bottom: 1px solid #ecece8;"><td style="padding: 8px 10px;"><a href="https://www.opinar.in/elections/lok-sabha/${h.y}/${h.ss}/${h.cs}" style="color: #0a0a0a; font-weight: 700; text-decoration: none;">${h.y}</a></td><td style="padding: 8px 10px;">${escapeAttr(h.cands?.[0]?.n || '—')}</td><td style="padding: 8px 10px;">${escapeAttr(h.cands?.[0]?.p || '—')}</td><td style="padding: 8px 10px; text-align: right;">${Number(h.m || 0).toLocaleString()}</td></tr>`).join('')}
               </tbody>
             </table>
           </section>` : ''}
-          <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Frequently Asked Questions</h2>
-            ${faqItems.map(q => `<div style="margin-bottom: 10px;"><h3 style="font-size: 14.5px; margin: 0 0 4px 0;">${escapeAttr(q.name)}</h3><p style="font-size: 13.5px; color: #475569; margin: 0;">${escapeAttr(q.acceptedAnswer.text)}</p></div>`).join('')}
+          <section style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 20px; margin-bottom: 20px;">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0a0a0a; margin: 0 0 12px 0;">Frequently Asked Questions</h2>
+            ${faqItems.map(q => `<div style="margin-bottom: 10px;"><h3 style="font-size: 14.5px; margin: 0 0 4px 0;">${escapeAttr(q.name)}</h3><p style="font-size: 13.5px; color: #575753; margin: 0;">${escapeAttr(q.acceptedAnswer.text)}</p></div>`).join('')}
           </section>
           ${adjSeats.length > 0 ? `
-          <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 10px 0;">More ${escapeAttr(rec.s)} Lok Sabha Seats (2019)</h3>
+          <section style="background: #ffffff; border: 1px solid #c8c8c2; border-radius: 0px; padding: 20px;">
+            <h3 style="font-size: 16px; font-weight: 700; color: #0a0a0a; margin: 0 0 10px 0;">More ${escapeAttr(rec.s)} Lok Sabha Seats (2019)</h3>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-              ${adjSeats.map(a => `<a href="https://www.opinar.in/elections/lok-sabha/2019/${a.ss}/${a.cs}" style="padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0f172a; font-size: 13px;">${escapeAttr(a.c)} (${escapeAttr(a.cands?.[0]?.p || '')})</a>`).join('')}
+              ${adjSeats.map(a => `<a href="https://www.opinar.in/elections/lok-sabha/2019/${a.ss}/${a.cs}" style="padding: 6px 12px; background: #f5f5f2; border: 1px solid #c8c8c2; border-radius: 0px; text-decoration: none; color: #0a0a0a; font-size: 13px;">${escapeAttr(a.c)} (${escapeAttr(a.cands?.[0]?.p || '')})</a>`).join('')}
             </div>
           </section>` : ''}
         </div>`;

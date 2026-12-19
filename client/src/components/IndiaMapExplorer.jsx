@@ -35,7 +35,6 @@ const normState = (s) => {
   return STATE_ALIAS[clean] || clean;
 };
 
-// Geographic projection tuned for India bounding box (lon 67.8..97.6, lat 6.4..37.3)
 const projectPoint = ([lon, lat]) => {
   const x = ((lon - 67.8) / (97.6 - 67.8)) * 600 + 20;
   const y = ((37.3 - lat) / (37.3 - 6.4)) * 660 + 20;
@@ -67,8 +66,8 @@ const navigateClient = (url) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, defaultState = '' }) {
-  const [layer, setLayer] = useState(initialLayer); // 'ls' | 'states' | 'districts'
+export default function IndiaMapExplorer({ initialLayer = 'ls', defaultState = '' }) {
+  const [layer, setLayer] = useState(initialLayer);
   const [geoCache, setGeoCache] = useState({});
   const [ls2019Index, setLs2019Index] = useState({});
   const [loadingLayer, setLoadingLayer] = useState(true);
@@ -85,7 +84,6 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
     districts: '/maps/india_districts.geojson'
   };
 
-  // Fetch GeoJSON layer on demand
   useEffect(() => {
     let active = true;
     if (geoCache[layer]) {
@@ -111,7 +109,6 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
     return () => { active = false; };
   }, [layer]);
 
-  // Fetch 2019 Lok Sabha constituency results once when in Lok Sabha mode
   useEffect(() => {
     if (layer !== 'ls' || Object.keys(ls2019Index).length > 0) return;
     let active = true;
@@ -131,7 +128,6 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
     return () => { active = false; };
   }, [layer]);
 
-  // Index latest state assembly metadata for States layer
   const latestStateMeta = useMemo(() => {
     const map = {};
     (stateMetadata || []).forEach(d => {
@@ -188,40 +184,31 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
     return true;
   };
 
+  /* Monochrome Cartographic Fill Scale */
   const getFeatureFill = (f, isSelected, isHovered) => {
     const activeHighlight = stateFilter || searchTerm.trim();
     const isMatched = matchesFilter(f);
     if (activeHighlight && !isMatched) {
-      return dark ? '#18181B' : '#F1F5F9';
+      return '#ECECE8';
     }
+
+    if (isSelected) return '#0A0A0A';
+    if (isHovered) return '#2E2E2C';
 
     if (layer === 'ls') {
       const rec = matchLsRecord(f.props);
-      const base = rec?.party ? getPartyColor(rec.party) : (dark ? '#3F3F46' : '#CBD5E1');
-      if (isSelected) return '#38BDF8';
-      if (isHovered) return '#60A5FA';
-      return base;
+      return rec?.party ? getPartyColor(rec.party) : '#C8C8C2';
     }
 
     if (layer === 'states') {
       const stMeta = latestStateMeta[normState(f.props.name)];
-      const base = stMeta?.leadParty ? getPartyColor(stMeta.leadParty) : (dark ? '#334155' : '#94A3B8');
-      if (isSelected) return '#38BDF8';
-      if (isHovered) return '#60A5FA';
-      return base;
+      return stMeta?.leadParty ? getPartyColor(stMeta.leadParty) : '#B8B8B0';
     }
 
-    if (isSelected) return '#38BDF8';
-    if (isHovered) return '#60A5FA';
-    return dark ? '#334155' : '#CBD5E1';
+    return '#C8C8C2';
   };
 
   const activeFeature = selectedFeature || hoveredFeature;
-  const bgCard = dark ? '#27272A' : '#FFFFFF';
-  const bgPanel = dark ? '#18181B' : '#F8FAFC';
-  const borderCol = dark ? '#3F3F46' : '#E2E8F0';
-  const txtPrimary = dark ? '#FFFFFF' : '#0F172A';
-  const txtMuted = dark ? '#A1A1AA' : '#64748B';
 
   const vbW = 640 / zoom;
   const vbH = 700 / zoom;
@@ -229,38 +216,29 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
   const vbY = Math.max(0, Math.min(700 - vbH, (700 - vbH) / 2 + pan.y));
 
   return (
-    <div style={{ backgroundColor: bgCard, border: `1px solid ${borderCol}`, borderRadius: '14px', padding: '20px', marginBottom: '24px' }}>
-      {/* Top Controls Row */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+    <div className="gazette-card" style={{ padding: '22px 24px', marginBottom: '26px', borderTop: '2px solid var(--ink-black)' }}>
+      {/* Top Cartographic Controls */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--rule-hairline)' }}>
         <div>
-          <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#38BDF8', letterSpacing: '0.06em', marginBottom: '2px' }}>
-            INTERACTIVE INDIA ELECTORAL ATLAS
+          <div className="broadsheet-kicker" style={{ marginBottom: '2px' }}>
+            ENGRAVED CARTOGRAPHIC ATLAS • REPUBLIC OF INDIA
           </div>
-          <h2 style={{ fontSize: '20px', fontWeight: 800, color: txtPrimary, margin: 0 }}>
-            Click Any Constituency, State or District
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '21px', fontWeight: 800, color: 'var(--ink-black)', margin: 0 }}>
+            Inspect Any Constituency, State, or District Boundary
           </h2>
         </div>
 
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', backgroundColor: bgPanel, padding: '4px', borderRadius: '10px', border: `1px solid ${borderCol}` }}>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
           {[
-            { id: 'ls', label: '🏛️ Lok Sabha (543)' },
-            { id: 'states', label: '🗺️ States & MLC (35)' },
-            { id: 'districts', label: '📍 Districts & Zilla Parishad' }
+            { id: 'ls', label: 'I. Lok Sabha (543)' },
+            { id: 'states', label: 'II. States & MLC (35)' },
+            { id: 'districts', label: 'III. Districts & Zilla Parishad' }
           ].map(tab => (
             <button
               key={tab.id}
               type="button"
               onClick={() => { setLayer(tab.id); setSelectedFeature(null); setHoveredFeature(null); }}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '7px',
-                border: 'none',
-                backgroundColor: layer === tab.id ? '#2563EB' : 'transparent',
-                color: layer === tab.id ? '#FFFFFF' : txtMuted,
-                fontSize: '12px',
-                fontWeight: 700,
-                cursor: 'pointer'
-              }}
+              className={`broadsheet-tab ${layer === tab.id ? 'active' : ''}`}
             >
               {tab.label}
             </button>
@@ -268,42 +246,44 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
         </div>
       </div>
 
-      {/* Filter & Zoom Bar */}
-      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '14px' }}>
+      {/* Filter & Scale Controls */}
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px' }}>
         <input
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder={layer === 'ls' ? 'Search constituency (e.g. Varanasi, Panaji)...' : layer === 'states' ? 'Search state / UT...' : 'Search district...'}
-          style={{ flex: '1 1 200px', padding: '8px 12px', fontSize: '13px', backgroundColor: bgPanel, color: txtPrimary, border: `1px solid ${borderCol}`, borderRadius: '8px' }}
+          placeholder={layer === 'ls' ? 'Search parliamentary seat (e.g. Varanasi, Panaji)...' : layer === 'states' ? 'Search state or union territory...' : 'Search administrative district...'}
+          style={{ flex: '1 1 220px' }}
         />
         <select
           value={stateFilter}
           onChange={(e) => setStateFilter(e.target.value)}
-          style={{ width: 'auto', minWidth: '170px', padding: '8px 10px', fontSize: '13px', backgroundColor: bgPanel, color: txtPrimary, border: `1px solid ${borderCol}`, borderRadius: '8px' }}
+          style={{ width: 'auto', minWidth: '180px' }}
         >
-          <option value="">All States & UTs</option>
+          <option value="">All States &amp; UTs</option>
           {availableStates.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
 
         <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-          <button type="button" onClick={() => setZoom(z => Math.min(4, Number((z + 0.5).toFixed(1))))} style={{ padding: '7px 11px', borderRadius: '7px', border: `1px solid ${borderCol}`, backgroundColor: bgPanel, color: txtPrimary, fontWeight: 700, cursor: 'pointer' }}>+</button>
-          <button type="button" onClick={() => setZoom(z => Math.max(1, Number((z - 0.5).toFixed(1))))} style={{ padding: '7px 11px', borderRadius: '7px', border: `1px solid ${borderCol}`, backgroundColor: bgPanel, color: txtPrimary, fontWeight: 700, cursor: 'pointer' }}>−</button>
-          <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setStateFilter(''); setSearchTerm(''); setSelectedFeature(null); }} style={{ padding: '7px 10px', borderRadius: '7px', border: `1px solid ${borderCol}`, backgroundColor: bgPanel, color: txtMuted, fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Reset</button>
+          <button type="button" onClick={() => setZoom(z => Math.min(4, Number((z + 0.5).toFixed(1))))} className="btn-secondary" style={{ padding: '0 12px' }}>+</button>
+          <button type="button" onClick={() => setZoom(z => Math.max(1, Number((z - 0.5).toFixed(1))))} className="btn-secondary" style={{ padding: '0 12px' }}>−</button>
+          <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setStateFilter(''); setSearchTerm(''); setSelectedFeature(null); }} className="btn-secondary" style={{ fontSize: '10.5px' }}>RESET PLATE</button>
         </div>
       </div>
 
-      {/* Main Split: SVG Map Left + Inspector Panel Right */}
-      <div className="two-column-grid" style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '18px', alignItems: 'start' }}>
-        <div style={{ backgroundColor: bgPanel, borderRadius: '12px', border: `1px solid ${borderCol}`, padding: '8px', position: 'relative', minHeight: '420px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {/* Split Plate: Engraved SVG Map Left + Gazetteer Ledger Right */}
+      <div className="two-column-grid" style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '20px', alignItems: 'start' }}>
+        <div style={{ backgroundColor: 'var(--paper-canvas)', border: '1px solid var(--ink-black)', padding: '12px', position: 'relative', minHeight: '430px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loadingLayer ? (
-            <div style={{ color: txtMuted, fontSize: '13px', fontFamily: 'var(--font-mono)' }}>LOADING GEOJSON MAP LAYER...</div>
+            <div style={{ color: 'var(--ink-pewter)', fontSize: '11.5px', fontFamily: 'var(--font-mono)', letterSpacing: '0.08em' }}>
+              ENGRAVING CARTOGRAPHIC PLATE...
+            </div>
           ) : (
             <svg
               viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
               style={{ width: '100%', height: 'auto', maxHeight: '540px', display: 'block', touchAction: 'manipulation' }}
               role="img"
-              aria-label="Interactive Electoral Map of India"
+              aria-label="Monochrome Cartographic Electoral Map of India"
             >
               {features.map((f) => {
                 const isSelected = selectedFeature?.id === f.id;
@@ -313,9 +293,9 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
                     key={f.id}
                     d={f.pathD}
                     fill={getFeatureFill(f, isSelected, isHovered)}
-                    fillOpacity={isSelected || isHovered ? 0.95 : 0.82}
-                    stroke={isSelected ? '#FFFFFF' : (dark ? '#09090B' : '#FFFFFF')}
-                    strokeWidth={isSelected ? 1.4 / zoom : (layer === 'states' ? 0.9 / zoom : 0.45 / zoom)}
+                    fillOpacity={isSelected ? 1 : (isHovered ? 0.92 : 0.85)}
+                    stroke={isSelected ? '#FFFFFF' : '#F5F5F2'}
+                    strokeWidth={isSelected ? 1.5 / zoom : (layer === 'states' ? 0.95 / zoom : 0.45 / zoom)}
                     style={{ cursor: 'pointer', transition: 'fill 120ms ease' }}
                     onMouseEnter={() => setHoveredFeature(f)}
                     onMouseLeave={() => setHoveredFeature(null)}
@@ -329,16 +309,22 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
           )}
         </div>
 
-        {/* Detail Inspector Card */}
-        <div style={{ backgroundColor: bgPanel, borderRadius: '12px', border: `1px solid ${borderCol}`, padding: '18px', minHeight: '280px' }}>
+        {/* Gazetteer Detail Ledger */}
+        <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', borderTop: '2px solid var(--ink-black)', padding: '20px', minHeight: '290px' }}>
           {!activeFeature ? (
-            <div style={{ color: txtMuted, fontSize: '13.5px', lineHeight: 1.6 }}>
-              <div style={{ fontSize: '26px', marginBottom: '8px' }}>🗺️</div>
-              <strong style={{ color: txtPrimary, display: 'block', marginBottom: '6px' }}>Select any region on the map</strong>
-              Hover or click any Parliamentary Constituency, State, or District polygon to view party strength, sitting winner, local body governance tier, and jump directly to full tables.
-              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: `1px solid ${borderCol}`, fontSize: '12px' }}>
-                <div>🟠 BJP &nbsp; 🔵 INC &nbsp; 🔴 SP / CPI(M) &nbsp; 🟢 AITC / BJD</div>
-                <div style={{ marginTop: '4px' }}>🟡 TDP &nbsp; ⚪ Regional / Allies</div>
+            <div style={{ fontFamily: 'var(--font-editorial)', color: 'var(--ink-graphite)', fontSize: '14.5px', lineHeight: 1.65 }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'var(--ink-pewter)', letterSpacing: '0.1em', marginBottom: '6px' }}>
+                § CARTOGRAPHIC GAZETTEER
+              </div>
+              <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', color: 'var(--ink-black)', display: 'block', marginBottom: '8px' }}>
+                Select Any Region on the Map Plate
+              </strong>
+              Hover or click any Parliamentary Constituency, State, or District boundary to inspect returned winners, majority margins, and jump directly to full archival rolls.
+              <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--rule-hairline)', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-charcoal)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div><span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#0A0A0A', marginRight: '6px' }} /> DEEP INK — BJP / NDA MAJORITY</div>
+                <div><span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#3A3A38', marginRight: '6px' }} /> GRAPHITE — INC / UPA SEATS</div>
+                <div><span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#666660', marginRight: '6px' }} /> PEWTER — REGIONAL &amp; STATE PARTIES</div>
+                <div><span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#C8C8C2', border: '1px solid #73736E', marginRight: '6px' }} /> SILVER — DELIMITATION BOUNDARY</div>
               </div>
             </div>
           ) : layer === 'ls' ? (() => {
@@ -351,31 +337,31 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
             const flagUrl = getPartyFlag(party);
             return (
               <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#38BDF8', fontWeight: 700, marginBottom: '4px' }}>
-                  LOK SABHA SEAT {activeFeature.props.pcNo ? `#${activeFeature.props.pcNo}` : ''} • {stateName.toUpperCase()}
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-pewter)', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '4px' }}>
+                  LOK SABHA CONSTITUENCY {activeFeature.props.pcNo ? `NO. ${activeFeature.props.pcNo}` : ''} • {stateName.toUpperCase()}
                 </div>
-                <h3 style={{ fontSize: '22px', fontWeight: 800, color: txtPrimary, margin: '0 0 12px 0' }}>{seatName}</h3>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 900, color: 'var(--ink-black)', margin: '0 0 14px 0' }}>{seatName}</h3>
 
                 {rec ? (
-                  <div style={{ backgroundColor: bgCard, borderRadius: '10px', padding: '14px', border: `1px solid ${borderCol}`, marginBottom: '14px' }}>
-                    <div style={{ fontSize: '11px', color: txtMuted, marginBottom: '4px' }}>2019 ELECTED MP &amp; PARTY</div>
-                    <div style={{ fontSize: '16px', fontWeight: 800, color: txtPrimary, marginBottom: '6px' }}>{rec.winner}</div>
+                  <div style={{ backgroundColor: 'var(--paper-sheet)', padding: '14px', border: '1px solid var(--rule-hairline)', marginBottom: '16px' }}>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', marginBottom: '4px' }}>RETURNED MP &amp; PARTY</div>
+                    <div style={{ fontFamily: 'var(--font-serif)', fontSize: '17px', fontWeight: 800, color: 'var(--ink-black)', marginBottom: '8px' }}>{rec.winner}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
                       {flagUrl ? (
-                        <img src={flagUrl} alt="" style={{ width: '18px', height: '18px', objectFit: 'contain', backgroundColor: '#FFF', borderRadius: '3px' }} />
+                        <img src={flagUrl} alt="" style={{ width: '16px', height: '16px', objectFit: 'contain', backgroundColor: '#FFF', border: '1px solid var(--rule-hairline)', padding: '1px' }} />
                       ) : (
                         <span>{getPartySymbol(party)}</span>
                       )}
-                      <span style={{ fontWeight: 700, color: getPartyColor(party) }}>{party}</span>
+                      <span className="badge badge-official">{party}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', color: txtMuted }}>
-                      <span>Margin: <strong style={{ color: '#10B981' }}>{Number(rec.margin || 0).toLocaleString()}</strong></span>
-                      {rec.turnout_percentage && <span>Turnout: <strong style={{ color: txtPrimary }}>{rec.turnout_percentage}%</strong></span>}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--ink-slate)' }}>
+                      <span>MARGIN: <strong style={{ color: 'var(--ink-black)' }}>{Number(rec.margin || 0).toLocaleString()}</strong></span>
+                      {rec.turnout_percentage && <span>TURNOUT: <strong style={{ color: 'var(--ink-black)' }}>{rec.turnout_percentage}%</strong></span>}
                     </div>
                   </div>
                 ) : (
-                  <div style={{ fontSize: '13px', color: txtMuted, marginBottom: '14px' }}>
-                    Delimitation boundary in {stateName}. Open full constituency archive to browse election cycles.
+                  <div style={{ fontFamily: 'var(--font-editorial)', fontSize: '14px', color: 'var(--ink-slate)', marginBottom: '16px' }}>
+                    Delimitation boundary in {stateName}. Open the full constituency register to inspect electoral cycles.
                   </div>
                 )}
 
@@ -383,16 +369,18 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
                   <button
                     type="button"
                     onClick={() => navigateClient(`/elections/lok-sabha/2019/${sSlug}/${cSlug}`)}
-                    style={{ padding: '10px 14px', borderRadius: '8px', border: 'none', backgroundColor: '#2563EB', color: '#FFFFFF', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
+                    className="btn-primary"
+                    style={{ width: '100%' }}
                   >
-                    Open Full Seat History &amp; Mood Poll →
+                    Open Full Seat Return &amp; Ballot →
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateClient(`/elections/state/${sSlug}`)}
-                    style={{ padding: '9px 14px', borderRadius: '8px', border: `1px solid ${borderCol}`, backgroundColor: 'transparent', color: txtPrimary, fontWeight: 600, fontSize: '12.5px', cursor: 'pointer' }}
+                    className="btn-secondary"
+                    style={{ width: '100%' }}
                   >
-                    Explore {stateName} Assembly Hub →
+                    Inspect {stateName} Assembly Archive →
                   </button>
                 </div>
               </div>
@@ -404,21 +392,21 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
             const hasMlc = BICAMERAL_MLC_STATES.has(normState(stName));
             return (
               <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#38BDF8', fontWeight: 700, marginBottom: '4px' }}>
-                  STATE / UNION TERRITORY HUB
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-pewter)', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '4px' }}>
+                  STATE / UNION TERRITORY REGISTER
                 </div>
-                <h3 style={{ fontSize: '22px', fontWeight: 800, color: txtPrimary, margin: '0 0 12px 0' }}>{stName}</h3>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 900, color: 'var(--ink-black)', margin: '0 0 14px 0' }}>{stName}</h3>
                 {meta && (
-                  <div style={{ backgroundColor: bgCard, borderRadius: '10px', padding: '14px', border: `1px solid ${borderCol}`, marginBottom: '12px', fontSize: '13px' }}>
-                    <div style={{ color: txtMuted, marginBottom: '4px' }}>Latest Assembly Cycle: <strong style={{ color: txtPrimary }}>{meta.year}</strong></div>
-                    <div style={{ color: txtMuted, marginBottom: '4px' }}>Assembly Strength: <strong style={{ color: txtPrimary }}>{meta.totalSeats} Seats</strong></div>
+                  <div style={{ backgroundColor: 'var(--paper-sheet)', padding: '14px', border: '1px solid var(--rule-hairline)', marginBottom: '14px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                    <div style={{ color: 'var(--ink-slate)', marginBottom: '6px' }}>LATEST CYCLE: <strong style={{ color: 'var(--ink-black)' }}>{meta.year}</strong></div>
+                    <div style={{ color: 'var(--ink-slate)', marginBottom: '6px' }}>CHAMBER STRENGTH: <strong style={{ color: 'var(--ink-black)' }}>{meta.totalSeats} SEATS</strong></div>
                     {meta.leadParty && (
-                      <div style={{ color: txtMuted }}>
-                        Leading Party: <strong style={{ color: getPartyColor(meta.leadParty) }}>{meta.leadParty} ({meta.leadSeats})</strong>
+                      <div style={{ color: 'var(--ink-slate)' }}>
+                        LEADING PARTY: <strong style={{ color: 'var(--ink-black)' }}>{meta.leadParty} ({meta.leadSeats})</strong>
                       </div>
                     )}
-                    <div style={{ marginTop: '8px', fontSize: '12px', color: hasMlc ? '#10B981' : txtMuted }}>
-                      {hasMlc ? '✓ Bicameral Legislature (Vidhan Sabha + Vidhan Parishad MLC)' : '• Unicameral Legislature (Vidhan Sabha)'}
+                    <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--rule-light)', fontSize: '11px', color: 'var(--ink-charcoal)' }}>
+                      {hasMlc ? '✓ Bicameral Legislature (Vidhan Sabha + Vidhan Parishad)' : '• Unicameral Legislature (Vidhan Sabha)'}
                     </div>
                   </div>
                 )}
@@ -426,16 +414,18 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
                   <button
                     type="button"
                     onClick={() => navigateClient(`/elections/state/${stSlug}`)}
-                    style={{ padding: '10px 14px', borderRadius: '8px', border: 'none', backgroundColor: '#2563EB', color: '#FFFFFF', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
+                    className="btn-primary"
+                    style={{ width: '100%' }}
                   >
-                    Open {stName} Election Results →
+                    Open {stName} Assembly Returns →
                   </button>
                   <button
                     type="button"
                     onClick={() => { setStateFilter(stName); setLayer('ls'); setSelectedFeature(null); }}
-                    style={{ padding: '9px 14px', borderRadius: '8px', border: `1px solid ${borderCol}`, backgroundColor: 'transparent', color: txtPrimary, fontWeight: 600, fontSize: '12.5px', cursor: 'pointer' }}
+                    className="btn-secondary"
+                    style={{ width: '100%' }}
                   >
-                    Zoom Into Lok Sabha Seats in {stName}
+                    Inspect Lok Sabha Seats in {stName}
                   </button>
                 </div>
               </div>
@@ -446,27 +436,29 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', dark = true, def
             const stSlug = toSlug(st);
             return (
               <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#38BDF8', fontWeight: 700, marginBottom: '4px' }}>
-                  DISTRICT / ZILLA PARISHAD TIER
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-pewter)', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '4px' }}>
+                  ADMINISTRATIVE DISTRICT &amp; ZILLA PARISHAD
                 </div>
-                <h3 style={{ fontSize: '22px', fontWeight: 800, color: txtPrimary, margin: '0 0 8px 0' }}>{dist}</h3>
-                <p style={{ fontSize: '13px', color: txtMuted, margin: '0 0 14px 0' }}>
-                  District governance under <strong style={{ color: txtPrimary }}>{st}</strong> covering Zilla Parishad, Block Samitis, and Urban Local Bodies.
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 900, color: 'var(--ink-black)', margin: '0 0 8px 0' }}>{dist}</h3>
+                <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14.5px', color: 'var(--ink-graphite)', margin: '0 0 16px 0', lineHeight: 1.6 }}>
+                  District jurisdiction within <strong style={{ color: 'var(--ink-black)' }}>{st}</strong> encompassing Zilla Parishad wards, Block Samitis, and Urban Local Bodies.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <button
                     type="button"
                     onClick={() => navigateClient(`/elections/state/${stSlug}`)}
-                    style={{ padding: '10px 14px', borderRadius: '8px', border: 'none', backgroundColor: '#2563EB', color: '#FFFFFF', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
+                    className="btn-primary"
+                    style={{ width: '100%' }}
                   >
-                    Explore {st} Assembly &amp; MLAs →
+                    Inspect {st} Assembly &amp; MLAs →
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateClient('/elections/municipal')}
-                    style={{ padding: '9px 14px', borderRadius: '8px', border: `1px solid ${borderCol}`, backgroundColor: 'transparent', color: txtPrimary, fontWeight: 600, fontSize: '12.5px', cursor: 'pointer' }}
+                    className="btn-secondary"
+                    style={{ width: '100%' }}
                   >
-                    View Municipal Bodies in District →
+                    Browse Municipal Corporations →
                   </button>
                 </div>
               </div>

@@ -5,11 +5,11 @@ import { api } from '../api/client';
 import IndiaMapExplorer from './IndiaMapExplorer';
 
 const RURAL_ISSUES = [
-  { key: 'roads', label: 'Rural Roads / PMGSY', icon: '🛣️' },
-  { key: 'water', label: 'Drinking Water / Irrigation', icon: '💧' },
-  { key: 'electricity', label: 'Feeder Power Supply', icon: '⚡' },
-  { key: 'healthSchools', label: 'PHCs & Govt Schools', icon: '🏥' },
-  { key: 'jobsSafety', label: 'MGNREGA & Rural Livelihood', icon: '🌾' }
+  { key: 'roads', label: 'Rural Roads / PMGSY' },
+  { key: 'water', label: 'Drinking Water & Irrigation' },
+  { key: 'electricity', label: 'Feeder Power Supply' },
+  { key: 'healthSchools', label: 'PHCs & Rural Schools' },
+  { key: 'jobsSafety', label: 'MGNREGA & Livelihood' }
 ];
 
 const THREE_TIER_STATES = [
@@ -80,57 +80,48 @@ export default function PanchayatView() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <Helmet>
-        <title>Panchayati Raj &amp; Zilla Parishad Elections India | Opinar</title>
+        <title>Panchayati Raj &amp; Zilla Parishad Elections India | The Opinar Gazette</title>
         <meta name="description" content="Explore India's 3-tier Panchayati Raj system across Zilla Parishads, Panchayat Samitis, and Gram Panchayats by State & District on Opinar." />
         <link rel="canonical" href="https://www.opinar.in/elections/panchayats" />
       </Helmet>
 
-      {/* Top Explainer + Map Toggle */}
-      <div style={{ backgroundColor: '#27272A', border: '1px solid #3F3F46', borderRadius: '12px', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+      {/* Top 73rd Amendment Ledger Banner */}
+      <div className="gazette-card" style={{ padding: '22px 24px', borderTop: '2px solid var(--ink-black)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#10B981', letterSpacing: '0.06em', marginBottom: '4px' }}>
-            73RD CONSTITUTIONAL AMENDMENT • 3-TIER RURAL GOVERNANCE
+          <div className="broadsheet-kicker" style={{ marginBottom: '4px' }}>
+            73RD CONSTITUTIONAL AMENDMENT • THREE-TIER RURAL SELF-GOVERNANCE
           </div>
-          <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 6px 0' }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, color: 'var(--ink-black)', margin: '0 0 6px 0' }}>
             Zilla Parishad → Panchayat Samiti (Block) → Gram Panchayat
           </h2>
-          <p style={{ fontSize: '13.5px', color: '#A1A1AA', margin: 0 }}>
-            Browse all {(statesDistrictsData || []).reduce((acc, s) => acc + (s.districts?.length || 0), 0)} districts across India and rate local Zilla Parishad / Rural civic priorities.
+          <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14.5px', color: 'var(--ink-graphite)', margin: 0 }}>
+            Inspect all {(statesDistrictsData || []).reduce((acc, s) => acc + (s.districts?.length || 0), 0)} district jurisdictions across India and record rural civic priorities.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setShowDistrictMap(!showDistrictMap)}
-          style={{
-            padding: '9px 16px',
-            borderRadius: '8px',
-            border: '1px solid #38BDF8',
-            backgroundColor: showDistrictMap ? '#0284C7' : '#18181B',
-            color: '#FFFFFF',
-            fontWeight: 700,
-            fontSize: '13px',
-            cursor: 'pointer'
-          }}
+          className={showDistrictMap ? 'btn-primary' : 'btn-secondary'}
         >
-          {showDistrictMap ? 'Hide District Map' : '🗺️ Open Interactive District Map'}
+          {showDistrictMap ? 'HIDE DISTRICT ATLAS' : 'OPEN DISTRICT ATLAS'}
         </button>
       </div>
 
       {showDistrictMap && (
-        <IndiaMapExplorer initialLayer="districts" dark={true} defaultState={selectedState} />
+        <IndiaMapExplorer initialLayer="districts" defaultState={selectedState} />
       )}
 
-      {/* District Browser & Rural Civic Pulse */}
-      <div className="two-column-grid" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '18px', alignItems: 'start' }}>
-        <div style={{ backgroundColor: '#27272A', border: '1px solid #3F3F46', borderRadius: '12px', padding: '18px' }}>
+      {/* District Gazetteer & Zilla Parishad Ballot */}
+      <div className="two-column-grid" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '20px', alignItems: 'start' }}>
+        <div className="gazette-card" style={{ padding: '20px 22px', borderTop: '2px solid var(--ink-black)' }}>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '14px' }}>
             <select
               value={selectedState}
               onChange={(e) => { setSelectedState(e.target.value); setSelectedDistrict(''); setSearchDistrict(''); }}
-              style={{ flex: '1 1 180px', padding: '8px 12px', backgroundColor: '#18181B', color: '#FFF', border: '1px solid #3F3F46', borderRadius: '8px', fontSize: '13.5px' }}
+              style={{ flex: '1 1 180px' }}
             >
               {statesList.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -138,13 +129,13 @@ export default function PanchayatView() {
               type="text"
               value={searchDistrict}
               onChange={(e) => setSearchDistrict(e.target.value)}
-              placeholder={`Search districts in ${selectedState}...`}
-              style={{ flex: '1 1 180px', padding: '8px 12px', backgroundColor: '#18181B', color: '#FFF', border: '1px solid #3F3F46', borderRadius: '8px', fontSize: '13.5px' }}
+              placeholder={`Filter districts in ${selectedState}...`}
+              style={{ flex: '1 1 180px' }}
             />
           </div>
 
-          <div style={{ fontSize: '12px', color: '#A1A1AA', marginBottom: '10px' }}>
-            Showing {stateDistricts.length} Districts / Zilla Parishad Regions in <strong style={{ color: '#FFF' }}>{selectedState}</strong>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)', marginBottom: '12px', letterSpacing: '0.04em' }}>
+            SHOWING {stateDistricts.length} ZILLA PARISHAD JURISDICTIONS IN <strong style={{ color: 'var(--ink-black)' }}>{selectedState.toUpperCase()}</strong>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(145px, 1fr))', gap: '8px', maxHeight: '300px', overflowY: 'auto' }}>
@@ -155,67 +146,49 @@ export default function PanchayatView() {
                   key={dist}
                   type="button"
                   onClick={() => setSelectedDistrict(dist)}
-                  style={{
-                    textAlign: 'left',
-                    padding: '9px 10px',
-                    borderRadius: '8px',
-                    border: active ? '1.5px solid #10B981' : '1px solid #3F3F46',
-                    backgroundColor: active ? 'rgba(16, 185, 129, 0.14)' : '#18181B',
-                    color: active ? '#6EE7B7' : '#E4E4E7',
-                    fontSize: '12.5px',
-                    fontWeight: active ? 700 : 500,
-                    cursor: 'pointer'
-                  }}
+                  className={`broadsheet-tab ${active ? 'active' : ''}`}
+                  style={{ textAlign: 'left', justifyContent: 'flex-start', padding: '8px 10px', fontSize: '11px' }}
                 >
-                  📍 {dist}
+                  § {dist}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Selected District / Zilla Parishad Pulse */}
-        <div style={{ backgroundColor: '#27272A', border: '1px solid #3F3F46', borderRadius: '12px', padding: '20px' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: '#10B981', marginBottom: '4px' }}>
-            ZILLA PARISHAD PULSE • ग्राम पंचायत सर्वे
+        {/* Selected District / Zilla Parishad Ballot */}
+        <div className="gazette-card" style={{ padding: '22px 24px', borderTop: '2px solid var(--ink-black)' }}>
+          <div className="broadsheet-kicker" style={{ marginBottom: '4px' }}>
+            ZILLA PARISHAD BALLOT • ग्राम पंचायत सर्वे
           </div>
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 6px 0' }}>
+          <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, color: 'var(--ink-black)', margin: '0 0 6px 0' }}>
             {activeDistrict || selectedState} District Panchayat
           </h3>
-          <p style={{ fontSize: '12.5px', color: '#A1A1AA', margin: '0 0 14px 0' }}>
-            Rate rural civic infrastructure under {activeDistrict || selectedState}, {selectedState}:
+          <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14px', color: 'var(--ink-slate)', margin: '0 0 16px 0' }}>
+            Evaluate rural civic infrastructure under {activeDistrict || selectedState}, {selectedState}:
           </p>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
             {[
-              { key: 'satisfied', label: '👍 Working Well', cnt: activePulse?.satisfied || 0 },
-              { key: 'neutral', label: '😐 Average', cnt: activePulse?.neutral || 0 },
-              { key: 'dissatisfied', label: '👎 Needs Attention', cnt: activePulse?.dissatisfied || 0 }
+              { key: 'satisfied', label: '[✓] Working Well', cnt: activePulse?.satisfied || 0 },
+              { key: 'neutral', label: '[•] Average', cnt: activePulse?.neutral || 0 },
+              { key: 'dissatisfied', label: '[✕] Needs Attention', cnt: activePulse?.dissatisfied || 0 }
             ].map(b => (
               <button
                 key={b.key}
                 type="button"
                 disabled={saving}
                 onClick={() => handleDistrictPulse({ rating: b.key })}
-                style={{
-                  flex: '1 1 auto',
-                  padding: '8px 10px',
-                  borderRadius: '8px',
-                  border: '1px solid #3F3F46',
-                  backgroundColor: '#18181B',
-                  color: '#FFFFFF',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer'
-                }}
+                className="broadsheet-tab"
+                style={{ flex: '1 1 auto', justifyContent: 'center' }}
               >
                 {b.label} ({b.cnt})
               </button>
             ))}
           </div>
 
-          <div style={{ fontSize: '12px', color: '#A1A1AA', marginBottom: '8px', fontWeight: 600 }}>
-            Tap Rural Priority Issue:
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-pewter)', marginBottom: '8px', fontWeight: 700, letterSpacing: '0.06em' }}>
+            RECORD RURAL PRIORITY SUBJECT:
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
             {RURAL_ISSUES.map(iss => {
@@ -226,17 +199,10 @@ export default function PanchayatView() {
                   type="button"
                   disabled={saving}
                   onClick={() => handleDistrictPulse({ issueKey: iss.key })}
-                  style={{
-                    padding: '5px 10px',
-                    borderRadius: '99px',
-                    border: '1px solid #3F3F46',
-                    backgroundColor: '#18181B',
-                    color: '#E4E4E7',
-                    fontSize: '11.5px',
-                    cursor: 'pointer'
-                  }}
+                  className="broadsheet-tab"
+                  style={{ padding: '4px 10px', fontSize: '10.5px' }}
                 >
-                  {iss.icon} {iss.label}{cnt > 0 ? ` (${cnt})` : ''}
+                  {iss.label}{cnt > 0 ? ` (${cnt})` : ''}
                 </button>
               );
             })}
@@ -244,40 +210,43 @@ export default function PanchayatView() {
         </div>
       </div>
 
-      {/* State-Wise 3-Tier Panchayati Raj Summary Cards */}
+      {/* State-Wise 3-Tier Panchayati Raj Register */}
       <div>
-        <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#FFFFFF', margin: '0 0 12px 0' }}>
-          Major State Panchayati Raj Structures (SEC Polls)
-        </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
-          {THREE_TIER_STATES.map((item) => (
-            <div
-              key={item.state}
-              onClick={() => { setSelectedState(item.state); setSelectedDistrict(''); }}
-              style={{
-                backgroundColor: selectedState === item.state ? '#1E293B' : '#27272A',
-                border: selectedState === item.state ? '1px solid #10B981' : '1px solid #3F3F46',
-                borderRadius: '10px',
-                padding: '14px 16px',
-                cursor: 'pointer'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <strong style={{ color: '#FFFFFF', fontSize: '14.5px' }}>{item.state}</strong>
-                <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#10B981', fontWeight: 700 }}>
-                  Cycle: {item.lastCycle}
-                </span>
+        <div className="broadsheet-section-header">
+          <h3 className="broadsheet-section-title">State Panchayati Raj Structures (SEC Registers)</h3>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '16px' }}>
+          {THREE_TIER_STATES.map((item) => {
+            const isSelected = selectedState === item.state;
+            return (
+              <div
+                key={item.state}
+                onClick={() => { setSelectedState(item.state); setSelectedDistrict(''); }}
+                className="gazette-card"
+                style={{
+                  borderTop: isSelected ? '3px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
+                  backgroundColor: isSelected ? 'var(--paper-tint)' : 'var(--paper-sheet)',
+                  padding: '18px 20px',
+                  cursor: 'pointer'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <strong style={{ fontFamily: 'var(--font-serif)', color: 'var(--ink-black)', fontSize: '17px' }}>{item.state}</strong>
+                  <span className="badge badge-official">CYCLE: {item.lastCycle}</span>
+                </div>
+                <div style={{ display: 'flex', gap: '14px', fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--ink-charcoal)', marginBottom: '6px' }}>
+                  <span>ZILLA PARISHADS: <strong>{item.zpCount}</strong></span>
+                  <span>BLOCKS: <strong>{item.blocks}</strong></span>
+                </div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)', marginBottom: '8px' }}>
+                  GRAM PANCHAYATS: <strong style={{ color: 'var(--ink-black)' }}>{item.gramPanchayats}</strong>
+                </div>
+                <div style={{ fontFamily: 'var(--font-editorial)', fontSize: '13.5px', color: 'var(--ink-graphite)', lineHeight: 1.5 }}>
+                  {item.notes}
+                </div>
               </div>
-              <div style={{ display: 'flex', gap: '12px', fontSize: '12px', color: '#E4E4E7', marginBottom: '6px' }}>
-                <span>Zilla Parishads: <strong>{item.zpCount}</strong></span>
-                <span>Blocks: <strong>{item.blocks}</strong></span>
-              </div>
-              <div style={{ fontSize: '11.5px', color: '#A1A1AA', marginBottom: '4px' }}>
-                Gram Panchayats: <strong style={{ color: '#D4D4D8' }}>{item.gramPanchayats}</strong>
-              </div>
-              <div style={{ fontSize: '11.5px', color: '#94A3B8', lineHeight: 1.4 }}>{item.notes}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -11,11 +11,15 @@ export default function Leaders({ onSelectLeader }) {
   const [leaders, setLeaders] = useState(initialLeaders || []);
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [stateFilter, setStateFilter] = useState('');
+  const [stateFilter, setStateFilter] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('state') || '';
+    }
+    return '';
+  });
   const [partyFilter, setPartyFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
-  
-  // Pagination & Scroll State
+
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -24,7 +28,6 @@ export default function Leaders({ onSelectLeader }) {
 
   const observerTarget = useRef(null);
 
-  // 1. Debounce Search Input (250ms delay to eliminate typing lag)
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -32,7 +35,6 @@ export default function Leaders({ onSelectLeader }) {
     return () => clearTimeout(handler);
   }, [searchInput]);
 
-  // 2. Fetch Initial Page or Reset Filters
   const fetchLeaders = useCallback(async (pageNum, isReset = false) => {
     const hasFilter = Boolean(debouncedSearch || stateFilter || partyFilter || typeFilter);
     if (pageNum === 1 && hasFilter) {
@@ -73,13 +75,11 @@ export default function Leaders({ onSelectLeader }) {
     }
   }, [debouncedSearch, stateFilter, partyFilter, typeFilter]);
 
-  // Trigger initial fetch on filter change
   useEffect(() => {
     setPage(1);
     fetchLeaders(1, true);
   }, [debouncedSearch, stateFilter, partyFilter, typeFilter, fetchLeaders]);
 
-  // 3. Scroll-Based Infinite Loading Observer
   useEffect(() => {
     const target = observerTarget.current;
     if (!target) return;
@@ -102,14 +102,14 @@ export default function Leaders({ onSelectLeader }) {
   }, [hasMore, loading, loadingMore, fetchLeaders]);
 
   return (
-    <div className="container" style={{ padding: '32px 24px' }}>
+    <div className="container page-main-container" style={{ padding: '28px 28px 56px' }}>
       <Helmet>
-        <title>Elected Representatives Directory: MPs, MLAs & Local Leaders | Opinar</title>
+        <title>Elected Representatives Directory: MPs, MLAs &amp; Local Leaders | The Opinar Gazette</title>
         <meta name="description" content="Search and ask open questions to 4,100+ verified Indian Members of Parliament (MPs) and Legislative Assembly (MLAs). Track performance, constituency issues, and election track records." />
-        <meta name="keywords" content="politician directory, Indian MPs, Indian MLAs, elected representatives, search MP by constituency, contact MLA online, ask politicians open questions, India leader tracker, how to ask questions to elected representative in India, verified constituency performance of MPs and MLAs, track Indian politicians performance and attendance" />
+        <meta name="keywords" content="politician directory, Indian MPs, Indian MLAs, elected representatives, search MP by constituency, contact MLA online, ask politicians open questions, India leader tracker" />
         <link rel="canonical" href="https://www.opinar.in/directory" />
 
-        <meta property="og:title" content="Elected Representatives Directory: MPs, MLAs & Local Leaders | Opinar" />
+        <meta property="og:title" content="Elected Representatives Directory: MPs, MLAs & Local Leaders | The Opinar Gazette" />
         <meta property="og:description" content="Search and ask open questions to 4,100+ verified Indian Members of Parliament (MPs) and Legislative Assembly (MLAs)." />
         <meta property="og:url" content="https://www.opinar.in/directory" />
         <meta property="og:type" content="website" />
@@ -139,61 +139,83 @@ export default function Leaders({ onSelectLeader }) {
           })}
         </script>
       </Helmet>
-      
-      {/* Header Banner */}
-      <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-main)', borderRadius: 'var(--radius-card)', padding: '24px', marginBottom: '28px' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, color: 'var(--accent-primary)', letterSpacing: '0.08em', marginBottom: '4px' }}>
-          🗂️ OFFICIAL CONSTITUENCY DIRECTORY
-        </div>
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '32px', fontWeight: 800, margin: '0 0 8px 0', color: 'var(--text-primary)' }}>
-          Elected Representatives & Citizen Open Questions
-        </h1>
-        <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', color: 'var(--text-secondary)', margin: 0 }}>
-          Server-indexed performance metrics, verified open questions, and constituency accountability statistics.
-          {totalCount > 0 && <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, marginLeft: '8px', color: 'var(--accent-primary)' }}>• Showing {leaders.length} of {totalCount} Representatives</span>}
-        </p>
-      </div>
 
-      {/* Server-Side Filter Controls Bar */}
-      <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-main)', borderRadius: 'var(--radius-card)', padding: '16px 20px', marginBottom: '28px', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+      {/* BROADSHEET SECTION HEADER */}
+      <header className="broadsheet-page-header">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+          <div>
+            <div className="broadsheet-kicker">
+              SECTION IV • OFFICIAL CONSTITUENCY REGISTER
+            </div>
+            <h1 className="broadsheet-title">
+              Elected Representatives &amp; Citizen Open Inquiries
+            </h1>
+            <p className="broadsheet-deck">
+              Indexed dossiers, public satisfaction scorecards, and constituency accountability records across Union Parliament and State Assemblies.
+            </p>
+          </div>
+          {totalCount > 0 && (
+            <span className="badge badge-official" style={{ padding: '4px 10px', fontSize: '10.5px' }}>
+              SHOWING {leaders.length} OF {totalCount.toLocaleString()} DOSSIERS
+            </span>
+          )}
+        </div>
+      </header>
+
+      {/* REGISTER FILTER LEDGER */}
+      <div className="gazette-card" style={{ padding: '16px 20px', marginBottom: '26px', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ position: 'relative', flex: 2, minWidth: '220px' }}>
           <input
             type="text"
-            placeholder="Search by leader name or constituency..."
+            placeholder="Search register by representative name or constituency..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            style={{ width: '100%', fontSize: '14px' }}
+            style={{ width: '100%' }}
           />
           {searchInput && (
-            <button onClick={() => setSearchInput('')} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px', color: 'var(--text-muted)' }}>
+            <button
+              type="button"
+              onClick={() => setSearchInput('')}
+              style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', color: 'var(--ink-slate)' }}
+            >
               ✕
             </button>
           )}
         </div>
 
-        <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} style={{ flex: 1, minWidth: '140px', fontSize: '13px' }}>
-          <option value="">All States</option>
+        <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} style={{ flex: 1, minWidth: '150px' }}>
+          <option value="">All States &amp; UTs</option>
           {STATES.map(s => (
             <option key={s.code} value={s.name}>{s.name.toUpperCase()}</option>
           ))}
         </select>
 
-        <select value={partyFilter} onChange={(e) => setPartyFilter(e.target.value)} style={{ flex: 1, minWidth: '130px', fontSize: '13px' }}>
-          <option value="">All Parties</option>
+        <select value={partyFilter} onChange={(e) => setPartyFilter(e.target.value)} style={{ flex: 1, minWidth: '140px' }}>
+          <option value="">All Political Parties</option>
           {Object.keys(PARTIES).map(p => (
             <option key={p} value={p}>{p}</option>
           ))}
         </select>
 
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} style={{ flex: 1, minWidth: '130px', fontSize: '13px' }}>
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} style={{ flex: 1, minWidth: '140px' }}>
           <option value="">All Chambers</option>
           {Object.keys(LEADER_TYPES).map(t => (
             <option key={t} value={t}>{t}</option>
           ))}
         </select>
+
+        {(searchInput || stateFilter || partyFilter || typeFilter) && (
+          <button
+            type="button"
+            onClick={() => { setSearchInput(''); setDebouncedSearch(''); setStateFilter(''); setPartyFilter(''); setTypeFilter(''); }}
+            className="btn-secondary"
+          >
+            Reset
+          </button>
+        )}
       </div>
 
-      {/* Leader Directory Grid */}
+      {/* DIRECTORY GRID */}
       {loading && leaders.length === 0 ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
           <LeaderSkeleton />
@@ -201,10 +223,10 @@ export default function Leaders({ onSelectLeader }) {
           <LeaderSkeleton />
         </div>
       ) : leaders.length === 0 ? (
-        <EmptyState 
-          icon="🗂️"
-          title="No Representatives Match Your Filters"
-          description="Try resetting your search term, state, or party selection to discover elected leaders."
+        <EmptyState
+          icon="§"
+          title="No Dossiers Match Your Selection"
+          description="Clear your search query, state, or party criteria to inspect the full register of elected representatives."
           actionLabel="Reset All Filters"
           onAction={() => { setSearchInput(''); setDebouncedSearch(''); setStateFilter(''); setPartyFilter(''); setTypeFilter(''); }}
         />
@@ -216,17 +238,16 @@ export default function Leaders({ onSelectLeader }) {
             ))}
           </div>
 
-          {/* Scroll-Trigger Target Element */}
-          <div ref={observerTarget} style={{ height: '40px', marginTop: '24px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div ref={observerTarget} style={{ height: '48px', marginTop: '28px', display: 'flex', justifyContent: 'center', alignItems: 'center', borderTop: '1px solid var(--rule-hairline)' }}>
             {loadingMore && (
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                <span className="skeleton-box" style={{ width: '16px', height: '16px', borderRadius: '50%' }} />
-                <span>Loading more representatives based on scroll...</span>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--ink-slate)', letterSpacing: '0.06em' }}>
+                <span className="skeleton-box" style={{ width: '12px', height: '12px' }} />
+                <span>TYPESETTING ADDITIONAL REPRESENTATIVE DOSSIERS...</span>
               </div>
             )}
             {!hasMore && leaders.length > 0 && (
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-                ✓ All {totalCount} representatives loaded
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-pewter)', letterSpacing: '0.08em' }}>
+                — END OF REGISTER ({totalCount.toLocaleString()} DOSSIERS INDEXED) —
               </span>
             )}
           </div>

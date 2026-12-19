@@ -20,14 +20,14 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ addToast, showSuccess, showError, showInfo }}>
       {children}
-      <div 
-        style={{ 
-          position: 'fixed', 
-          bottom: '24px', 
-          right: '24px', 
-          display: 'flex', 
-          flexDirection: 'column', 
-          gap: '8px', 
+      <div
+        style={{
+          position: 'fixed',
+          bottom: '24px',
+          right: '24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
           zIndex: 9999,
           pointerEvents: 'none'
         }}
@@ -37,22 +37,22 @@ export function ToastProvider({ children }) {
             key={t.id}
             style={{
               pointerEvents: 'auto',
-              backgroundColor: t.type === 'success' ? '#161616' : t.type === 'error' ? '#C62828' : '#161616',
+              backgroundColor: 'var(--ink-black)',
               color: '#FFFFFF',
-              borderLeft: `4px solid ${t.type === 'success' ? '#2E7D32' : t.type === 'error' ? '#FF5252' : '#D97706'}`,
-              borderRadius: '6px',
+              border: '1px solid #FFFFFF',
+              outline: '2px solid var(--ink-black)',
               padding: '10px 16px',
               fontFamily: 'var(--font-mono)',
-              fontSize: '12px',
+              fontSize: '11.5px',
               fontWeight: 600,
-              boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+              letterSpacing: '0.04em',
+              boxShadow: 'var(--shadow-dropdown)',
               display: 'flex',
               alignItems: 'center',
-              gap: '8px',
-              animation: 'fadeIn 200ms ease'
+              gap: '10px'
             }}
           >
-            <span>{t.type === 'success' ? '✓' : t.type === 'error' ? '⚠️' : 'ℹ'}</span>
+            <span>{t.type === 'success' ? '✓' : t.type === 'error' ? '!' : '§'}</span>
             <span>{t.message}</span>
           </div>
         ))}
