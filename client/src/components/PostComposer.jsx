@@ -53,13 +53,21 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
     e.target.style.height = Math.max(54, e.target.scrollHeight) + 'px';
   };
 
+  const getGuestToken = () => {
+    try {
+      let tok = localStorage.getItem('opinar_voter_token');
+      if (!tok) {
+        tok = 'v_' + Math.random().toString(36).slice(2, 12) + '_' + Date.now().toString(36);
+        localStorage.setItem('opinar_voter_token', tok);
+      }
+      return tok;
+    } catch {
+      return 'v_session_guest';
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!user) {
-      if (openRegisterModal) openRegisterModal();
-      return;
-    }
-
     if (!content.trim() || content.length > 500) return;
 
     setIsSubmitting(true);
@@ -74,7 +82,8 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
         targetLeaderName: isOpenQuestion ? targetScopeName : null,
         questionCategory: isOpenQuestion ? questionCategory : null,
         leaderTag: isOpenQuestion ? targetScopeName.toUpperCase() : 'GENERAL FEEDBACK',
-        topicTag: extractedTag
+        topicTag: extractedTag,
+        voterToken: user ? undefined : getGuestToken()
       });
 
       setContent('');
@@ -108,8 +117,7 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
         className="borderless-input"
         value={content}
         onChange={handleTextareaInput}
-        onClick={() => { if (!user && openRegisterModal) openRegisterModal(); }}
-        placeholder={user ? (presetLeader ? `Address a public inquiry or constituency note to ${presetLeader.name} (max 500 characters)...` : 'Compose your public letter, civic observation, or open inquiry (max 500 characters)...') : 'Register or sign in to file a letter to The Opinar Gazette...'}
+        placeholder={presetLeader ? `Address a public inquiry or constituency note to ${presetLeader.name} (max 500 characters)...` : 'Compose your public letter, civic observation, or open inquiry — no login required (max 500 characters)...'}
         disabled={isSubmitting}
         maxLength={500}
         rows={2}
@@ -119,28 +127,31 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
           fontSize: '15.5px',
           lineHeight: 1.55,
           color: 'var(--ink-black)',
-          cursor: user ? 'text' : 'pointer',
+          cursor: 'text',
           padding: '4px 0',
           minHeight: '48px'
         }}
       />
 
-      {user && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '4px' }}>
-          <input
-            type="checkbox"
-            id="openQuestionCheck"
-            checked={isOpenQuestion}
-            onChange={(e) => setIsOpenQuestion(e.target.checked)}
-            style={{ width: '15px', height: '15px', accentColor: '#0A0A0A', cursor: 'pointer' }}
-          />
-          <label htmlFor="openQuestionCheck" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-black)', cursor: 'pointer', letterSpacing: '0.04em' }}>
-            CLASSIFY AS FORMAL PUBLIC INQUIRY
-          </label>
-        </div>
-      )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '4px' }}>
+        <input
+          type="checkbox"
+          id="openQuestionCheck"
+          checked={isOpenQuestion}
+          onChange={(e) => setIsOpenQuestion(e.target.checked)}
+          style={{ width: '15px', height: '15px', accentColor: '#0A0A0A', cursor: 'pointer' }}
+        />
+        <label htmlFor="openQuestionCheck" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-black)', cursor: 'pointer', letterSpacing: '0.04em' }}>
+          CLASSIFY AS FORMAL PUBLIC INQUIRY
+        </label>
+        {!user && (
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#64748B', marginLeft: 'auto' }}>
+            POSTING ANONYMOUSLY
+          </span>
+        )}
+      </div>
 
-      {isOpenQuestion && user && (
+      {isOpenQuestion && (
         <div style={{ backgroundColor: 'var(--paper-tint)', border: '1px solid var(--rule-hairline)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -191,7 +202,7 @@ export default function PostComposer({ onPostCreated, openRegisterModal, presetL
 
         <button
           type="submit"
-          disabled={isSubmitting || (user && !content.trim())}
+          disabled={isSubmitting || !content.trim()}
           className="btn-primary"
         >
           {isSubmitting ? 'FILING...' : isOpenQuestion ? 'FILE PUBLIC INQUIRY →' : 'PUBLISH LETTER →'}

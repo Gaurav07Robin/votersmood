@@ -1115,13 +1115,29 @@ if (fs.existsSync(geArchivePath)) {
         .filter(x => x.cs !== seatSlug)
         .slice(0, 6);
 
-      const rawTitle = `${rec.c} Lok Sabha Result 2019: ${winner ? `${winner.n} (${winner.p})` : 'Winner'} | Opinar`;
+      const isKalyan2019 = stateSlug === 'maharashtra' && seatSlug === 'kalyan';
+      const rawTitle = isKalyan2019
+        ? 'Kalyan Election Result 2026 (KDMC) & 2024 LS | Opinar'
+        : `${rec.c} Lok Sabha Result 2019: ${winner ? `${winner.n} (${winner.p})` : 'Winner'} | Opinar`;
       const title = rawTitle.length <= 64 ? rawTitle : `${rec.c} Election Result 2019 | Opinar`;
-      const rawDesc = `${winner ? `${winner.n} (${winner.p})` : 'Candidate'} won ${rec.c}, ${rec.s} in 2019 by ${Number(rec.m || 0).toLocaleString()} votes. Full candidates table, past winners (1952–2019) & constituency pulse on Opinar.`;
+      const rawDesc = isKalyan2019
+        ? 'KDMC 2026 final result (SHS 53, BJP 50, SS-UBT 11) and Kalyan Lok Sabha 2024 winner Dr. Shrikant Eknath Shinde (SHS, +209,144 margin). Electors, turnout & history.'
+        : `${winner ? `${winner.n} (${winner.p})` : 'Candidate'} won ${rec.c}, ${rec.s} in 2019 by ${Number(rec.m || 0).toLocaleString()} votes. Full candidates table, past winners (1952–2019) & constituency pulse on Opinar.`;
       const description = rawDesc.length <= 155 ? rawDesc : `${rawDesc.slice(0, 152).replace(/\s+\S*$/, '')}.`;
-      const keywords = `${rec.c} election result 2019, ${rec.c} Lok Sabha result, who won ${rec.c}, ${winner?.n || ''} ${rec.c}, ${rec.s} Lok Sabha seats`;
+      const keywords = isKalyan2019
+        ? 'kalyan result today election, kdmc election result 2026, kalyan lok sabha result 2024, shrikant shinde kalyan margin'
+        : `${rec.c} election result 2019, ${rec.c} Lok Sabha result, who won ${rec.c}, ${winner?.n || ''} ${rec.c}, ${rec.s} Lok Sabha seats`;
 
       const faqItems = [
+        ...(isKalyan2019 ? [{
+          "@type": "Question",
+          "name": "Who won the KDMC 2026 municipal election in Kalyan-Dombivli?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In the 2026 Kalyan-Dombivli Municipal Corporation (KDMC) election across 122 seats, SHS won 53 seats, BJP won 50, SS(UBT) 11, MNS 5, INC 2, and NCP(SP) 1. Harshali Chaudhari-Thavil (SHS) became Mayor." }
+        }, {
+          "@type": "Question",
+          "name": "Who won the Kalyan Lok Sabha election in 2024?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Dr. Shrikant Eknath Shinde (SHS) won Kalyan in 2024 with 589,636 votes (56.38%), defeating Vaishali Darekar-Rane (SS-UBT, 380,492 votes) by 209,144 votes." }
+        }] : []),
         {
           "@type": "Question",
           "name": `Who won the ${rec.c} Lok Sabha election in 2019?`,
@@ -1268,5 +1284,151 @@ if (fs.existsSync(DIST_DIR)) {
 }
 console.log(`🗺️ Generated sitemap-states.xml (${stateUrlsForSitemap.length}), sitemap-elections.xml (${electionUrlsForSitemap.length}) & sitemap-constituencies-wave1.xml (${wave1UrlsForSitemap.length}).`);
 
+// ========================================================
+// 6. WAVE 2: ALL 543 LOK SABHA 2024 PAGES + LATEST STATE SITEMAP
+// ========================================================
+const ls2024Urls = [];
+let ls2024Count = 0;
+try {
+  const geArchivePath2 = path.resolve(CLIENT_DIR, '../server/data/constituencies_archive/ge_constituencies.json.gz');
+  if (fs.existsSync(geArchivePath2)) {
+    const geMap2 = JSON.parse(zlib.gunzipSync(fs.readFileSync(geArchivePath2)).toString('utf8'));
+    const allRecs2 = Object.values(geMap2);
+    const seats2024 = allRecs2.filter(r => r.y === 2024);
+    for (const rec of seats2024) {
+      const stateSlug = rec.ss || toStateSlug(rec.s);
+      const seatSlug = rec.cs || toStateSlug(rec.c);
+      const canonical = `https://www.opinar.in/elections/lok-sabha/2024/${stateSlug}/${seatSlug}`;
+      ls2024Urls.push(canonical);
+      const cands = rec.cands || [];
+      const w = cands[0];
+      const ru = cands[1];
+      const rawTitle = `${rec.c} Lok Sabha Result 2024: ${w ? `${w.n} (${w.p})` : 'Winner'} | Opinar`;
+      const title = rawTitle.length <= 64 ? rawTitle : `${rec.c} Election Result 2024 | Opinar`;
+      const description = rec.uncontested
+        ? `${w?.n || 'Candidate'} (${w?.p || 'BJP'}) won ${rec.c} (${rec.s}) uncontested in Lok Sabha 2024.`
+        : `${w ? `${w.n} (${w.p})` : 'Winner'} won ${rec.c} (${rec.s}) in 2024 by ${Number(rec.m || 0).toLocaleString()} votes${rec.tp ? ` (${rec.tp}% turnout)` : ''}. Electors, candidates & history on Opinar.`;
+      const schema = {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.opinar.in/" },
+              { "@type": "ListItem", "position": 2, "name": "Lok Sabha 2024", "item": "https://www.opinar.in/elections/lok-sabha/2024" },
+              { "@type": "ListItem", "position": 3, "name": rec.s, "item": `https://www.opinar.in/elections/state/${stateSlug}` },
+              { "@type": "ListItem", "position": 4, "name": rec.c, "item": canonical }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": `Who won the ${rec.c} Lok Sabha election in 2024?`,
+                "acceptedAnswer": { "@type": "Answer", "text": `${w?.n || 'Winner'} (${w?.p || 'Party'}) won ${rec.c} (${rec.s}) in 2024 with ${Number(w?.v || 0).toLocaleString()} votes${w?.pct ? ` (${w.pct}%)` : ''}.` }
+              },
+              {
+                "@type": "Question",
+                "name": `What was the victory margin in ${rec.c} in 2024?`,
+                "acceptedAnswer": { "@type": "Answer", "text": rec.uncontested ? `${rec.c} was won uncontested.` : `The victory margin was ${Number(rec.m || 0).toLocaleString()} votes${ru ? ` against ${ru.n} (${ru.p})` : ''}.` }
+              }
+            ]
+          }
+        ]
+      };
+      const bodyHtml = `
+        <div style="max-width: 1020px; margin: 0 auto; padding: 28px 24px; font-family: Inter, -apple-system, sans-serif;">
+          <h1>${escapeAttr(rec.c)} Lok Sabha Result (2024) — ${escapeAttr(rec.s)}</h1>
+          <p>${escapeAttr(description)}</p>
+          ${rec.el ? `<p>Registered Electors: ${Number(rec.el).toLocaleString()} | Valid Votes: ${Number(rec.tv || 0).toLocaleString()}${rec.tp ? ` | Turnout: ${rec.tp}%` : ''}</p>` : ''}
+        </div>`;
+      writeRoute(`elections/lok-sabha/2024/${stateSlug}/${seatSlug}`, {
+        title,
+        description: description.slice(0, 155),
+        keywords: `${rec.c} election result 2024, ${rec.c} Lok Sabha 2024, ${w?.n || ''} ${rec.c}, ${rec.s} MP list`,
+        canonical,
+        schema,
+        bodyHtml
+      });
+      ls2024Count++;
+    }
+    console.log(`🗳️ Pre-rendered ${ls2024Count} Lok Sabha 2024 constituency pages.`);
+  }
+} catch (err) {
+  console.warn('⚠️ Lok Sabha 2024 SSG warning:', err.message);
+}
+
+const sitemapLs2024Xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${ls2024Urls.map(u => `  <url>
+    <loc>${u}</loc>
+    <lastmod>${todayIso}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>`).join('\n')}
+</urlset>`;
+fs.writeFileSync(path.join(CLIENT_DIR, 'public/sitemap-ls-2024.xml'), sitemapLs2024Xml, 'utf8');
+if (fs.existsSync(DIST_DIR)) fs.writeFileSync(path.join(DIST_DIR, 'sitemap-ls-2024.xml'), sitemapLs2024Xml, 'utf8');
+
+// Latest 2023-2026 State Assembly seats sitemap
+const aeLatestUrls = [];
+try {
+  const aeDir2 = path.resolve(CLIENT_DIR, '../server/data/constituencies_archive/ae_by_state');
+  if (fs.existsSync(aeDir2)) {
+    for (const f of fs.readdirSync(aeDir2)) {
+      if (!f.endsWith('.json.gz')) continue;
+      const stMap = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(aeDir2, f))).toString('utf8'));
+      const recs = Object.values(stMap);
+      const countsByYear = {};
+      for (const r of recs) countsByYear[r.y] = (countsByYear[r.y] || 0) + 1;
+      const fullYears = Object.entries(countsByYear).filter(([, c]) => c >= 15).map(([y]) => Number(y)).sort((a, b) => b - a);
+      const latestYr = fullYears[0];
+      if (!latestYr || latestYr < 2020) continue;
+      for (const r of recs) {
+        if (r.y === latestYr) {
+          aeLatestUrls.push(`https://www.opinar.in/elections/state/${r.ss}/${r.y}/${r.cs}`);
+        }
+      }
+    }
+  }
+} catch (err) {
+  console.warn('⚠️ Assembly latest sitemap warning:', err.message);
+}
+
+const sitemapAeLatestXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${aeLatestUrls.map(u => `  <url>
+    <loc>${u}</loc>
+    <lastmod>${todayIso}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>`).join('\n')}
+</urlset>`;
+fs.writeFileSync(path.join(CLIENT_DIR, 'public/sitemap-assembly-latest.xml'), sitemapAeLatestXml, 'utf8');
+if (fs.existsSync(DIST_DIR)) fs.writeFileSync(path.join(DIST_DIR, 'sitemap-assembly-latest.xml'), sitemapAeLatestXml, 'utf8');
+
+// Update sitemap_index.xml with all segmented sitemaps + today's lastmod
+const sitemapIndexEntries = [
+  'sitemap-core.xml',
+  'sitemap-states.xml',
+  'sitemap-elections.xml',
+  'sitemap-ls-2024.xml',
+  'sitemap-assembly-latest.xml',
+  'sitemap-constituencies-wave1.xml',
+  'sitemap-leaders-top.xml',
+  'sitemap-leaders-all.xml'
+];
+const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapIndexEntries.map(name => `  <sitemap>
+    <loc>https://www.opinar.in/${name}</loc>
+    <lastmod>${todayIso}</lastmod>
+  </sitemap>`).join('\n')}
+</sitemapindex>`;
+fs.writeFileSync(path.join(CLIENT_DIR, 'public/sitemap_index.xml'), sitemapIndexXml, 'utf8');
+if (fs.existsSync(DIST_DIR)) fs.writeFileSync(path.join(DIST_DIR, 'sitemap_index.xml'), sitemapIndexXml, 'utf8');
+console.log(`🗺️ Generated sitemap-ls-2024.xml (${ls2024Urls.length}), sitemap-assembly-latest.xml (${aeLatestUrls.length}) & updated sitemap_index.xml.`);
+
 const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-console.log(`🎉 SSG Pre-Rendering Complete! Generated ${allCoreRoutes.length + (stateHubCount * 2) + leaderCount + electionYearPageCount + wave1ConstituencyCount} static HTML files in ${duration}s.`);
+console.log(`🎉 SSG Pre-Rendering Complete! Generated ${allCoreRoutes.length + (stateHubCount * 2) + leaderCount + electionYearPageCount + wave1ConstituencyCount + ls2024Count} static HTML files in ${duration}s.`);

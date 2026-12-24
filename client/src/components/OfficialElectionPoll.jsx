@@ -97,11 +97,20 @@ export default function OfficialElectionPoll({ election, openRegisterModal }) {
 
   const selectedCandidateObj = activePoll?.candidates?.find(c => c.id === selectedCandidateId);
 
-  const handleStep1Eligible = (eligible) => {
-    if (!user) {
-      if (openRegisterModal) openRegisterModal();
-      return;
+  const getGuestToken = () => {
+    try {
+      let tok = localStorage.getItem('opinar_voter_token');
+      if (!tok) {
+        tok = 'v_' + Math.random().toString(36).slice(2, 12) + '_' + Date.now().toString(36);
+        localStorage.setItem('opinar_voter_token', tok);
+      }
+      return tok;
+    } catch {
+      return 'v_session_guest';
     }
+  };
+
+  const handleStep1Eligible = (eligible) => {
     setIsResident(eligible);
     setStep(eligible ? 2 : 4);
   };
@@ -131,10 +140,6 @@ export default function OfficialElectionPoll({ election, openRegisterModal }) {
 
   const handleConfirmVoteSubmit = async (overrideCandId = null) => {
     const finalCandId = overrideCandId && typeof overrideCandId === 'string' ? overrideCandId : selectedCandidateId;
-    if (!user) {
-      if (openRegisterModal) openRegisterModal();
-      return;
-    }
     if (!finalCandId || isSubmitting) return;
 
     setIsSubmitting(true);
@@ -145,7 +150,8 @@ export default function OfficialElectionPoll({ election, openRegisterModal }) {
         candidateId: finalCandId,
         isResident,
         state: selectedState,
-        constituency: selectedConstituency
+        constituency: selectedConstituency,
+        voterToken: user ? undefined : getGuestToken()
       });
 
       if (response && response.election) {

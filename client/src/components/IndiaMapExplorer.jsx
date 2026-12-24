@@ -761,7 +761,7 @@ export default function IndiaMapExplorer({ initialLayer = 'ls', defaultState = '
         margin: 0,
         padding: 0,
         backgroundColor: '#F4F6F9',
-        ...(fullScreen ? { height: 'calc(100vh - 40px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' } : {})
+        ...(fullScreen ? { height: 'calc(100vh - 68px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' } : {})
       }}
     >
       {/* FLUSH UPPER FILTER BAR (Touches Navbar directly, zero extra borders) */}

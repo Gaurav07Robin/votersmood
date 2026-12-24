@@ -19,6 +19,7 @@ export default function Polls() {
     const syncViewFromUrl = () => {
       const view = new URLSearchParams(window.location.search).get('view');
       if (view === 'leaderboard') setCategoryFilter('Approval Standings');
+      else setCategoryFilter('All');
     };
     window.addEventListener('popstate', syncViewFromUrl);
     return () => window.removeEventListener('popstate', syncViewFromUrl);
@@ -67,7 +68,7 @@ export default function Polls() {
   };
 
   return (
-    <div className="container page-main-container" style={{ padding: '28px 28px 56px' }}>
+    <div className="container page-main-container" style={{ padding: '18px 28px 56px' }}>
       <Helmet>
         <title>Public Sentiment Ballots, Approval Standings &amp; Surveys | The Opinar Gazette</title>
         <meta name="description" content="Participate in live voter sentiment polls, leader satisfaction scorecards, state election predictions, and community civic surveys across India." />
@@ -105,19 +106,12 @@ export default function Polls() {
         </script>
       </Helmet>
 
-      {/* BROADSHEET SECTION HEADER */}
-      <header className="broadsheet-page-header">
-        <div className="broadsheet-kicker">
-          SECTION V • PUBLIC BALLOT LEDGER &amp; REPRESENTATIVE STANDINGS
-        </div>
-        <h1 className="broadsheet-title">
+      {/* Compact single-line H1 + filter strip */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', fontWeight: 800, color: 'var(--ink-black)', margin: 0, lineHeight: 1.2 }}>
           Public Sentiment Polls &amp; Approval Rankings
         </h1>
-        <p className="broadsheet-deck" style={{ marginBottom: '20px' }}>
-          Anonymous citizen polling segregated between verified constituency residents and national observers, paired with live MP and MLA approval standings.
-        </p>
-
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--rule-light)' }}>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
           {['All', 'National Elections', 'State Elections', 'By-Elections', 'Approval Standings'].map((tab) => {
             const active = categoryFilter === tab;
             return (
@@ -126,13 +120,14 @@ export default function Polls() {
                 type="button"
                 onClick={() => setCategoryFilter(tab)}
                 className={`broadsheet-tab ${active ? 'active' : ''}`}
+                style={{ height: '28px', padding: '0 10px', fontSize: '10px' }}
               >
                 {tab}
               </button>
             );
           })}
         </div>
-      </header>
+      </div>
 
       {/* Main Two-Column Broadsheet Layout */}
       <div className="two-column-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '32px' }}>

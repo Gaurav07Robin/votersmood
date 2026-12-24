@@ -113,7 +113,7 @@ export default function ParliamentHub() {
   }, [data.speeches, searchQuery]);
 
   return (
-    <div className="container page-main-container" style={{ padding: '28px 28px 56px' }}>
+    <div className="container page-main-container" style={{ padding: '18px 28px 56px' }}>
       <Helmet>
         <title>Parliament &amp; State Assembly Bills, Speeches &amp; MLCs | The Opinar Gazette</title>
         <meta name="description" content="Track key Indian Parliament & State Assembly Bills, plain-language citizen summaries, notable MP speeches, and Bicameral Vidhan Parishad (MLC) council structures on Opinar." />
@@ -123,40 +123,10 @@ export default function ParliamentHub() {
         <meta property="og:url" content="https://www.opinar.in/parliament" />
       </Helmet>
 
-      {/* BROADSHEET PAGE HEADER */}
-      <header className="broadsheet-page-header">
-        <div className="broadsheet-kicker">
-          SECTION III • PARLIAMENTARY HANSARD &amp; LEGISLATIVE DOCKET • संसद एवं विधानसभा
-        </div>
-        <h1 className="broadsheet-title">
-          Parliament &amp; Assembly Bills, Floor Speeches &amp; MLC Councils
-        </h1>
-        <p className="broadsheet-deck" style={{ marginBottom: '12px' }}>
-          Plain-language digests of Union and State legislation, landmark parliamentary debate interventions, and citizen referendum tallies.
-        </p>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-slate)', marginBottom: '16px' }}>
-          Independent civic tracker (not affiliated with any government entity) • Official legislative source:{' '}
-          <a href="https://sansad.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>https://sansad.in/</a>
-        </div>
-
-        {/* Legislative Section Tabs */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--rule-light)' }}>
-          {[
-            { id: 'bills', label: `I. Bills & Citizen Referendum (${data.bills.length})` },
-            { id: 'speeches', label: `II. Notable Floor Speeches (${data.speeches.length})` },
-            { id: 'mlc', label: `III. Vidhan Parishad / MLCs (${data.mlcCouncils.length} States)` }
-          ].map(t => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`broadsheet-tab ${activeTab === t.id ? 'active' : ''}`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </header>
+      {/* Compact single-line H1 for SEO */}
+      <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', fontWeight: 800, color: 'var(--ink-black)', margin: '0 0 12px 0', lineHeight: 1.2 }}>
+        Parliament &amp; Assembly Bills, Floor Speeches &amp; MLC Councils
+      </h1>
 
       {/* Search & Chamber Filter Ledger */}
       {activeTab !== 'mlc' && (

@@ -200,10 +200,11 @@ router.get('/official/:id', async (req, res) => {
   }
 });
 
-// POST /api/polls/official/vote - 5-Step Guided Voting Submission (Persisted to Firestore DB)
-router.post('/official/vote', verifyAuthToken, requireAuth, async (req, res) => {
-  let { electionId, candidateId, isResident, state, constituency } = req.body;
-  const userId = req.user.uid;
+// POST /api/polls/official/vote - Guided Voting Submission (supports anonymous voterToken)
+router.post('/official/vote', verifyAuthToken, async (req, res) => {
+  let { electionId, candidateId, isResident, state, constituency, voterToken } = req.body;
+  const safeGuest = String(voterToken || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || `g_${Date.now().toString(36)}`;
+  const userId = req.user?.uid || `anon_${safeGuest}`;
 
   if (!electionId || !candidateId) {
     return res.status(400).json({ error: 'Election ID and Candidate ID are required to vote.' });
@@ -377,8 +378,8 @@ router.get('/community', async (req, res) => {
   }
 });
 
-// POST /api/polls/community - User Creates Community Mini Issue Poll (Persisted to Firestore DB)
-router.post('/community', verifyAuthToken, requireAuth, async (req, res) => {
+// POST /api/polls/community - Create Community Mini Issue Poll (supports anonymous citizens)
+router.post('/community', verifyAuthToken, async (req, res) => {
   const { question, options, targetElection } = req.body;
 
   if (!question || typeof question !== 'string' || !options || !Array.isArray(options) || options.length < 2) {
@@ -393,8 +394,8 @@ router.post('/community', verifyAuthToken, requireAuth, async (req, res) => {
       text: typeof opt === 'string' ? opt.trim() : opt.text,
       votes: 0
     })),
-    authorName: (req.user.name || req.user.displayName || 'VERIFIED CITIZEN'),
-    authorRole: 'user',
+    authorName: req.user ? (req.user.name || req.user.displayName || 'VERIFIED CITIZEN') : 'ANONYMOUS CITIZEN',
+    authorRole: req.user ? 'user' : 'guest',
     isFeatured: false,
     isLocked: false,
     totalVotes: 0,
@@ -420,11 +421,12 @@ router.post('/community', verifyAuthToken, requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/polls/community/:id/vote - User Votes on Community Mini Issue Poll (1-Vote Per User Enforced)
-router.post('/community/:id/vote', verifyAuthToken, requireAuth, async (req, res) => {
-  const { optionId } = req.body;
+// POST /api/polls/community/:id/vote - Vote on Community Mini Issue Poll (supports anonymous voterToken)
+router.post('/community/:id/vote', verifyAuthToken, async (req, res) => {
+  const { optionId, voterToken } = req.body;
   const pollId = req.params.id;
-  const userId = req.user.uid;
+  const safeGuest = String(voterToken || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || `g_${Date.now().toString(36)}`;
+  const userId = req.user?.uid || `anon_${safeGuest}`;
 
   if (!optionId) {
     return res.status(400).json({ error: 'Option ID is required to cast a vote.' });

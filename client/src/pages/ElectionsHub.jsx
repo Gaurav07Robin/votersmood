@@ -408,7 +408,7 @@ export default function ElectionsHub({
       className={electionType === 'MAP' ? 'map-fullbleed-wrap' : 'container page-main-container'}
       style={electionType === 'MAP'
         ? { width: '100%', padding: 0, margin: 0 }
-        : { padding: '28px 28px 64px' }}
+        : { padding: '18px 28px 64px' }}
     >
       <Helmet>
         <title>
@@ -451,71 +451,11 @@ export default function ElectionsHub({
         <meta property="og:type" content="website" />
       </Helmet>
 
-      {/* BROADSHEET SECTION HEADER (Hidden on /elections/map so only the map shows) */}
+      {/* Compact single-line H1 for SEO (zero extra box/clutter, hidden on full-screen Map) */}
       {electionType !== 'MAP' && (
-      <header className="broadsheet-page-header">
-        <div className="broadsheet-kicker">
-          SECTION II • ELECTORAL ARCHIVES &amp; DEMOCRATIC TIERS (1952–2026)
-        </div>
-        <h1 className="broadsheet-title">
+        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', fontWeight: 800, color: 'var(--ink-black)', margin: '0 0 12px 0', lineHeight: 1.2 }}>
           {activeMeta.title}
         </h1>
-        <p className="broadsheet-deck" style={{ marginBottom: '10px' }}>
-          {activeMeta.deck}
-        </p>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-slate)', marginBottom: '14px' }}>
-          Independent archive (does not represent any government entity) • Official sources:{' '}
-          <a href="https://www.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>eci.gov.in</a>
-          {' · '}
-          <a href="https://results.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>results.eci.gov.in</a>
-          {' · '}
-          <a href="https://lgdirectory.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>lgdirectory.gov.in</a>
-        </div>
-
-        {/* 6-Tier Democratic Navigation Tabs */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', paddingTop: '16px', borderTop: '1px solid var(--rule-light)' }}>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            {[
-              { id: 'MAP', label: 'I. India Atlas' },
-              { id: 'LOK_SABHA', label: 'II. Lok Sabha' },
-              { id: 'ASSEMBLY', label: 'III. State Assembly' },
-              { id: 'MUNICIPAL', label: 'IV. Municipal & Wards' },
-              { id: 'PANCHAYAT', label: 'V. Panchayati Raj' },
-              { id: 'BY_ELECTION', label: 'VI. By-Elections' }
-            ].map(type => (
-              <button
-                key={type.id}
-                type="button"
-                onClick={() => handleTypeSwitch(type.id)}
-                className={`broadsheet-tab ${electionType === type.id ? 'active' : ''}`}
-              >
-                {type.label}
-              </button>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setShowInteractiveMap(!showInteractiveMap)}
-              className={showInteractiveMap ? 'btn-primary' : 'btn-secondary'}
-              style={{ height: '32px', fontSize: '10.5px', padding: '0 12px' }}
-            >
-              {showInteractiveMap ? 'HIDE CARTOGRAPHIC ATLAS' : 'OPEN CARTOGRAPHIC ATLAS (543 SEATS)'}
-            </button>
-            {isAS && ['uttar pradesh', 'maharashtra', 'bihar', 'karnataka', 'andhra pradesh', 'telangana'].includes((selectedState || '').toLowerCase()) && (
-              <button
-                type="button"
-                onClick={() => { window.history.pushState({}, '', '/parliament?tab=mlc'); window.dispatchEvent(new Event('popstate')); }}
-                className="btn-secondary"
-                style={{ height: '32px', fontSize: '10.5px', padding: '0 12px' }}
-              >
-                {selectedState.toUpperCase()} VIDHAN PARISHAD (MLC) →
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
       )}
 
       {(electionType === 'MAP' || showInteractiveMap) && (

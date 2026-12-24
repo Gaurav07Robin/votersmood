@@ -77,6 +77,17 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
   const [searchLoading, setSearchLoading] = useState(false);
   const [leaderHits, setLeaderHits] = useState([]);
   const [activeResultIdx, setActiveResultIdx] = useState(-1);
+  const [locSearch, setLocSearch] = useState(() => (typeof window !== 'undefined' ? window.location.search : ''));
+  const [locPath, setLocPath] = useState(() => (typeof window !== 'undefined' ? window.location.pathname : '/'));
+
+  useEffect(() => {
+    const syncLocation = () => {
+      setLocSearch(window.location.search);
+      setLocPath(window.location.pathname);
+    };
+    window.addEventListener('popstate', syncLocation);
+    return () => window.removeEventListener('popstate', syncLocation);
+  }, []);
 
   const dropdownRef = useRef(null);
   const navMenusRef = useRef(null);
@@ -198,6 +209,9 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
       window.history.pushState({}, '', targetPath);
       window.dispatchEvent(new Event('popstate'));
     }
+    const qIdx = targetPath.indexOf('?');
+    setLocPath(qIdx >= 0 ? targetPath.slice(0, qIdx) : targetPath);
+    setLocSearch(qIdx >= 0 ? targetPath.slice(qIdx) : '');
   };
 
   const handleNavClick = (tabId) => {
@@ -406,45 +420,25 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
 
               <span style={{ height: '18px', width: '1px', backgroundColor: 'var(--rule-hairline)' }} />
 
-              {/* Elections Dropdown */}
-              <div
-                style={{ position: 'relative', height: '100%', display: 'flex', alignItems: 'center' }}
-                onMouseEnter={() => openDropdownHover('elections')}
-                onMouseLeave={closeDropdownHover}
+              {/* Elections — direct link to Lok Sabha (sub-tabs rendered below navbar) */}
+              <button
+                onClick={() => navigateTo('/elections/lok-sabha', 'elections')}
+                style={navBtnStyle(isElectionsActive)}
               >
-                <button
-                  onClick={() => setOpenMenu(openMenu === 'elections' ? null : 'elections')}
-                  style={navBtnStyle(isElectionsActive)}
-                >
-                  <AssemblyPillar size={13} />
-                  <span>Elections</span>
-                  <span style={{ fontSize: '8px', opacity: 0.75 }}>{openMenu === 'elections' ? '▲' : '▼'}</span>
-                </button>
-                {openMenu === 'elections' && renderDropdownPanel(
-                  'ELECTORAL ARCHIVE & TIERS',
-                  ELECTION_TIERS,
-                  (tier) => isElectionsActive && electionCategory === tier.id
-                )}
-              </div>
+                <AssemblyPillar size={13} />
+                <span>Elections</span>
+              </button>
 
               <span style={{ height: '18px', width: '1px', backgroundColor: 'var(--rule-hairline)' }} />
 
-              {/* Parliament Dropdown */}
-              <div
-                style={{ position: 'relative', height: '100%', display: 'flex', alignItems: 'center' }}
-                onMouseEnter={() => openDropdownHover('parliament')}
-                onMouseLeave={closeDropdownHover}
+              {/* Parliament — direct link */}
+              <button
+                onClick={() => navigateTo('/parliament', 'parliament')}
+                style={navBtnStyle(activeTab === 'parliament')}
               >
-                <button
-                  onClick={() => setOpenMenu(openMenu === 'parliament' ? null : 'parliament')}
-                  style={navBtnStyle(activeTab === 'parliament')}
-                >
-                  <EditorialFeed size={13} />
-                  <span>Parliament</span>
-                  <span style={{ fontSize: '8px', opacity: 0.75 }}>{openMenu === 'parliament' ? '▲' : '▼'}</span>
-                </button>
-                {openMenu === 'parliament' && renderDropdownPanel('LEGISLATIVE DOCKET & HANSARD', PARLIAMENT_ITEMS)}
-              </div>
+                <EditorialFeed size={13} />
+                <span>Parliament</span>
+              </button>
 
               <span style={{ height: '18px', width: '1px', backgroundColor: 'var(--rule-hairline)' }} />
 
@@ -466,22 +460,14 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
 
               <span style={{ height: '18px', width: '1px', backgroundColor: 'var(--rule-hairline)' }} />
 
-              {/* Polls & Dispatches Dropdown */}
-              <div
-                style={{ position: 'relative', height: '100%', display: 'flex', alignItems: 'center' }}
-                onMouseEnter={() => openDropdownHover('polls')}
-                onMouseLeave={closeDropdownHover}
+              {/* Polls & Dispatches — direct link */}
+              <button
+                onClick={() => navigateTo('/polls', 'polls')}
+                style={navBtnStyle(isPollsInsightsActive)}
               >
-                <button
-                  onClick={() => setOpenMenu(openMenu === 'polls' ? null : 'polls')}
-                  style={navBtnStyle(isPollsInsightsActive)}
-                >
-                  <BallotBox size={13} />
-                  <span>Polls &amp; Dispatches</span>
-                  <span style={{ fontSize: '8px', opacity: 0.75 }}>{openMenu === 'polls' ? '▲' : '▼'}</span>
-                </button>
-                {openMenu === 'polls' && renderDropdownPanel('PUBLIC BALLOTS & EDITORIAL DESK', POLL_INSIGHTS_ITEMS)}
-              </div>
+                <BallotBox size={13} />
+                <span>Polls &amp; Dispatches</span>
+              </button>
             </div>
 
             {/* Desktop Omni-Search */}
@@ -697,6 +683,88 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
             </button>
           </div>
         </nav>
+
+        {/* Minimal Horizontal Sub-Tab Strip (Selected = Gray + bottom ink rule, Others = White) */}
+        {(isElectionsActive || activeTab === 'parliament' || isPollsInsightsActive) && (() => {
+          const params = new URLSearchParams(locSearch);
+          const tabParam = params.get('tab');
+          const viewParam = params.get('view');
+          const subTabs = isElectionsActive
+            ? [
+                { id: 'LOK_SABHA', label: 'Lok Sabha', path: '/elections/lok-sabha', active: activeTab !== 'by-election-detail' && electionCategory === 'LOK_SABHA' },
+                { id: 'ASSEMBLY', label: 'State Assembly', path: '/elections/state', active: activeTab !== 'by-election-detail' && electionCategory === 'ASSEMBLY' },
+                { id: 'MAP', label: 'India Atlas', path: '/elections/map', active: activeTab !== 'by-election-detail' && electionCategory === 'MAP' },
+                { id: 'MUNICIPAL', label: 'Municipal & Wards', path: '/elections/municipal', active: activeTab !== 'by-election-detail' && electionCategory === 'MUNICIPAL' },
+                { id: 'PANCHAYAT', label: 'Panchayati Raj', path: '/elections/panchayats', active: activeTab !== 'by-election-detail' && electionCategory === 'PANCHAYAT' },
+                { id: 'BY_ELECTION', label: 'By-Elections', path: '/elections/by-elections', active: activeTab === 'by-election-detail' || electionCategory === 'BY_ELECTION' }
+              ]
+            : activeTab === 'parliament'
+            ? [
+                { id: 'bills', label: 'Bills & Referendum', path: '/parliament', active: !tabParam || tabParam === 'bills' },
+                { id: 'speeches', label: 'Floor Speeches', path: '/parliament?tab=speeches', active: tabParam === 'speeches' },
+                { id: 'mlc', label: 'Vidhan Parishad (MLCs)', path: '/parliament?tab=mlc', active: tabParam === 'mlc' || locPath.includes('mlc') }
+              ]
+            : [
+                { id: 'polls-live', label: 'Public Ballots', path: '/polls', active: activeTab === 'polls' && viewParam !== 'leaderboard' },
+                { id: 'polls-leaderboard', label: 'Standings Ledger', path: '/polls?view=leaderboard', active: activeTab === 'polls' && viewParam === 'leaderboard' },
+                { id: 'insights', label: 'Editorial Dispatches', path: '/insights', active: activeTab === 'insights' }
+              ];
+          const fallbackTab = isElectionsActive ? 'elections' : (activeTab === 'parliament' ? 'parliament' : null);
+
+          return (
+            <div
+              style={{
+                height: '28px',
+                backgroundColor: '#FFFFFF',
+                borderTop: '1px solid #CBD5E1',
+                display: 'flex',
+                alignItems: 'stretch',
+                overflowX: 'auto'
+              }}
+            >
+              <div
+                className="container page-main-container"
+                style={{
+                  display: 'flex',
+                  alignItems: 'stretch',
+                  height: '100%',
+                  gap: '0px',
+                  paddingTop: 0,
+                  paddingBottom: 0
+                }}
+              >
+                {subTabs.map((sub, idx) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => navigateTo(sub.path, fallbackTab)}
+                    style={{
+                      height: '100%',
+                      padding: '0 13px',
+                      border: 'none',
+                      borderLeft: idx === 0 ? '1px solid #E2E8F0' : 'none',
+                      borderRight: '1px solid #E2E8F0',
+                      borderBottom: sub.active ? '2px solid #0A0A0A' : '2px solid transparent',
+                      backgroundColor: sub.active ? '#D1D5DB' : '#FFFFFF',
+                      color: sub.active ? '#0A0A0A' : '#334155',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '10px',
+                      fontWeight: sub.active ? 800 : 600,
+                      letterSpacing: '0.05em',
+                      textTransform: 'uppercase',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                      transition: 'background-color 120ms ease, color 120ms ease'
+                    }}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Mobile Slide-Down Broadsheet Index Drawer */}
         {mobileMenuOpen && (

@@ -100,9 +100,9 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST /api/posts - Publish Insight / Open Question to Cloud Firestore DB
-router.post('/', verifyAuthToken, requireAuth, async (req, res) => {
-  const { content, leaderTag, topicTag, poll, isOpenQuestion, targetLeaderId, targetLeaderName, questionCategory } = req.body;
+// POST /api/posts - Publish Insight / Open Question (supports anonymous citizen posting)
+router.post('/', verifyAuthToken, async (req, res) => {
+  const { content, leaderTag, topicTag, poll, isOpenQuestion, targetLeaderId, targetLeaderName, questionCategory, voterToken } = req.body;
 
   if (!content || typeof content !== 'string' || content.trim() === '') {
     return res.status(400).json({ error: 'Content is required' });
@@ -112,8 +112,18 @@ router.post('/', verifyAuthToken, requireAuth, async (req, res) => {
     return res.status(400).json({ error: 'Post insight exceeds maximum 500 character limit' });
   }
 
-  // Track daily user activity & check 7-day streak verification
-  const streakInfo = await trackUserActivity(req.user.email, req.user.uid);
+  const safeGuest = String(voterToken || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || `g_${Date.now().toString(36)}`;
+  const isAuthed = Boolean(req.user?.uid);
+  const authorId = isAuthed ? req.user.uid : `anon_${safeGuest}`;
+  const authorName = isAuthed
+    ? (req.user.name || req.user.displayName || req.user.email?.split('@')[0].toUpperCase() || 'VERIFIED CITIZEN')
+    : 'ANONYMOUS CITIZEN';
+  const authorAvatar = isAuthed
+    ? (req.user.avatarUrl || `https://api.dicebear.com/10.x/avataaars/svg?seed=${req.user.uid || 'voter'}`)
+    : `https://api.dicebear.com/10.x/avataaars/svg?seed=${authorId}`;
+
+  // Track daily user activity & check 7-day streak verification (authenticated users only)
+  const streakInfo = isAuthed ? await trackUserActivity(req.user.email, req.user.uid) : null;
   const isVerified = streakInfo ? streakInfo.isVerifiedStreak : false;
 
   let formattedPoll = null;
@@ -136,11 +146,12 @@ router.post('/', verifyAuthToken, requireAuth, async (req, res) => {
 
   const newPost = {
     content: content.trim(),
-    authorId: req.user.uid,
-    authorName: req.user.name || req.user.displayName || req.user.email?.split('@')[0].toUpperCase() || 'VERIFIED CITIZEN',
-    authorAvatar: req.user.avatarUrl || `https://api.dicebear.com/10.x/avataaars/svg?seed=${req.user.uid || 'voter'}`,
+    authorId,
+    authorName,
+    authorAvatar,
+    isAnonymous: !isAuthed,
     isVerified: isVerified,
-    streakCount: streakInfo?.streakCount || 1,
+    streakCount: streakInfo?.streakCount || 0,
     isOpenQuestion: !!isOpenQuestion,
     targetLeaderId: effectiveLeaderId,
     targetLeaderName: targetLeaderName || (isOpenQuestion ? 'Elected Representative' : null),

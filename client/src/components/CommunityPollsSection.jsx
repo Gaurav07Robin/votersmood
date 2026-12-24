@@ -47,19 +47,27 @@ export default function CommunityPollsSection({ openRegisterModal }) {
     }).catch(() => {});
   };
 
-  const handleVoteCommunity = async (pollId, optionId) => {
-    if (!user) {
-      if (openRegisterModal) openRegisterModal();
-      return;
+  const getGuestToken = () => {
+    try {
+      let tok = localStorage.getItem('opinar_voter_token');
+      if (!tok) {
+        tok = 'v_' + Math.random().toString(36).slice(2, 12) + '_' + Date.now().toString(36);
+        localStorage.setItem('opinar_voter_token', tok);
+      }
+      return tok;
+    } catch {
+      return 'v_session_guest';
     }
+  };
 
+  const handleVoteCommunity = async (pollId, optionId) => {
     if (votedMap[pollId]) {
       showError('You have already filed a ballot in this community survey.');
       return;
     }
 
     try {
-      const res = await api.voteCommunityPoll(pollId, { optionId });
+      const res = await api.voteCommunityPoll(pollId, { optionId, voterToken: user ? undefined : getGuestToken() });
       const newVotedMap = { ...votedMap, [pollId]: optionId };
       setVotedMap(newVotedMap);
       localStorage.setItem('janmat_community_votes', JSON.stringify(newVotedMap));
@@ -104,10 +112,7 @@ export default function CommunityPollsSection({ openRegisterModal }) {
         <h2 className="broadsheet-section-title">Citizen Issue Referendums</h2>
         <button
           type="button"
-          onClick={() => {
-            if (!user && openRegisterModal) openRegisterModal();
-            else setIsModalOpen(true);
-          }}
+          onClick={() => setIsModalOpen(true)}
           className="btn-primary"
           style={{ height: '32px', fontSize: '11px' }}
         >
