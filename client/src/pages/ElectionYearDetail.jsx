@@ -8,7 +8,9 @@ import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import LayoutGrid from 'lucide-react/dist/esm/icons/layout-grid';
 import List from 'lucide-react/dist/esm/icons/list';
-import { getPartySymbol, getPartyFlag } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from '../components/PartyBadge';
+import ChamberHemicycle from '../components/ChamberHemicycle';
 import geographyData from '../data/geography.json';
 
 const slugify = (text) => text.toString().replace(/&/g, 'and').toLowerCase().trim()
@@ -414,6 +416,19 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
               </div>
             </div>
 
+            {/* Compact Chamber Seat-Share Hemicycle Card */}
+            {parties.length > 0 && districtScopedConstituencies.length > 1 && (
+              <div className="gazette-card" style={{ padding: '16px 18px', marginBottom: '18px', borderTop: `3px solid ${getVibrantPartyColor(parties[0][0])}` }}>
+                <ChamberHemicycle
+                  items={parties.slice(0, 8).map(([p, cnt]) => ({ party: p, value: cnt, display: `${cnt} seats`, color: getVibrantPartyColor(p) }))}
+                  total={districtScopedConstituencies.length}
+                  centerValue={String(districtScopedConstituencies.length)}
+                  centerLabel={`${selectedDistrict !== 'All' ? selectedDistrict.toUpperCase() : (isLS && selectedState !== 'All' ? selectedState.toUpperCase() : activeTitle.toUpperCase())}`}
+                  maxDots={100}
+                />
+              </div>
+            )}
+
             {/* Party Filter Bar */}
             <div ref={scrollRef} style={{ display: 'flex', overflowX: 'auto', gap: '6px', paddingBottom: '12px', marginBottom: '20px', borderBottom: '1px solid var(--rule-hairline)' }}>
               <button
@@ -432,14 +447,9 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                     type="button"
                     onClick={() => setSelectedParty(isSelected ? 'All' : party)}
                     className={`broadsheet-tab ${isSelected ? 'active' : ''}`}
-                    style={{ flexShrink: 0 }}
+                    style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    {getPartyFlag(party) ? (
-                      <img src={getPartyFlag(party)} alt="" loading="lazy" style={{ width: '14px', height: '14px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }} />
-                    ) : (
-                      <span>{getPartySymbol(party)}</span>
-                    )}
-                    <span>{party}</span>
+                    <PartyBadge party={party} size={15} compact labelStyle={isSelected ? { color: '#FFFFFF' } : {}} />
                     <span style={{ opacity: 0.8 }}>({seatCount})</span>
                   </button>
                 );
@@ -456,6 +466,7 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                 {filtered.map(c => {
                   const winnerName = c.winner || c.candidates?.[0]?.name || 'Unknown';
                   const partyName = c.party || c.candidates?.[0]?.party || 'IND';
+                  const pColor = getVibrantPartyColor(partyName);
                   return (
                     <div
                       key={`${c.state}-${c.constituency}-${c.id}`}
@@ -463,7 +474,7 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                       className="gazette-card"
                       style={{
                         padding: '18px 20px',
-                        borderTop: '2px solid var(--ink-black)',
+                        borderTop: `3px solid ${pColor}`,
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
@@ -471,7 +482,7 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                        <div>
+                        <div style={{ minWidth: 0 }}>
                           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                             {c.state}{c.district && c.district !== 'Other' ? ` • ${c.district}` : ''}
                           </div>
@@ -479,14 +490,17 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                             {c.constituency}
                           </div>
                         </div>
-                        <span className="badge badge-official">{partyName}</span>
+                        <PartyBadge party={partyName} size={22} showLabel={false} boxed />
                       </div>
 
-                      <div style={{ backgroundColor: 'var(--paper-tint)', padding: '12px', border: '1px solid var(--rule-light)' }}>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', letterSpacing: '0.06em' }}>
-                          {isLS ? 'RETURNED MP' : 'RETURNED MLA'}
+                      <div style={{ backgroundColor: `${pColor}0D`, padding: '12px', border: `1px solid ${pColor}33`, borderLeft: `3px solid ${pColor}` }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#64748B', letterSpacing: '0.06em' }}>
+                            {isLS ? 'RETURNED MP' : 'RETURNED MLA'}
+                          </span>
+                          <PartyBadge party={partyName} size={14} compact labelStyle={{ color: pColor }} />
                         </div>
-                        <div style={{ fontFamily: 'var(--font-serif)', fontSize: '15.5px', fontWeight: 800, color: 'var(--ink-black)', marginTop: '2px' }}>
+                        <div style={{ fontFamily: 'var(--font-serif)', fontSize: '15.5px', fontWeight: 800, color: 'var(--ink-black)', marginTop: '3px' }}>
                           {winnerName}
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--ink-slate)' }}>
@@ -533,7 +547,7 @@ export default function ElectionYearDetail({ year, isLS = true, state = null, on
                           <td style={{ padding: '12px 16px', fontFamily: 'var(--font-editorial)', color: 'var(--ink-slate)' }}>{c.state}</td>
                           <td style={{ padding: '12px 16px', fontFamily: 'var(--font-serif)', fontWeight: 700, color: 'var(--ink-black)' }}>{winnerName}</td>
                           <td style={{ padding: '12px 16px' }}>
-                            <span className="badge badge-verified">{partyName}</span>
+                            <PartyBadge party={partyName} size={17} compact />
                           </td>
                           <td style={{ padding: '12px 16px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: 'var(--ink-charcoal)' }}>
                             {typeof c.margin === 'number' ? c.margin.toLocaleString() : (c.margin || '—')}

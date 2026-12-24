@@ -197938,5 +197938,60 @@
     "age": 63,
     "statusNote": "Passed away on September 14, 2024 while serving as MLA for Ramgarh.",
     "termEnd": "2024-09-14"
+  },
+  {
+    "id": "shrikant-eknath-shinde",
+    "name": "Dr. Shrikant Eknath Shinde",
+    "displayName": "Dr. Shrikant Eknath Shinde",
+    "party": "SHS",
+    "state": "Maharashtra",
+    "constituency": "Kalyan",
+    "district": "Thane",
+    "repType": "MP_LS",
+    "type": "MP_LS",
+    "chamber": "Lok Sabha",
+    "status": "Active",
+    "gender": "Male",
+    "seatType": "General",
+    "education": "MS (Orthopedics)",
+    "currentDesignation": "Member of Parliament (Lok Sabha)",
+    "portfolio": "Member of Parliament, Kalyan (3rd Term)",
+    "portfolios": [
+      "Member of Parliament, Kalyan (2014–Present)"
+    ],
+    "electionYear": "2024",
+    "termStart": "2024-06-09",
+    "verificationStatus": "Verified",
+    "profilePhoto": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Dr._Shrikant_Eknath_Shinde_in_May_2025.jpg",
+    "profilePhotoUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Dr._Shrikant_Eknath_Shinde_in_May_2025.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Dr._Shrikant_Eknath_Shinde_in_May_2025.jpg",
+    "openQuestionsCount": 0,
+    "answeredCount": 0,
+    "pendingCount": 0,
+    "totalCommentsCount": 0,
+    "totalReactionsCount": 0,
+    "agreeCount": 0,
+    "funnyCount": 0,
+    "website": "",
+    "careerTimeline": [
+      {
+        "year": "2024 - Present",
+        "title": "Member of Parliament (3rd Term), Kalyan",
+        "description": "Re-elected from Kalyan Lok Sabha (SHS) with 589,636 votes (56.38% share), defeating Vaishali Darekar-Rane (SS(UBT)) by 209,144 votes.",
+        "place": "Kalyan, Maharashtra"
+      },
+      {
+        "year": "2019 - 2024",
+        "title": "Member of Parliament (2nd Term), Kalyan",
+        "description": "Re-elected from Kalyan Lok Sabha (SHS) with 559,723 votes (62.87% share), winning by a margin of 344,343 votes.",
+        "place": "Kalyan, Maharashtra"
+      },
+      {
+        "year": "2014 - 2019",
+        "title": "Member of Parliament (1st Term), Kalyan",
+        "description": "First elected to the 16th Lok Sabha from Kalyan (SHS) with 440,892 votes (53.49% share), winning by 250,749 votes.",
+        "place": "Kalyan, Maharashtra"
+      }
+    ]
   }
 ]

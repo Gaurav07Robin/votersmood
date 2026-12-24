@@ -1,0 +1,512 @@
+[
+  {
+    "year": 2024,
+    "label": "2024",
+    "totalVotes": 1045824,
+    "cands": [
+      {
+        "name": "Dr. Shrikant Eknath Shinde",
+        "party": "SHS",
+        "votes": 589636,
+        "pct": 56.38
+      },
+      {
+        "name": "Vaishali Darekar-Rane",
+        "party": "SS(UBT)",
+        "votes": 380492,
+        "pct": 36.39
+      },
+      {
+        "name": "Mohd. Sahabuddin Shaikh",
+        "party": "VBA",
+        "votes": 18741,
+        "pct": 1.79
+      },
+      {
+        "name": "Prashant Ramesh Ingle",
+        "party": "BSP",
+        "votes": 11341,
+        "pct": 1.08
+      },
+      {
+        "name": "Amit Upadhyay",
+        "party": "RRPA",
+        "votes": 4205,
+        "pct": 0.4
+      },
+      {
+        "name": "Arun Bhaurao Niture",
+        "party": "RKBP",
+        "votes": 2753,
+        "pct": 0.26
+      }
+    ]
+  },
+  {
+    "year": 2014,
+    "label": "2014",
+    "totalVotes": 824196,
+    "cands": [
+      {
+        "name": "DR.SHRIKANT EKNATH SHINDE",
+        "party": "SHS",
+        "votes": 440892,
+        "pct": 53.49
+      },
+      {
+        "name": "ANAND PRAKASH PARANJPE",
+        "party": "NCP",
+        "votes": 190143,
+        "pct": 23.07
+      },
+      {
+        "name": "PRAMOD (RAJU) RATAN PATIL",
+        "party": "MNS",
+        "votes": 122349,
+        "pct": 14.84
+      },
+      {
+        "name": "NARESH ARVIND THAKUR",
+        "party": "AAAP",
+        "votes": 20347,
+        "pct": 2.47
+      },
+      {
+        "name": "KIRATKAR DAYANAND TULSHIRAM",
+        "party": "BSP",
+        "votes": 19643,
+        "pct": 2.38
+      },
+      {
+        "name": "None of the Above",
+        "party": "NOTA",
+        "votes": 9185,
+        "pct": 1.11
+      }
+    ]
+  },
+  {
+    "year": 2009,
+    "label": "2009",
+    "totalVotes": 544828,
+    "cands": [
+      {
+        "name": "ANAND PRAKASH PARANJAPE",
+        "party": "SHS",
+        "votes": 212476,
+        "pct": 39
+      },
+      {
+        "name": "DAVKHARE VASANT SHANKARRAO",
+        "party": "NCP",
+        "votes": 188274,
+        "pct": 34.56
+      },
+      {
+        "name": "VAISHALI DAREKAR-RANE",
+        "party": "MNS",
+        "votes": 102063,
+        "pct": 18.73
+      },
+      {
+        "name": "KHAN KAMRUDDIN A. GANI",
+        "party": "BSP",
+        "votes": 15709,
+        "pct": 2.88
+      },
+      {
+        "name": "ADV.S.S.SALVE RETIRED JUDGE",
+        "party": "BBM",
+        "votes": 3242,
+        "pct": 0.6
+      },
+      {
+        "name": "MOHHAMAD YUSUF FAROOKH KHAN",
+        "party": "IND",
+        "votes": 3103,
+        "pct": 0.57
+      }
+    ]
+  },
+  {
+    "year": 2004,
+    "label": "2004 (Thane PC)",
+    "totalVotes": 1313252,
+    "cands": [
+      {
+        "name": "PARANJAPE PRAKASH VISHVANATH",
+        "party": "SHS",
+        "votes": 631414,
+        "pct": 48.08
+      },
+      {
+        "name": "DAVKHARE VASANT SHANKARRAO",
+        "party": "NCP",
+        "votes": 609156,
+        "pct": 46.39
+      },
+      {
+        "name": "PAWAR SAMBHAJI MARUTI",
+        "party": "BSP",
+        "votes": 24828,
+        "pct": 1.89
+      },
+      {
+        "name": "KARMAVEER RAMNARAYAN YADAV",
+        "party": "SP",
+        "votes": 22412,
+        "pct": 1.71
+      },
+      {
+        "name": "VADHVINDE MAHENDRA KERU",
+        "party": "IND",
+        "votes": 11658,
+        "pct": 0.89
+      },
+      {
+        "name": "RAMSING BOOTPOLISHWALA",
+        "party": "IND",
+        "votes": 3894,
+        "pct": 0.3
+      }
+    ]
+  },
+  {
+    "year": 1999,
+    "label": "1999 (Thane PC)",
+    "totalVotes": 905683,
+    "cands": [
+      {
+        "name": "Prakash Paranjpe",
+        "party": "SHS",
+        "votes": 391446,
+        "pct": 43.22
+      },
+      {
+        "name": "Nakul Patil",
+        "party": "INC",
+        "votes": 291763,
+        "pct": 32.21
+      },
+      {
+        "name": "Prabhakar Hegade",
+        "party": "NCP",
+        "votes": 177256,
+        "pct": 19.57
+      },
+      {
+        "name": "Wadhavinde Mahendru Keru",
+        "party": "IND",
+        "votes": 37145,
+        "pct": 4.1
+      },
+      {
+        "name": "Dr Madhukar Vitthalrao Dekate",
+        "party": "BSP",
+        "votes": 8073,
+        "pct": 0.89
+      }
+    ]
+  },
+  {
+    "year": 1998,
+    "label": "1998 (Thane PC)",
+    "totalVotes": 934372,
+    "cands": [
+      {
+        "name": "PARANJPE PRAKASH VISHWANATH",
+        "party": "SHS",
+        "votes": 553210,
+        "pct": 59.21
+      },
+      {
+        "name": "KENIA CHANDRIKA PREMJI",
+        "party": "SP",
+        "votes": 303631,
+        "pct": 32.5
+      },
+      {
+        "name": "ADV. RAHUL HUMANE",
+        "party": "BSP",
+        "votes": 24705,
+        "pct": 2.64
+      },
+      {
+        "name": "SHARAD VASUDEV NAIK",
+        "party": "ABHS",
+        "votes": 11673,
+        "pct": 1.25
+      },
+      {
+        "name": "K.SOMAN NAIR",
+        "party": "IND",
+        "votes": 7681,
+        "pct": 0.82
+      },
+      {
+        "name": "KHAN ANIS JAWAHAR",
+        "party": "NPAP",
+        "votes": 6404,
+        "pct": 0.69
+      }
+    ]
+  },
+  {
+    "year": 1996,
+    "label": "1996 (Thane PC)",
+    "totalVotes": 902772,
+    "cands": [
+      {
+        "name": "PARANJPE PRAKASH VISHWANATH",
+        "party": "SHS",
+        "votes": 466773,
+        "pct": 51.7
+      },
+      {
+        "name": "HARIBANSH SINGH RAMAKBAL SINGH",
+        "party": "INC",
+        "votes": 274136,
+        "pct": 30.37
+      },
+      {
+        "name": "RAJARAM SALVI",
+        "party": "SP",
+        "votes": 115845,
+        "pct": 12.83
+      },
+      {
+        "name": "KASHINATH BHAGAT",
+        "party": "IND",
+        "votes": 10272,
+        "pct": 1.14
+      },
+      {
+        "name": "BHANUDAS DHOTRE",
+        "party": "IND",
+        "votes": 5904,
+        "pct": 0.65
+      },
+      {
+        "name": "SHIVRATAN SHARMA",
+        "party": "SJP(M)",
+        "votes": 2955,
+        "pct": 0.33
+      }
+    ]
+  },
+  {
+    "year": 1991,
+    "label": "1991 (Thane PC)",
+    "totalVotes": 641248,
+    "cands": [
+      {
+        "name": "KAPSE RAMCHANDRA GANESH",
+        "party": "BJP",
+        "votes": 302928,
+        "pct": 47.24
+      },
+      {
+        "name": "HARIBANSH SINGH RAM AKABAL SINGH",
+        "party": "INC",
+        "votes": 274611,
+        "pct": 42.82
+      },
+      {
+        "name": "PARASHRAM TAWARE",
+        "party": "JD",
+        "votes": 46979,
+        "pct": 7.33
+      },
+      {
+        "name": "D.P. GAVAI",
+        "party": "JP",
+        "votes": 3714,
+        "pct": 0.58
+      },
+      {
+        "name": "RAHUL HUMANE",
+        "party": "BSP",
+        "votes": 3094,
+        "pct": 0.48
+      },
+      {
+        "name": "JAGDISH K. DEDHIA",
+        "party": "IND",
+        "votes": 1375,
+        "pct": 0.21
+      }
+    ]
+  },
+  {
+    "year": 1989,
+    "label": "1989 (Thane PC)",
+    "totalVotes": 873452,
+    "cands": [
+      {
+        "name": "KAPSE RAMCHANDRA GANESH",
+        "party": "BJP",
+        "votes": 467892,
+        "pct": 53.57
+      },
+      {
+        "name": "GHOLAP SHANTARAM GOPAL",
+        "party": "INC",
+        "votes": 379628,
+        "pct": 43.46
+      },
+      {
+        "name": "ADHAV RAMBHAU RAMCHANDRA",
+        "party": "BRP",
+        "votes": 12002,
+        "pct": 1.37
+      },
+      {
+        "name": "HUMANE RAHUL TANBAJI",
+        "party": "BSP",
+        "votes": 4492,
+        "pct": 0.51
+      },
+      {
+        "name": "OCHANI PARMANAND SHEVAKRAM",
+        "party": "IND",
+        "votes": 3134,
+        "pct": 0.36
+      },
+      {
+        "name": "SHAHANI AKIL JALIL",
+        "party": "LKD (B)",
+        "votes": 1675,
+        "pct": 0.19
+      }
+    ]
+  },
+  {
+    "year": 1984,
+    "label": "1984 (Thane PC)",
+    "totalVotes": 559696,
+    "cands": [
+      {
+        "name": "GHOPAL SHANTARAM GOPAL",
+        "party": "INC",
+        "votes": 328709,
+        "pct": 58.73
+      },
+      {
+        "name": "PATIL JAGANNATH SHIVRAM",
+        "party": "BJP",
+        "votes": 213319,
+        "pct": 38.11
+      },
+      {
+        "name": "PATHARE DASHRATH WAMAN",
+        "party": "IND",
+        "votes": 5999,
+        "pct": 1.07
+      },
+      {
+        "name": "JAGANNATH RAMSAMUJ TIWARI",
+        "party": "IND",
+        "votes": 3299,
+        "pct": 0.59
+      },
+      {
+        "name": "HIRALAL GOPAL POTDAR",
+        "party": "IND",
+        "votes": 2141,
+        "pct": 0.38
+      },
+      {
+        "name": "DEEPAK HARIRAM GURNANI",
+        "party": "IND",
+        "votes": 1484,
+        "pct": 0.27
+      }
+    ]
+  },
+  {
+    "year": 1980,
+    "label": "1980 (Thane PC)",
+    "totalVotes": 467494,
+    "cands": [
+      {
+        "name": "MHALGI RAMCHANDRA KASHINATH",
+        "party": "JNP",
+        "votes": 185831,
+        "pct": 39.75
+      },
+      {
+        "name": "HEGDE PRABHAKAR MADHAVRAO",
+        "party": "INC(I)",
+        "votes": 175556,
+        "pct": 37.55
+      },
+      {
+        "name": "PRADHAN SATISH SITARAM",
+        "party": "SHS",
+        "votes": 37625,
+        "pct": 8.05
+      },
+      {
+        "name": "BASWANT SONUBHAU DAGDU",
+        "party": "INC(U)",
+        "votes": 34013,
+        "pct": 7.28
+      },
+      {
+        "name": "AILANI PARCHARAM KEWALRAM",
+        "party": "JNP(S)",
+        "votes": 18876,
+        "pct": 4.04
+      },
+      {
+        "name": "SASANE VITHALRAO BUDHAJI",
+        "party": "RPI",
+        "votes": 5607,
+        "pct": 1.2
+      }
+    ]
+  },
+  {
+    "year": 1977,
+    "label": "1977 (Thane PC)",
+    "totalVotes": 390497,
+    "cands": [
+      {
+        "name": "MHALGI RAMCHANDRA KASHINATH",
+        "party": "BLD",
+        "votes": 230502,
+        "pct": 59.03
+      },
+      {
+        "name": "DESHMUKH PANDURANG SHIVRAM",
+        "party": "INC",
+        "votes": 147756,
+        "pct": 37.84
+      },
+      {
+        "name": "JHAMMANLAL SAINI",
+        "party": "IND",
+        "votes": 4610,
+        "pct": 1.18
+      },
+      {
+        "name": "AILSINGHANI BHAGWANDAS MADHAVSIGH",
+        "party": "IND",
+        "votes": 2065,
+        "pct": 0.53
+      },
+      {
+        "name": "RODRICKS STANY JORAN",
+        "party": "IND",
+        "votes": 2032,
+        "pct": 0.52
+      },
+      {
+        "name": "ARVIND VISHNU POTDAR",
+        "party": "IND",
+        "votes": 1706,
+        "pct": 0.44
+      }
+    ]
+  }
+]

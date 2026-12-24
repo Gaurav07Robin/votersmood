@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ShareLeaderModal from './ShareLeaderModal';
-import { getPartyFlag } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from './PartyBadge';
 
 export default function LeaderCard({ leader, rank, onSelect }) {
   const [isShareOpen, setIsShareOpen] = useState(false);
@@ -53,7 +54,7 @@ export default function LeaderCard({ leader, rank, onSelect }) {
         onClick={() => onSelect && onSelect(leader.id)}
         className="gazette-card"
         style={{
-          borderTop: '2px solid var(--ink-black)',
+          borderTop: `3px solid ${getVibrantPartyColor(leader.party)}`,
           outline: isHighlighted ? '2px solid var(--ink-black)' : 'none',
           padding: '18px 20px',
           cursor: 'pointer',
@@ -72,17 +73,7 @@ export default function LeaderCard({ leader, rank, onSelect }) {
                   NO. {String(rank).padStart(2, '0')}
                 </span>
               )}
-              <span className="badge badge-official" style={{ gap: '5px' }}>
-                {getPartyFlag(leader.party) && (
-                  <img
-                    src={getPartyFlag(leader.party)}
-                    alt=""
-                    loading="lazy"
-                    style={{ width: '13px', height: '13px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }}
-                  />
-                )}
-                <span>{leader.party}</span>
-              </span>
+              <PartyBadge party={leader.party} size={15} boxed compact />
               <span className="badge badge-verified">{leader.type || leader.repType}</span>
             </div>
 

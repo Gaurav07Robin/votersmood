@@ -5,7 +5,8 @@ import PostCard from '../components/PostCard';
 import PostComposer from '../components/PostComposer';
 import ShareLeaderModal from '../components/ShareLeaderModal';
 import LeaderPulseCard from '../components/LeaderPulseCard';
-import { getPartyFlag } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from '../components/PartyBadge';
 
 const CATEGORIES = [
   'All',
@@ -243,7 +244,7 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
 
       {/* REPRESENTATIVE BIOGRAPHICAL DOSSIER */}
       {leader && (
-        <div className="gazette-card" style={{ padding: '28px 30px', marginBottom: '26px', borderTop: '3px solid var(--ink-black)' }}>
+        <div className="gazette-card" style={{ padding: '28px 30px', marginBottom: '26px', borderTop: `4px solid ${getVibrantPartyColor(leader.party)}` }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px', paddingBottom: '22px', borderBottom: '4px double var(--ink-black)' }}>
             <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
               {photoUrl ? (
@@ -266,16 +267,7 @@ export default function LeaderDetail({ leaderId, onBack, openRegisterModal }) {
                   <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '32px', fontWeight: 900, margin: 0, color: 'var(--ink-black)', lineHeight: 1.15 }}>
                     {leader.name}
                   </h1>
-                  <span className="badge badge-official" style={{ gap: '6px' }}>
-                    {getPartyFlag(leader.party) && (
-                      <img
-                        src={getPartyFlag(leader.party)}
-                        alt=""
-                        style={{ width: '14px', height: '14px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }}
-                      />
-                    )}
-                    <span>{leader.party}</span>
-                  </span>
+                  <PartyBadge party={leader.party} size={18} boxed />
                   <span className="badge badge-verified">{leader.type}</span>
                   {leader.status && leader.status !== 'Active' && (
                     <span className="badge badge-featured">

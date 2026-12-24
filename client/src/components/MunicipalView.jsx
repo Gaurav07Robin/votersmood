@@ -2,13 +2,12 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { db } from '../firebase';
 import { collection, getDocs } from 'firebase/firestore';
-import { getPartySymbol, getPartyFlag } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from './PartyBadge';
 import { api } from '../api/client';
 import defaultMunicipalData from '../data/municipal_elections_data.json';
 import { getAllStates, getDistrictsByState } from '../utils/geo_utils';
 import Search from 'lucide-react/dist/esm/icons/search';
-
-const MONO_WARD_SHADES = ['#0A0A0A', '#3F3F3C', '#6B6B66', '#94948E', '#BDBDB6', '#D8D8D2'];
 
 export default function MunicipalView() {
   const [data, setData] = useState(defaultMunicipalData);
@@ -266,17 +265,16 @@ export default function MunicipalView() {
                   <span>MAJORITY: <strong>{mb.majoritySeats || Math.floor(mb.totalSeats / 2) + 1}</strong></span>
                 </div>
 
-                {/* Monochrome Graduated Ward Share Bar */}
+                {/* Vivid Party Ward Share Bar */}
                 {Array.isArray(mb.partyStandings) && mb.partyStandings.length > 0 && (
                   <div>
-                    <div style={{ display: 'flex', height: '8px', overflow: 'hidden', backgroundColor: 'var(--paper-deep)', border: '1px solid var(--ink-black)', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', height: '10px', overflow: 'hidden', backgroundColor: '#E2E8F0', border: '1px solid #0F172A', marginBottom: '8px' }}>
                       {mb.partyStandings.map((p, pIdx) => {
                         const pct = mb.totalSeats > 0 ? (p.seats / mb.totalSeats) * 100 : 0;
-                        const shade = MONO_WARD_SHADES[pIdx % MONO_WARD_SHADES.length];
                         return (
                           <div
                             key={pIdx}
-                            style={{ width: `${pct}%`, backgroundColor: shade, height: '100%' }}
+                            style={{ width: `${pct}%`, backgroundColor: getVibrantPartyColor(p.party), height: '100%' }}
                             title={`${p.party}: ${p.seats} seats (${pct.toFixed(1)}%)`}
                           />
                         );
@@ -285,13 +283,9 @@ export default function MunicipalView() {
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                       {mb.partyStandings.slice(0, 5).map((p, pIdx) => (
-                        <span key={pIdx} className={pIdx === 0 ? 'badge badge-official' : 'badge badge-featured'} style={{ gap: '4px' }}>
-                          {getPartyFlag(p.party) ? (
-                            <img src={getPartyFlag(p.party)} alt="" loading="lazy" style={{ width: '12px', height: '12px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }} />
-                          ) : (
-                            <span>{getPartySymbol(p.party)}</span>
-                          )}
-                          <span>{p.party}: {p.seats}</span>
+                        <span key={pIdx} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', padding: '2px 6px 2px 3px' }}>
+                          <PartyBadge party={p.party} size={14} compact />
+                          <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#0F172A' }}>{p.seats}</strong>
                         </span>
                       ))}
                       {mb.partyStandings.length > 5 && (
@@ -379,17 +373,16 @@ export default function MunicipalView() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {activeBody.partyStandings.map((ps, idx) => {
                     const pct = activeBody.totalSeats ? Math.round((ps.seats / activeBody.totalSeats) * 100) : 0;
-                    const flag = getPartyFlag(ps.party);
+                    const pColor = getVibrantPartyColor(ps.party);
                     return (
                       <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ width: '100px', fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                          {flag ? <img src={flag} alt="" style={{ width: '14px', height: '14px', objectFit: 'contain', backgroundColor: '#FFF', padding: '1px' }} /> : getPartySymbol(ps.party)}
-                          <span>{ps.party}</span>
+                        <span style={{ width: '115px', flexShrink: 0 }}>
+                          <PartyBadge party={ps.party} size={16} compact />
                         </span>
-                        <div style={{ flex: 1, height: '8px', backgroundColor: 'var(--paper-deep)', border: '1px solid var(--rule-hairline)' }}>
-                          <div style={{ width: `${pct}%`, height: '100%', backgroundColor: idx === 0 ? 'var(--ink-black)' : 'var(--ink-slate)' }} />
+                        <div style={{ flex: 1, height: '8px', backgroundColor: '#E2E8F0' }}>
+                          <div style={{ width: `${pct}%`, height: '100%', backgroundColor: pColor }} />
                         </div>
-                        <span style={{ width: '84px', textAlign: 'right', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
+                        <span style={{ width: '84px', textAlign: 'right', fontSize: '12px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
                           {ps.seats} ({pct}%)
                         </span>
                       </div>

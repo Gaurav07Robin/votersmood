@@ -357,7 +357,9 @@ function AppContent() {
         </ErrorBoundary>
       </main>
 
-      <Footer onNavigatePath={handleNavigatePath} />
+      {!(activeTab === 'elections' && electionCategory === 'MAP') && (
+        <Footer onNavigatePath={handleNavigatePath} />
+      )}
 
       <RegisterModal isOpen={isRegisterOpen} onClose={closeRegisterModal} />
     </div>

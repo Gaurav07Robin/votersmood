@@ -673,5 +673,115 @@
     "symbolUrl": "/party-symbols/communist-party-of-india-marxist.png",
     "wikiTitle": "Communist Party of India (Marxist)",
     "label": "CPIM"
+  },
+  "SHSUBT": {
+    "symbolUrl": "/party-symbols/shiv-sena-uddhav-balasaheb-thackeray.png",
+    "wikiTitle": "Shiv Sena (Uddhav Balasaheb Thackeray)",
+    "label": "SHSUBT"
+  },
+  "NCPSP": {
+    "symbolUrl": "/party-symbols/nationalist-congress-party-sharadchandra-pawar.png",
+    "wikiTitle": "NCP (Sharadchandra Pawar)",
+    "label": "NCPSP"
+  },
+  "LJPRV": {
+    "symbolUrl": "/party-symbols/lok-janshakti-party-ram-vilas.png",
+    "wikiTitle": "Lok Janshakti Party (Ram Vilas)",
+    "label": "LJPRV"
+  },
+  "JKNC": {
+    "symbolUrl": "/party-symbols/jammu-kashmir-national-conference.png",
+    "wikiTitle": "Jammu & Kashmir National Conference",
+    "label": "JKNC"
+  },
+  "PDP": {
+    "symbolUrl": "/party-symbols/jammu-and-kashmir-peoples-democratic-party.png",
+    "wikiTitle": "J&K Peoples Democratic Party",
+    "label": "PDP"
+  },
+  "BOPF": {
+    "symbolUrl": "/party-symbols/bodoland-people-s-front.png",
+    "wikiTitle": "Bodoland Peoples Front",
+    "label": "BOPF"
+  },
+  "BHRTADVSIP": {
+    "symbolUrl": "/party-symbols/bharat-adivasi-party.png",
+    "wikiTitle": "Bharat Adivasi Party",
+    "label": "BHRTADVSIP"
+  },
+  "BTP": {
+    "symbolUrl": "/party-symbols/bharatiya-tribal-party.png",
+    "wikiTitle": "Bharatiya Tribal Party",
+    "label": "BTP"
+  },
+  "ADAL": {
+    "symbolUrl": "/party-symbols/apna-dal-sonelal.png",
+    "wikiTitle": "Apna Dal (Sonelal)",
+    "label": "ADAL"
+  },
+  "CPI(ML)L": {
+    "symbolUrl": "/party-symbols/communist-party-of-india-marxist-leninist-liberation.png",
+    "wikiTitle": "CPI(ML) Liberation",
+    "label": "CPI(ML)L"
+  },
+  "MGP": {
+    "symbolUrl": "/party-symbols/maharashtrawadi-gomantak-party.png",
+    "wikiTitle": "Maharashtrawadi Gomantak Party",
+    "label": "MGP"
+  },
+  "RGP": {
+    "symbolUrl": "/party-symbols/revolutionary-goans-party.png",
+    "wikiTitle": "Revolutionary Goans Party",
+    "label": "RGP"
+  },
+  "IPFT": {
+    "symbolUrl": "/party-symbols/indigenous-people-s-front-of-tripura.png",
+    "wikiTitle": "Indigenous Peoples Front of Tripura",
+    "label": "IPFT"
+  },
+  "TIPRA": {
+    "symbolUrl": "/party-symbols/tipra-motha-party.png",
+    "wikiTitle": "Tipra Motha Party",
+    "label": "TIPRA"
+  },
+  "PDF": {
+    "symbolUrl": "/party-symbols/people-s-democratic-front-meghalaya.png",
+    "wikiTitle": "Peoples Democratic Front (Meghalaya)",
+    "label": "PDF"
+  },
+  "KSP": {
+    "symbolUrl": "/party-symbols/kerala-socialist-party.png",
+    "wikiTitle": "Kerala Socialist Party",
+    "label": "KSP"
+  },
+  "RJRD": {
+    "symbolUrl": "/party-symbols/raijor-dal.png",
+    "wikiTitle": "Raijor Dal",
+    "label": "RJRD"
+  },
+  "RSHTLKM": {
+    "symbolUrl": "/party-symbols/rashtriya-loktantrik-party.png",
+    "wikiTitle": "Rashtriya Loktantrik Party",
+    "label": "RSHTLKM"
+  },
+  "HAM": {
+    "symbolUrl": "/party-symbols/hindustani-awam-morcha.png",
+    "wikiTitle": "Hindustani Awam Morcha",
+    "label": "HAM"
+  },
+  "HAMS": {
+    "symbolUrl": "/party-symbols/hindustani-awam-morcha.png",
+    "wikiTitle": "Hindustani Awam Morcha",
+    "label": "HAMS"
+  },
+  "GP": {
+    "symbolUrl": "/party-symbols/all-india-ganatantra-parishad.png",
+    "wikiTitle": "Ganatantra Parishad",
+    "label": "GP"
+  },
+  "SUCI": {
+    "symbolUrl": "/party-symbols/socialist-unity-centre-of-india-communist.png",
+    "wikiTitle": "SUCI (Communist)",
+    "label": "SUCI"
   }
 }

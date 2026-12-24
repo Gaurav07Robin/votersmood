@@ -43,11 +43,21 @@ export default function PrivacyPolicy() {
         </ul>
 
         <div className="broadsheet-section-header">
-          <h2 className="broadsheet-section-title">II. Public Electoral &amp; Representative Records</h2>
+          <h2 className="broadsheet-section-title">II. Non-Government Affiliation &amp; Official Public Sources</h2>
         </div>
-        <p style={{ marginBottom: '26px' }}>
-          Constituency returns, historical candidate rolls, victory margins, and legislative portfolios indexed in The Opinar Gazette are compiled from public records published by the Election Commission of India (ECI), State Election Commissions (SECs), and official parliamentary gazettes.
+        <p style={{ marginBottom: '12px' }}>
+          <strong>Important Disclaimer:</strong> The Opinar Gazette (<strong>opinar.in</strong>) is an independent private civic engagement platform. <strong>We do not represent any government entity</strong> and are not affiliated with, authorized by, or endorsed by the Election Commission of India (ECI), the Parliament of India, or any Central, State, or Municipal Government authority.
         </p>
+        <p style={{ marginBottom: '10px' }}>
+          All electoral results, constituency profiles, parliamentary legislative summaries, and local body details presented on this platform are compiled from publicly accessible official government portals:
+        </p>
+        <ul style={{ paddingLeft: '22px', marginBottom: '26px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <li><strong>Election Commission of India (General, Assembly &amp; By-Elections):</strong> <a href="https://www.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', textDecoration: 'underline' }}>https://www.eci.gov.in/</a> &amp; <a href="https://results.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', textDecoration: 'underline' }}>https://results.eci.gov.in/</a></li>
+          <li><strong>Parliament of India — Digital Sansad (MPs, Bills &amp; Debates):</strong> <a href="https://sansad.in/" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', textDecoration: 'underline' }}>https://sansad.in/</a></li>
+          <li><strong>Local Government Directory &amp; Panchayati Raj Tiers:</strong> <a href="https://lgdirectory.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', textDecoration: 'underline' }}>https://lgdirectory.gov.in/</a> &amp; <a href="https://panchayat.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', textDecoration: 'underline' }}>https://panchayat.gov.in/</a></li>
+          <li><strong>Ministry of Housing &amp; Urban Affairs (Urban Local Bodies):</strong> <a href="https://www.mohua.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', textDecoration: 'underline' }}>https://www.mohua.gov.in/</a></li>
+          <li><strong>National Portal of India (Central &amp; State Portals):</strong> <a href="https://www.india.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', textDecoration: 'underline' }}>https://www.india.gov.in/</a></li>
+        </ul>
 
         <div className="broadsheet-section-header">
           <h2 className="broadsheet-section-title">III. Data Stewardship &amp; Security</h2>

@@ -6,7 +6,9 @@ import { collection, getDocs } from 'firebase/firestore';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import List from 'lucide-react/dist/esm/icons/list';
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
-import { getPartySymbol, getPartyFlag } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from '../components/PartyBadge';
+import ChamberHemicycle from '../components/ChamberHemicycle';
 import localStateMetadata from '../data/state_elections_metadata.json';
 import localLokSabhaMetadata from '../data/lok_sabha_metadata.json';
 import ByElectionsView from '../components/ByElectionsView';
@@ -150,13 +152,20 @@ export default function ElectionsHub({
 
         const majorElections = Object.values(mapByYear).sort((a, b) => a.year - b.year);
         if (majorElections.length > 0) {
-          const chartData = majorElections.map(d => {
+          const mergedByYear = {};
+          formattedLocalLS.forEach(d => { mergedByYear[d.year] = d; });
+          majorElections.forEach(d => {
+            const existing = mergedByYear[d.year];
             const pw = d.party_wins || d.partyWins || {};
+            // Keep rich local metadata (especially 2024 543-seat ECI tally) if Firestore is older or incomplete
+            if (existing && d.year >= 2024 && (existing.total_seats || 0) >= (d.total_seats || d.totalSeats || 0)) {
+              return;
+            }
             const incSeats = (pw['INC'] || 0) + (pw['INC(I)'] || 0) + (pw['INC(R)'] || 0);
             const bjpSeats = (pw['BJP'] || 0) + (pw['BJS'] || 0);
             const total = d.total_seats || d.totalSeats || 543;
             const othersSeats = total - incSeats - bjpSeats;
-            return {
+            mergedByYear[d.year] = {
               ...d,
               total_seats: total,
               party_wins: pw,
@@ -165,7 +174,7 @@ export default function ElectionsHub({
               Others: othersSeats > 0 ? othersSeats : 0
             };
           });
-          setHistoricalData(chartData);
+          setHistoricalData(Object.values(mergedByYear).sort((a, b) => a.year - b.year));
         }
       } catch {
         // Use local metadata
@@ -183,7 +192,14 @@ export default function ElectionsHub({
           const data = [];
           querySnapshot.forEach(doc => { data.push(doc.data()); });
           if (data.length > 0) {
-            setStateElectionData(data);
+            const merged = [...localStateMetadata];
+            data.forEach(rem => {
+              const remSlug = stateToSlug(rem.stateSlug || rem.state || rem.State);
+              const remYear = rem.year || rem.Year;
+              const exists = merged.some(m => stateToSlug(m.stateSlug || m.state) === remSlug && Number(m.year) === Number(remYear));
+              if (!exists) merged.push(rem);
+            });
+            setStateElectionData(merged);
           }
         } catch {}
       }
@@ -388,10 +404,17 @@ export default function ElectionsHub({
   const activeMeta = HEADER_META[electionType] || HEADER_META.LOK_SABHA;
 
   return (
-    <div className="container page-main-container" style={{ padding: '28px 28px 64px' }}>
+    <div
+      className={electionType === 'MAP' ? 'map-fullbleed-wrap' : 'container page-main-container'}
+      style={electionType === 'MAP'
+        ? { width: '100%', padding: 0, margin: 0 }
+        : { padding: '28px 28px 64px' }}
+    >
       <Helmet>
         <title>
-          {electionType === 'LOK_SABHA'
+          {electionType === 'MAP'
+            ? 'Interactive Political & Administrative Map of India | Opinar'
+            : electionType === 'LOK_SABHA'
             ? 'Lok Sabha Election Results (1952–2024): General Elections Timeline & Party Tally | The Opinar Gazette'
             : electionType === 'ASSEMBLY'
             ? `${selectedState || 'State'} Assembly Election Results (1952–2026): Vidhan Sabha Seat Breakdowns | The Opinar Gazette`
@@ -401,7 +424,9 @@ export default function ElectionsHub({
         </title>
         <meta
           name="description"
-          content={electionType === 'LOK_SABHA'
+          content={electionType === 'MAP'
+            ? 'Zoomable interactive India map with Lok Sabha, Vidhan Sabha, States, Municipal Bodies, Districts, and Sub-Division/Block boundaries.'
+            : electionType === 'LOK_SABHA'
             ? 'Explore official Lok Sabha parliamentary election results across 543 constituencies from 1952 to 2024. View party vote shares, majorities, and historical winning trends on Opinar.'
             : electionType === 'ASSEMBLY'
             ? `Historical and live Vidhan Sabha assembly election results in ${selectedState || 'State'} across all constituencies since 1952.`
@@ -411,7 +436,9 @@ export default function ElectionsHub({
         />
         <link
           rel="canonical"
-          href={electionType === 'LOK_SABHA'
+          href={electionType === 'MAP'
+            ? 'https://www.opinar.in/elections/map'
+            : electionType === 'LOK_SABHA'
             ? 'https://www.opinar.in/elections/lok-sabha'
             : electionType === 'ASSEMBLY'
             ? `https://www.opinar.in/elections/state/${stateToSlug(selectedState)}`
@@ -424,7 +451,8 @@ export default function ElectionsHub({
         <meta property="og:type" content="website" />
       </Helmet>
 
-      {/* BROADSHEET SECTION HEADER */}
+      {/* BROADSHEET SECTION HEADER (Hidden on /elections/map so only the map shows) */}
+      {electionType !== 'MAP' && (
       <header className="broadsheet-page-header">
         <div className="broadsheet-kicker">
           SECTION II • ELECTORAL ARCHIVES &amp; DEMOCRATIC TIERS (1952–2026)
@@ -432,9 +460,17 @@ export default function ElectionsHub({
         <h1 className="broadsheet-title">
           {activeMeta.title}
         </h1>
-        <p className="broadsheet-deck" style={{ marginBottom: '20px' }}>
+        <p className="broadsheet-deck" style={{ marginBottom: '10px' }}>
           {activeMeta.deck}
         </p>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-slate)', marginBottom: '14px' }}>
+          Independent archive (does not represent any government entity) • Official sources:{' '}
+          <a href="https://www.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>eci.gov.in</a>
+          {' · '}
+          <a href="https://results.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>results.eci.gov.in</a>
+          {' · '}
+          <a href="https://lgdirectory.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>lgdirectory.gov.in</a>
+        </div>
 
         {/* 6-Tier Democratic Navigation Tabs */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', paddingTop: '16px', borderTop: '1px solid var(--rule-light)' }}>
@@ -458,36 +494,36 @@ export default function ElectionsHub({
             ))}
           </div>
 
-          {electionType !== 'MAP' && (
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setShowInteractiveMap(!showInteractiveMap)}
+              className={showInteractiveMap ? 'btn-primary' : 'btn-secondary'}
+              style={{ height: '32px', fontSize: '10.5px', padding: '0 12px' }}
+            >
+              {showInteractiveMap ? 'HIDE CARTOGRAPHIC ATLAS' : 'OPEN CARTOGRAPHIC ATLAS (543 SEATS)'}
+            </button>
+            {isAS && ['uttar pradesh', 'maharashtra', 'bihar', 'karnataka', 'andhra pradesh', 'telangana'].includes((selectedState || '').toLowerCase()) && (
               <button
                 type="button"
-                onClick={() => setShowInteractiveMap(!showInteractiveMap)}
-                className={showInteractiveMap ? 'btn-primary' : 'btn-secondary'}
+                onClick={() => { window.history.pushState({}, '', '/parliament?tab=mlc'); window.dispatchEvent(new Event('popstate')); }}
+                className="btn-secondary"
                 style={{ height: '32px', fontSize: '10.5px', padding: '0 12px' }}
               >
-                {showInteractiveMap ? 'HIDE CARTOGRAPHIC ATLAS' : 'OPEN CARTOGRAPHIC ATLAS (543 SEATS)'}
+                {selectedState.toUpperCase()} VIDHAN PARISHAD (MLC) →
               </button>
-              {isAS && ['uttar pradesh', 'maharashtra', 'bihar', 'karnataka', 'andhra pradesh', 'telangana'].includes((selectedState || '').toLowerCase()) && (
-                <button
-                  type="button"
-                  onClick={() => { window.history.pushState({}, '', '/parliament?tab=mlc'); window.dispatchEvent(new Event('popstate')); }}
-                  className="btn-secondary"
-                  style={{ height: '32px', fontSize: '10.5px', padding: '0 12px' }}
-                >
-                  {selectedState.toUpperCase()} VIDHAN PARISHAD (MLC) →
-                </button>
-              )}
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
+      )}
 
       {(electionType === 'MAP' || showInteractiveMap) && (
         <IndiaMapExplorer
           initialLayer={electionType === 'PANCHAYAT' ? 'districts' : (electionType === 'ASSEMBLY' ? 'states' : 'ls')}
           dark={false}
           defaultState={isAS ? selectedState : ''}
+          fullScreen={electionType === 'MAP'}
         />
       )}
 
@@ -645,12 +681,12 @@ export default function ElectionsHub({
                       itemStyle={{ fontWeight: 700, color: '#0A0A0A' }}
                     />
                     <Legend wrapperStyle={{ paddingTop: '16px', fontFamily: 'IBM Plex Mono, monospace', fontSize: '11px' }} />
-                    <Line type="monotone" dataKey="BJP" name="BJP / BJS (Solid Ink)" stroke="#0A0A0A" strokeWidth={2.6} dot={{ r: 3.5, fill: '#0A0A0A' }} activeDot={{ r: 5 }} />
-                    <Line type="monotone" dataKey="INC" name="INC (Long Dash)" stroke="#4A4A46" strokeWidth={2.2} strokeDasharray="7 3" dot={{ r: 3, fill: '#4A4A46' }} activeDot={{ r: 5 }} />
-                    {isAS && <Line type="monotone" dataKey="party_wins.TMC" name="TMC / AITC" stroke="#262624" strokeWidth={2} strokeDasharray="4 2" dot={{ r: 2.5 }} />}
-                    {isAS && <Line type="monotone" dataKey="party_wins.SP" name="SP" stroke="#3A3A38" strokeWidth={2} strokeDasharray="3 3" dot={{ r: 2.5 }} />}
-                    {isAS && <Line type="monotone" dataKey="party_wins.AAP" name="AAP" stroke="#5E5E59" strokeWidth={2} dot={{ r: 2.5 }} />}
-                    <Line type="monotone" dataKey="Others" name="Regional & Others (Dotted)" stroke="#8C8C86" strokeWidth={1.8} strokeDasharray="2 3" dot={false} />
+                    <Line type="monotone" dataKey="BJP" name="BJP / BJS" stroke="#F97316" strokeWidth={2.6} dot={{ r: 3.5, fill: '#F97316' }} activeDot={{ r: 5 }} />
+                    <Line type="monotone" dataKey="INC" name="INC" stroke="#0284C7" strokeWidth={2.2} strokeDasharray="7 3" dot={{ r: 3, fill: '#0284C7' }} activeDot={{ r: 5 }} />
+                    {isAS && <Line type="monotone" dataKey="party_wins.AITC" name="AITC / TMC" stroke="#10B981" strokeWidth={2} strokeDasharray="4 2" dot={{ r: 2.5 }} />}
+                    {isAS && <Line type="monotone" dataKey="party_wins.SP" name="SP" stroke="#DC2626" strokeWidth={2} strokeDasharray="3 3" dot={{ r: 2.5 }} />}
+                    {isAS && <Line type="monotone" dataKey="party_wins.AAP" name="AAP" stroke="#0D9488" strokeWidth={2} dot={{ r: 2.5 }} />}
+                    <Line type="monotone" dataKey="Others" name="Regional & Others" stroke="#64748B" strokeWidth={1.8} strokeDasharray="2 3" dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -697,6 +733,52 @@ export default function ElectionsHub({
             </div>
           </div>
 
+          {/* CHAMBER HEMICYCLE SUMMARY CARD (Kalyan Design across LS & ALL State Assemblies) */}
+          {topParties.length > 0 && (() => {
+            const activeYearObj = currentData.find(d => d.year === activeYear);
+            const totalSeats = activeYearObj?.total_seats || topParties.reduce((s, p) => s + p.seats, 0);
+            const majMark = Math.floor(totalSeats / 2) + 1;
+            const leaderParty = topParties[0];
+            const leaderColor = getVibrantPartyColor(leaderParty?.party);
+            const usedSeats = topParties.slice(0, 8).reduce((s, p) => s + p.seats, 0);
+            const arcItems = topParties.slice(0, 8).map(p => ({
+              party: p.party,
+              value: p.seats,
+              display: `${p.seats} seats`,
+              color: getVibrantPartyColor(p.party)
+            }));
+            if (totalSeats > usedSeats) {
+              arcItems.push({ party: 'Others', value: totalSeats - usedSeats, display: `${totalSeats - usedSeats} seats`, color: '#94A3B8' });
+            }
+            return (
+              <section
+                className="gazette-card"
+                style={{ padding: '20px 22px', marginBottom: '26px', borderTop: `4px solid ${leaderColor}`, backgroundColor: '#FFFFFF' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ backgroundColor: '#0F766E', color: '#FFFFFF', fontFamily: 'var(--font-mono)', fontSize: '9.5px', fontWeight: 800, padding: '2px 7px', letterSpacing: '0.08em' }}>
+                      ● FINAL TALLY
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, color: leaderColor, letterSpacing: '0.08em' }}>
+                      {isLS ? `LOK SABHA ${activeYear}` : `${selectedState.toUpperCase()} VIDHAN SABHA ${activeYear}`}
+                    </span>
+                  </div>
+                  <span className="badge badge-official">
+                    MAJORITY: {majMark}/{totalSeats}
+                  </span>
+                </div>
+                <ChamberHemicycle
+                  items={arcItems}
+                  total={totalSeats}
+                  centerValue={String(totalSeats)}
+                  centerLabel={`${isLS ? 'LOK SABHA' : 'ASSEMBLY'} ${activeYear}`}
+                  maxDots={122}
+                />
+              </section>
+            );
+          })()}
+
           {/* TOP 10 PARTY STANDINGS LEDGER */}
           <div className="broadsheet-section-header">
             <h2 className="broadsheet-section-title">
@@ -722,7 +804,7 @@ export default function ElectionsHub({
           >
             {topParties.map((data, index) => {
               const sharePct = data.total > 0 ? ((data.seats / data.total) * 100).toFixed(1) : '0.0';
-              const flagUrl = getPartyFlag(data.party);
+              const pColor = getVibrantPartyColor(data.party);
               return (
                 <div
                   key={data.party}
@@ -730,7 +812,7 @@ export default function ElectionsHub({
                   className="gazette-card"
                   style={{
                     padding: '20px 22px',
-                    borderTop: index === 0 ? '3px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
+                    borderTop: `3px solid ${pColor}`,
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -741,31 +823,11 @@ export default function ElectionsHub({
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--ink-pewter)', letterSpacing: '0.08em' }}>
                       RANK NO. {String(index + 1).padStart(2, '0')}
                     </span>
-                    <span className={index === 0 ? 'badge badge-official' : 'badge badge-verified'}>
-                      {data.party}
-                    </span>
+                    <PartyBadge party={data.party} size={15} boxed compact />
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div
-                      style={{
-                        width: '52px',
-                        height: '52px',
-                        border: '1px solid var(--ink-black)',
-                        backgroundColor: 'var(--paper-tint)',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        fontSize: '22px',
-                        flexShrink: 0
-                      }}
-                    >
-                      {flagUrl ? (
-                        <img src={flagUrl} alt={`${data.party} symbol`} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '7px' }} />
-                      ) : (
-                        <span>{getPartySymbol(data.party)}</span>
-                      )}
-                    </div>
+                    <PartyBadge party={data.party} size={50} showLabel={false} boxed />
 
                     <div style={{ flex: 1 }}>
                       <div style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 900, color: 'var(--ink-black)', lineHeight: 1.1 }}>
@@ -780,13 +842,12 @@ export default function ElectionsHub({
                     </div>
                   </div>
 
-                  {/* Monochrome Proportional Bar */}
-                  <div style={{ width: '100%', height: '6px', backgroundColor: 'var(--paper-deep)', border: '1px solid var(--rule-hairline)' }}>
+                  <div style={{ width: '100%', height: '7px', backgroundColor: '#E2E8F0' }}>
                     <div
                       style={{
                         width: `${Math.min(100, Number(sharePct))}%`,
                         height: '100%',
-                        backgroundColor: index === 0 ? 'var(--ink-black)' : 'var(--ink-slate)'
+                        backgroundColor: pColor
                       }}
                     />
                   </div>
@@ -839,6 +900,7 @@ export default function ElectionsHub({
                       style={{
                         backgroundColor: 'var(--paper-canvas)',
                         border: '1px solid var(--rule-hairline)',
+                        borderLeft: `4px solid ${getVibrantPartyColor(leader.party)}`,
                         padding: '12px 14px',
                         display: 'flex',
                         alignItems: 'center',
@@ -877,11 +939,9 @@ export default function ElectionsHub({
                           {leader.constituency || 'Constituency'}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-                          <span className="badge badge-official" style={{ fontSize: '9.5px', padding: '1px 5px' }}>
-                            {leader.party || 'IND'}
-                          </span>
+                          <PartyBadge party={leader.party || 'IND'} size={14} compact />
                           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)' }}>
-                            MLA
+                            · {leader.type === 'MP_LS' ? 'MP' : 'MLA'}
                           </span>
                         </div>
                       </div>

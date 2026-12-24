@@ -1,7 +1,8 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { getByElectionBySlugs, BY_ELECTIONS_DATA } from '../data/by_elections_data';
-import { getPartySymbol, getPartyFlag } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from '../components/PartyBadge';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Share2 from 'lucide-react/dist/esm/icons/share-2';
 
@@ -10,7 +11,7 @@ export default function ByElectionDetail({ stateSlug, constituencySlug, onBack }
 
   const canonicalUrl = `https://www.opinar.in/by-elections/${item.stateSlug}/${item.constituencySlug}`;
   const isResult = item.status === 'RESULT' && item.result;
-  const partySymbol = isResult ? getPartySymbol(item.result.party) : '';
+  const winnerAccent = isResult ? getVibrantPartyColor(item.result.party) : '#0F766E';
 
   const handleShare = () => {
     if (navigator.share) {
@@ -119,19 +120,12 @@ export default function ByElectionDetail({ stateSlug, constituencySlug, onBack }
       {/* WINNER & RUNNER-UP TWO-COLUMN LEDGER */}
       {isResult && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px', marginBottom: '28px' }}>
-          <div className="gazette-card" style={{ padding: '22px 24px', borderTop: '3px solid var(--ink-black)' }}>
+          <div className="gazette-card" style={{ padding: '22px 24px', borderTop: `4px solid ${winnerAccent}` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink-black)' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: winnerAccent }}>
                 I. DECLARED WINNER
               </span>
-              <span className="badge badge-official" style={{ gap: '5px' }}>
-                {getPartyFlag(item.result.party) ? (
-                  <img src={getPartyFlag(item.result.party)} alt="" style={{ width: '13px', height: '13px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }} />
-                ) : (
-                  <span>{partySymbol}</span>
-                )}
-                <span>{item.result.party}</span>
-              </span>
+              <PartyBadge party={item.result.party} size={18} boxed />
             </div>
 
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 900, color: 'var(--ink-black)', marginBottom: '6px' }}>
@@ -150,14 +144,12 @@ export default function ByElectionDetail({ stateSlug, constituencySlug, onBack }
           </div>
 
           {item.result.runnerUp && (
-            <div className="gazette-card" style={{ padding: '22px 24px', borderTop: '1px solid var(--rule-hairline)', backgroundColor: 'var(--paper-canvas)' }}>
+            <div className="gazette-card" style={{ padding: '22px 24px', borderTop: `3px solid ${getVibrantPartyColor(item.result.runnerUpParty)}`, backgroundColor: '#F8FAFC' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink-slate)' }}>
                   II. PRINCIPAL RUNNER-UP
                 </span>
-                <span className="badge badge-verified">
-                  {item.result.runnerUpParty}
-                </span>
+                <PartyBadge party={item.result.runnerUpParty} size={17} boxed compact />
               </div>
 
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 800, color: 'var(--ink-charcoal)', marginBottom: '6px' }}>

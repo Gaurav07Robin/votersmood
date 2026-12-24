@@ -1,7 +1,8 @@
 import { Helmet } from 'react-helmet-async';
 import React, { useState, useEffect, useMemo } from 'react';
 import { api } from '../api/client';
-import { getPartyFlag, getPartySymbol } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from '../components/PartyBadge';
 
 const getVoterToken = () => {
   try {
@@ -130,9 +131,13 @@ export default function ParliamentHub() {
         <h1 className="broadsheet-title">
           Parliament &amp; Assembly Bills, Floor Speeches &amp; MLC Councils
         </h1>
-        <p className="broadsheet-deck" style={{ marginBottom: '20px' }}>
+        <p className="broadsheet-deck" style={{ marginBottom: '12px' }}>
           Plain-language digests of Union and State legislation, landmark parliamentary debate interventions, and citizen referendum tallies.
         </p>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--ink-slate)', marginBottom: '16px' }}>
+          Independent civic tracker (not affiliated with any government entity) • Official legislative source:{' '}
+          <a href="https://sansad.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>https://sansad.in/</a>
+        </div>
 
         {/* Legislative Section Tabs */}
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--rule-light)' }}>
@@ -264,16 +269,12 @@ export default function ParliamentHub() {
       ) : activeTab === 'speeches' ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '18px' }}>
           {filteredSpeeches.map((sp) => {
-            const flagUrl = getPartyFlag(sp.party);
             return (
-              <article key={sp.id} className="gazette-card" style={{ padding: '22px', borderTop: '2px solid var(--ink-black)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
+              <article key={sp.id} className="gazette-card" style={{ padding: '22px', borderTop: `3px solid ${getVibrantPartyColor(sp.party)}`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
                     <span className="badge badge-verified">{sp.house} • {sp.date}</span>
-                    <span className="badge badge-featured" style={{ gap: '5px' }}>
-                      {flagUrl ? <img src={flagUrl} alt="" style={{ width: '13px', height: '13px', objectFit: 'contain' }} /> : getPartySymbol(sp.party)}
-                      <span>{sp.party}</span>
-                    </span>
+                    <PartyBadge party={sp.party} size={15} boxed compact />
                   </div>
                   <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '19px', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--ink-black)' }}>{sp.topic}</h3>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', fontWeight: 700, color: 'var(--ink-slate)', marginBottom: '10px', letterSpacing: '0.04em' }}>

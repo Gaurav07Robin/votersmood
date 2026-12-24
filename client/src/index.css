@@ -114,11 +114,18 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Authentic Monochrome Halftone / Archival Engraving Treatment for All Imagery */
-#root img,
+/* Authentic Monochrome Halftone / Archival Engraving Treatment for Editorial Portraits */
+#root img:not(.party-symbol-img),
 .monochrome-media {
   filter: grayscale(100%) contrast(1.08);
   transition: filter 180ms ease;
+}
+
+/* Keep downloaded official political party symbols sharp & in true color */
+#root img.party-symbol-img,
+.party-symbol-img {
+  filter: none !important;
+  image-rendering: auto;
 }
 
 /* Headings */

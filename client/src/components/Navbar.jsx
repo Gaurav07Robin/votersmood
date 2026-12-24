@@ -72,14 +72,6 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
   const [openMenu, setOpenMenu] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const [tickerItems, setTickerItems] = useState([
-    { label: '4,111+ MPs & MLAs indexed — Open any dossier to record a citizen satisfaction ballot', tag: 'REGISTER', path: '/directory' },
-    { label: 'Electoral Archive: 1952–2024 Lok Sabha & State Assembly constituency returns', tag: 'CHRONICLE', path: '/elections/lok-sabha' },
-    { label: 'Inspect Municipal Corporations, Civic Wards & By-Election battlegrounds across India', tag: 'CIVIC TIERS', path: '/elections/municipal' }
-  ]);
-  const [tickerIndex, setTickerIndex] = useState(0);
-  const [tickerPaused, setTickerPaused] = useState(false);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -100,19 +92,6 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
 
   const isVerifiedStreak = !!(userProfile?.isVerifiedStreak || user?.isVerifiedStreak);
 
-  const editionDate = useMemo(() => {
-    try {
-      return new Date().toLocaleDateString('en-US', {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-      }).toUpperCase();
-    } catch {
-      return 'NATIONAL EDITION';
-    }
-  }, []);
-
   useEffect(() => {
     const onScroll = () => {
       setIsScrolled(window.scrollY > 40);
@@ -120,57 +99,6 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      api.getPollingSignals().catch(() => null),
-      api.getLeaderPulseLeaderboard({ limit: 3 }).catch(() => null)
-    ]).then(([signals, lb]) => {
-      if (!active) return;
-      const dynamicItems = [];
-      const totalVotes = signals?.pollingStats?.totalVotes || 0;
-      if (totalVotes > 0) {
-        dynamicItems.push({
-          label: `${totalVotes.toLocaleString()} verified & citizen poll ballots recorded in public ledger`,
-          tag: 'BALLOT WIRE',
-          path: '/polls'
-        });
-      }
-      if (signals?.recentActivity?.[0]) {
-        dynamicItems.push({
-          label: signals.recentActivity[0].replace(/^•\s*/, ''),
-          tag: 'DISPATCH',
-          path: '/polls'
-        });
-      }
-      if (lb?.leaders?.length > 0) {
-        const top = lb.leaders[0];
-        const ratingPart = top.pulse?.totalRatings > 0
-          ? ` — ${top.pulse.approvalPct}% approval (${top.pulse.totalRatings} ratings)`
-          : ` (${top.constituency}, ${top.state})`;
-        dynamicItems.push({
-          label: `Featured Dossier: ${top.name} (${top.party})${ratingPart}`,
-          tag: 'DOSSIER',
-          path: `/directory/${top.id}`
-        });
-      }
-      dynamicItems.push(
-        { label: 'Compare Lok Sabha & State Assembly returns across 31 States & Union Territories', tag: 'ARCHIVE', path: '/elections/state' },
-        { label: `Municipal & By-Election register: ${municipalData.length} urban corporations & councils indexed`, tag: 'LOCAL TIERS', path: '/elections/municipal' }
-      );
-      if (dynamicItems.length > 0) setTickerItems(dynamicItems);
-    });
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
-    if (tickerPaused || tickerItems.length <= 1) return;
-    const id = setInterval(() => {
-      setTickerIndex((i) => (i + 1) % tickerItems.length);
-    }, 4800);
-    return () => clearInterval(id);
-  }, [tickerPaused, tickerItems.length]);
 
   useEffect(() => {
     const handleKey = (e) => {
@@ -314,7 +242,6 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
   const isElectionsActive = ['elections', 'election', 'election-year-detail', 'constituency-result', 'by-election-detail'].includes(activeTab);
   const isLeadersActive = ['directory', 'leader-detail'].includes(activeTab);
   const isPollsInsightsActive = ['polls', 'insights'].includes(activeTab);
-  const activeTicker = tickerItems[tickerIndex] || tickerItems[0];
 
   const navBtnStyle = (isActive) => ({
     height: '100%',
@@ -323,14 +250,14 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
     border: 'none',
     fontFamily: 'var(--font-mono)',
     fontWeight: 700,
-    fontSize: '11.5px',
-    letterSpacing: '0.08em',
+    fontSize: '11px',
+    letterSpacing: '0.07em',
     textTransform: 'uppercase',
     cursor: 'pointer',
-    padding: '0 14px',
+    padding: '0 11px',
     display: 'flex',
     alignItems: 'center',
-    gap: '6px',
+    gap: '5px',
     transition: 'background-color 140ms ease, color 140ms ease'
   });
 
@@ -426,6 +353,7 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
 
   return (
     <>
+      {/* STICKY SECTION NAVIGATION & INDEX BAR */}
       <header
         style={{
           width: '100%',
@@ -433,177 +361,33 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
           top: 0,
           zIndex: 100,
           backgroundColor: 'var(--paper-sheet)',
-          borderBottom: '4px double var(--ink-black)'
+          borderBottom: '1.5px solid var(--ink-black)',
+          boxShadow: isScrolled ? '0 4px 14px rgba(10, 10, 10, 0.08)' : 'none',
+          transition: 'box-shadow 180ms ease'
         }}
       >
-        {/* 1. TELEGRAPH WIRE STRIP (Collapses on scroll) */}
-        <div
-          className="gazette-top-tagline"
-          onMouseEnter={() => setTickerPaused(true)}
-          onMouseLeave={() => setTickerPaused(false)}
-          style={{
-            backgroundColor: 'var(--ink-black)',
-            color: '#F5F5F2',
-            overflow: 'hidden',
-            maxHeight: isScrolled ? '0px' : '30px',
-            opacity: isScrolled ? 0 : 1,
-            transition: 'max-height 200ms ease, opacity 160ms ease',
-            borderBottom: isScrolled ? 'none' : '1px solid #262624'
-          }}
-        >
-          <div className="container" style={{ height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', fontSize: '11px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, color: '#FFFFFF', letterSpacing: '0.1em', flexShrink: 0 }}>
-                <span className="live-pulse-dot" />
-                WIRE DISPATCH
-              </span>
-              <span style={{ color: '#575753' }}>|</span>
-              <button
-                type="button"
-                onClick={() => navigateTo(activeTicker.path)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: 0,
-                  color: '#E5E5E0',
-                  fontSize: '11px',
-                  fontFamily: 'var(--font-mono)',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  textAlign: 'left'
-                }}
-                title="Inspect Dispatch"
-              >
-                <span style={{ border: '1px solid #73736E', color: '#FFFFFF', padding: '0px 6px', fontFamily: 'var(--font-mono)', fontSize: '9.5px', fontWeight: 700, marginRight: '8px', letterSpacing: '0.06em' }}>
-                  {activeTicker.tag}
-                </span>
-                {activeTicker.label} →
-              </button>
-            </div>
+        <nav style={{ height: '38px', display: 'flex', alignItems: 'center', backgroundColor: 'var(--paper-sheet)' }}>
+          <div className="container page-main-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '100%', gap: '10px', paddingTop: 0, paddingBottom: 0 }}>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
-              {tickerItems.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  aria-label={`Wire ${idx + 1}`}
-                  onClick={() => setTickerIndex(idx)}
-                  style={{
-                    width: idx === tickerIndex ? '14px' : '5px',
-                    height: '5px',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer',
-                    backgroundColor: idx === tickerIndex ? '#FFFFFF' : 'rgba(255,255,255,0.3)',
-                    transition: 'width 160ms ease, background-color 160ms ease'
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 2. GRAND BROADSHEET MASTHEAD BANNER (Collapses gracefully on scroll) */}
-        <div
-          className="gazette-top-tagline"
-          style={{
-            overflow: 'hidden',
-            maxHeight: isScrolled ? '0px' : '84px',
-            opacity: isScrolled ? 0 : 1,
-            transition: 'max-height 220ms ease, opacity 160ms ease',
-            borderBottom: isScrolled ? 'none' : '2px solid var(--ink-black)',
-            backgroundColor: 'var(--paper-sheet)'
-          }}
-        >
-          <div
-            className="container"
-            style={{
-              height: '82px',
-              display: 'grid',
-              gridTemplateColumns: '1fr auto 1fr',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            {/* Left Ear: Volume & Edition */}
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-slate)', letterSpacing: '0.08em', lineHeight: 1.5 }}>
-              <div style={{ fontWeight: 700, color: 'var(--ink-black)' }}>VOL. LXXV • NO. 354</div>
-              <div>जनमत • PUBLIC VOICE ARCHIVE</div>
-            </div>
-
-            {/* Center Grand Serif Masthead */}
-            <div
-              onClick={() => navigateTo('/', 'discussions')}
-              style={{ textAlign: 'center', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '14px', justifyContent: 'center' }}
-            >
-              <img
-                src="/opinar_logo_vector.svg"
-                alt="Opinar Emblem"
-                width="42"
-                height="36"
-                style={{ height: '36px', objectFit: 'contain' }}
-              />
-              <div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-serif)',
-                    fontSize: '32px',
-                    fontWeight: 900,
-                    letterSpacing: '0.03em',
-                    color: 'var(--ink-black)',
-                    lineHeight: 1
-                  }}
-                >
-                  THE OPINAR GAZETTE
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-editorial)',
-                    fontStyle: 'italic',
-                    fontSize: '12px',
-                    color: 'var(--ink-slate)',
-                    marginTop: '3px',
-                    letterSpacing: '0.02em'
-                  }}
-                >
-                  India’s Electoral Chronicle, Parliamentary Register &amp; Public Forum
-                </div>
-              </div>
-            </div>
-
-            {/* Right Ear: Dateline */}
-            <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-slate)', letterSpacing: '0.08em', lineHeight: 1.5 }}>
-              <div style={{ fontWeight: 700, color: 'var(--ink-black)' }}>{editionDate}</div>
-              <div>REPUBLIC OF INDIA • GRATIS EDITION</div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. SECTION NAVIGATION & INDEX BAR */}
-        <nav style={{ height: '48px', display: 'flex', alignItems: 'center', backgroundColor: 'var(--paper-sheet)' }}>
-          <div className="container page-main-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '100%', gap: '14px' }}>
-
-            {/* Compact Brand Mark (Always visible on mobile, and appears on desktop when scrolled) */}
+            {/* Compact Brand Mark */}
             <div
               onClick={() => navigateTo('/', 'discussions')}
               style={{
-                display: isScrolled ? 'flex' : 'flex',
+                display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
+                gap: '6px',
                 cursor: 'pointer',
                 flexShrink: 0,
                 paddingRight: '8px',
                 borderRight: '1px solid var(--rule-hairline)'
               }}
             >
-              <img src="/opinar_logo_vector.svg" alt="Opinar" width="28" height="24" style={{ height: '24px', objectFit: 'contain' }} />
+              <img src="/opinar_logo_vector.svg" alt="Opinar" width="22" height="19" style={{ height: '19px', objectFit: 'contain' }} />
               <span
                 className="brand-logo-text"
                 style={{
                   fontFamily: 'var(--font-serif)',
-                  fontSize: '17px',
+                  fontSize: '15px',
                   fontWeight: 900,
                   letterSpacing: '0.03em',
                   color: 'var(--ink-black)'
@@ -709,8 +493,8 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
                   gap: '8px',
                   backgroundColor: searchOpen ? 'var(--paper-sheet)' : 'var(--paper-canvas)',
                   border: searchOpen ? '1px solid var(--ink-black)' : '1px solid var(--rule-hairline)',
-                  padding: '0 10px',
-                  height: '32px'
+                  padding: '0 8px',
+                  height: '26px'
                 }}
               >
                 <span style={{ color: 'var(--ink-slate)', display: 'flex', alignItems: 'center' }}>
@@ -820,7 +604,7 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
             {/* Desktop Right Actions */}
             <div className="desktop-nav" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
               {isAdmin && (
-                <button onClick={() => handleNavClick('admin')} className="btn-secondary" style={{ height: '32px', padding: '0 10px', fontSize: '10.5px' }}>
+                <button onClick={() => handleNavClick('admin')} className="btn-secondary" style={{ height: '26px', padding: '0 9px', fontSize: '10px' }}>
                   DESK ADMIN
                 </button>
               )}
@@ -896,7 +680,7 @@ export default function Navbar({ activeTab = 'discussions', electionCategory = '
                   )}
                 </div>
               ) : (
-                <button onClick={handleRegisterClick} className="btn-primary" style={{ height: '32px', padding: '0 14px', fontSize: '11px' }}>
+                <button onClick={handleRegisterClick} className="btn-primary" style={{ height: '26px', padding: '0 11px', fontSize: '10.5px' }}>
                   REGISTER VOTER
                 </button>
               )}

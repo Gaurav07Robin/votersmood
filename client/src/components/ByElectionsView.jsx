@@ -3,7 +3,8 @@ import { Helmet } from 'react-helmet-async';
 import { api } from '../api/client';
 import { db } from '../firebase';
 import { collection, getDocs } from 'firebase/firestore';
-import { getPartySymbol, getPartyFlag } from '../utils/party_utils';
+import { getVibrantPartyColor } from '../utils/party_utils';
+import PartyBadge from './PartyBadge';
 import { BY_ELECTIONS_DATA } from '../data/by_elections_data';
 import Search from 'lucide-react/dist/esm/icons/search';
 import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right';
@@ -200,7 +201,7 @@ export default function ByElectionsView({ defaultLevel = 'ALL', onSelectByElecti
           {filteredList.map(bp => {
             const isResult = bp.status === 'RESULT' && bp.result;
             const isCounting = bp.status === 'COUNTING';
-            const partySymbol = isResult ? getPartySymbol(bp.result.party) : '';
+            const accent = isResult ? getVibrantPartyColor(bp.result.party) : (isCounting ? '#DC2626' : '#64748B');
 
             return (
               <article
@@ -208,7 +209,7 @@ export default function ByElectionsView({ defaultLevel = 'ALL', onSelectByElecti
                 onClick={() => handleCardClick(bp)}
                 className="gazette-card"
                 style={{
-                  borderTop: '2px solid var(--ink-black)',
+                  borderTop: `3px solid ${accent}`,
                   padding: '20px 22px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -242,14 +243,7 @@ export default function ByElectionsView({ defaultLevel = 'ALL', onSelectByElecti
                       <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--ink-pewter)', fontWeight: 700, letterSpacing: '0.08em' }}>
                         DECLARED WINNER
                       </span>
-                      <span className="badge badge-official" style={{ gap: '4px' }}>
-                        {getPartyFlag(bp.result.party) ? (
-                          <img src={getPartyFlag(bp.result.party)} alt="" loading="lazy" style={{ width: '12px', height: '12px', objectFit: 'contain', backgroundColor: '#FFFFFF', padding: '1px' }} />
-                        ) : (
-                          <span>{partySymbol}</span>
-                        )}
-                        <span>{bp.result.party}</span>
-                      </span>
+                      <PartyBadge party={bp.result.party} size={16} boxed compact />
                     </div>
 
                     <div style={{ fontFamily: 'var(--font-serif)', fontSize: '16.5px', fontWeight: 800, color: 'var(--ink-black)' }}>
@@ -263,8 +257,9 @@ export default function ByElectionsView({ defaultLevel = 'ALL', onSelectByElecti
                     )}
 
                     {bp.result.runnerUp && (
-                      <div style={{ fontFamily: 'var(--font-editorial)', fontSize: '12.5px', color: 'var(--ink-slate)', marginTop: '8px', borderTop: '1px solid var(--rule-light)', paddingTop: '6px' }}>
-                        Runner-up: {bp.result.runnerUp} ({bp.result.runnerUpParty})
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontFamily: 'var(--font-editorial)', fontSize: '12.5px', color: 'var(--ink-slate)', marginTop: '8px', borderTop: '1px solid var(--rule-light)', paddingTop: '6px' }}>
+                        <span>Runner-up: {bp.result.runnerUp}</span>
+                        <PartyBadge party={bp.result.runnerUpParty} size={13} compact />
                       </div>
                     )}
                   </div>

@@ -142,10 +142,41 @@ export default function Footer({ onNavigatePath }) {
           ))}
         </div>
 
+        {/* Official Government Sources & Non-Affiliation Disclaimer (Google Play Misleading Claims Compliance) */}
+        <div
+          style={{
+            paddingTop: '14px',
+            paddingBottom: '12px',
+            borderBottom: '1px solid var(--rule-light)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '10.5px',
+            color: 'var(--ink-charcoal)',
+            lineHeight: 1.6
+          }}
+        >
+          <div style={{ marginBottom: '4px' }}>
+            <strong>DISCLAIMER:</strong> Opinar is an independent civic information platform and <strong>does not represent any government entity</strong>, nor is it affiliated with the Election Commission of India or Parliament of India.
+          </div>
+          <div style={{ color: 'var(--ink-slate)' }}>
+            <strong>OFFICIAL PUBLIC SOURCES:</strong>{' '}
+            <a href="https://www.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>eci.gov.in</a>
+            {' · '}
+            <a href="https://results.eci.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>results.eci.gov.in</a>
+            {' · '}
+            <a href="https://sansad.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>sansad.in</a>
+            {' · '}
+            <a href="https://lgdirectory.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>lgdirectory.gov.in</a>
+            {' · '}
+            <a href="https://www.mohua.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>mohua.gov.in</a>
+            {' · '}
+            <a href="https://www.india.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-black)', textDecoration: 'underline' }}>india.gov.in</a>
+          </div>
+        </div>
+
         {/* Bottom Imprint */}
         <div
           style={{
-            paddingTop: '16px',
+            paddingTop: '14px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -157,7 +188,7 @@ export default function Footer({ onNavigatePath }) {
             letterSpacing: '0.04em'
           }}
         >
-          <span>© {year} OPINAR GAZETTE • ALL PUBLIC ELECTORAL RECORDS COMPILED FROM ECI &amp; SEC ARCHIVES</span>
+          <span>© {year} OPINAR GAZETTE • INDEPENDENT CIVIC ARCHIVE (NOT A GOVERNMENT WEBSITE OR APP)</span>
           <span>PRINTED DIGITAL EDITION • MONOCHROME BROADSHEET SERIES</span>
         </div>
       </div>

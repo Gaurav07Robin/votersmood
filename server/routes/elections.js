@@ -105,14 +105,24 @@ function formatArchiveRecord(rec, electionType) {
     electionType,
     constituency: rec.c,
     constituencySlug: rec.cs,
+    constituencyNo: rec.cno || null,
+    constituencyType: rec.ct || null,
+    district: rec.dt || null,
+    electors: rec.el || null,
     total_votes: rec.tv,
     margin: rec.m,
     turnout_percentage: rec.tp,
+    nCand: rec.nc || cands.length || null,
+    depositLost: rec.dl || null,
+    notaVotes: rec.nota || 0,
+    notaPct: rec.notaPct ?? null,
+    uncontested: Boolean(rec.uncontested),
+    winnerMeta: rec.wm || null,
     winner: cands[0]?.name || null,
     party: cands[0]?.party || null,
     votes: cands[0]?.votes || 0,
     candidates: cands,
-    source: 'TCPD_ARCHIVE'
+    source: rec.el || rec.ct ? 'ECI_TCPD_ARCHIVE' : 'TCPD_ARCHIVE'
   };
 }
 
@@ -181,7 +191,13 @@ function buildConstituencyContext(targetRec, archiveMap, stateCandidates, electi
         runnerUpParty: top2?.p || null,
         margin: r.m || 0,
         turnout_percentage: r.tp ?? null,
-        total_votes: r.tv || 0
+        total_votes: r.tv || 0,
+        cands: (r.cands || []).slice(0, 6).map(c => ({
+          name: c.n,
+          party: c.p,
+          votes: c.v,
+          pct: Number(c.pct) || 0
+        }))
       };
     });
 
@@ -634,6 +650,94 @@ router.get('/constituencies', async (req, res) => {
     return res.json(items);
   } catch (err) {
     console.error('Constituencies list error:', err.message);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+let atlasAeLatestCache = null;
+
+// GET /api/elections/atlas-assembly-latest - Compact map lookup across all Assembly constituencies
+router.get('/atlas-assembly-latest', (req, res) => {
+  try {
+    if (atlasAeLatestCache) {
+      return res.json(atlasAeLatestCache);
+    }
+
+    const bySeat = {};
+    const aeDir = path.join(ARCHIVE_DIR, 'ae_by_state');
+    if (fs.existsSync(aeDir)) {
+      const files = fs.readdirSync(aeDir).filter(f => f.endsWith('.json.gz'));
+      for (const file of files) {
+        try {
+          const sSlug = file.replace(/\.json\.gz$/i, '');
+          const aeMap = getAeStateArchive(sSlug);
+          if (!aeMap) continue;
+          for (const rec of Object.values(aeMap)) {
+            const seatKey = `${normAlpha(rec.ss || rec.s)}::${normAlpha(rec.cs || rec.c)}`;
+            const existing = bySeat[seatKey];
+            const yearNum = Number(rec.y || 0);
+            if (!existing || yearNum > existing.y) {
+              const top = rec.cands?.[0];
+              const tv = Number(rec.tv || 0);
+              const tp = Number(rec.tp || 0);
+              bySeat[seatKey] = {
+                s: rec.s,
+                ss: rec.ss,
+                c: rec.c,
+                cs: rec.cs,
+                y: yearNum,
+                w: top?.n || null,
+                p: top?.p || null,
+                m: Number(rec.m || 0),
+                tv,
+                tp: tp || null,
+                el: tv > 0 && tp > 0 ? Math.round(tv / (tp / 100)) : null
+              };
+            }
+          }
+        } catch {}
+      }
+    }
+
+    // Merge sitting MLAs from LEADERS_CACHE so latest officeholders/photos appear cleanly
+    for (const l of LEADERS_CACHE || []) {
+      const lType = String(l.type || l.repType || '').toUpperCase();
+      if (lType !== 'MLA') continue;
+      const stAlpha = normAlpha(l.state);
+      const cAlpha = normAlpha(l.constituency);
+      if (!stAlpha || !cAlpha) continue;
+      const key = `${stAlpha}::${cAlpha}`;
+      const existing = bySeat[key];
+      const lYear = Number(l.electionYear || 0);
+      if (!existing) {
+        bySeat[key] = {
+          s: l.state,
+          ss: normSlug(l.state),
+          c: l.constituency,
+          cs: normSlug(l.constituency),
+          y: lYear || null,
+          w: l.name,
+          p: l.party,
+          d: l.district || null,
+          ph: l.profilePhoto || null,
+          lid: l.id || null
+        };
+      } else {
+        existing.d = existing.d || l.district || null;
+        existing.ph = existing.ph || l.profilePhoto || null;
+        existing.lid = existing.lid || l.id || null;
+        if (!existing.w || (lYear && lYear >= (existing.y || 0))) {
+          existing.w = l.name;
+          existing.p = l.party || existing.p;
+          if (lYear) existing.y = lYear;
+        }
+      }
+    }
+
+    atlasAeLatestCache = bySeat;
+    return res.json(bySeat);
+  } catch (err) {
+    console.error('Atlas Assembly lookup error:', err.message);
     return res.status(500).json({ error: err.message });
   }
 });

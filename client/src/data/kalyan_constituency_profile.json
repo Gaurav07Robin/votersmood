@@ -1,0 +1,184 @@
+{
+  "constituencySlug": "kalyan",
+  "constituencyNo": 24,
+  "state": "Maharashtra",
+  "district": "Thane",
+  "reservation": "General",
+  "cycleYear": 2024,
+  "electors": {
+    "total": 2082800,
+    "male": 1117966,
+    "female": 964048,
+    "thirdGender": 786,
+    "votesPolled": 1045824,
+    "turnoutPct": 50.2,
+    "maleTurnoutPct": 52.19,
+    "femaleTurnoutPct": 47.75,
+    "pollingStations": 1960,
+    "pollingDate": "May 20, 2024 (Phase 5)",
+    "notaVotes": 11686,
+    "notaPct": 1.12,
+    "totalNominations": 34,
+    "contestingCandidates": 28,
+    "depositForfeited": 26,
+    "source": "eci.gov.in"
+  },
+  "demographics": {
+    "basis": "Census 2011 (Constituency Estimates)",
+    "urbanPct": 84.5,
+    "ruralPct": 15.5,
+    "sexRatio": "915–920",
+    "literacyRate": "~74%–75% (KDMC core: 91%–93%)",
+    "scPct": "6.6%–9.8%",
+    "stPct": "~13.9%",
+    "languages": ["Marathi", "Hindi", "Sindhi", "Gujarati", "Urdu"],
+    "religion": [
+      { "label": "Hindu", "pct": 76.5, "display": "75%–78%", "color": "#F97316" },
+      { "label": "Muslim", "pct": 12.5, "display": "12%–13%", "color": "#16A34A" },
+      { "label": "Buddhist", "pct": 4.5, "display": "4%–5%", "color": "#0284C7" },
+      { "label": "Christian", "pct": 2.2, "display": "2%–2.5%", "color": "#7C3AED" },
+      { "label": "Jain, Sikh & Others", "pct": 2.0, "display": "~2%", "color": "#64748B" }
+    ],
+    "note": "Only SC and ST figures are officially published by the Census of India. OBC and sub-caste percentages are not officially released.",
+    "source": "censusindia.gov.in"
+  },
+  "assemblySegments": [
+    {
+      "acNo": 140,
+      "name": "Ambernath",
+      "reserved": "SC",
+      "leader": "Dr. Shrikant Shinde",
+      "leaderParty": "SHS",
+      "winnerVotes": 93670,
+      "winnerShare": 56.3,
+      "runnerUpVotes": 58028,
+      "lead": 35642,
+      "note": "Verified segment tally"
+    },
+    {
+      "acNo": 141,
+      "name": "Ulhasnagar",
+      "reserved": "GEN",
+      "leader": "Dr. Shrikant Shinde",
+      "leaderParty": "SHS",
+      "winnerVotes": null,
+      "winnerShare": null,
+      "runnerUpVotes": null,
+      "lead": null,
+      "note": "Mahayuti lead (strong local BJP base)"
+    },
+    {
+      "acNo": 142,
+      "name": "Kalyan East",
+      "reserved": "GEN",
+      "leader": "Dr. Shrikant Shinde",
+      "leaderParty": "SHS",
+      "winnerVotes": 87129,
+      "winnerShare": 55.9,
+      "runnerUpVotes": 54533,
+      "lead": 32596,
+      "note": "Verified segment tally"
+    },
+    {
+      "acNo": 143,
+      "name": "Dombivli",
+      "reserved": "GEN",
+      "leader": "Dr. Shrikant Shinde",
+      "leaderParty": "SHS",
+      "winnerVotes": null,
+      "winnerShare": null,
+      "runnerUpVotes": null,
+      "lead": null,
+      "note": "Major Mahayuti lead (BJP stronghold)"
+    },
+    {
+      "acNo": 144,
+      "name": "Kalyan Rural",
+      "reserved": "GEN",
+      "leader": "Dr. Shrikant Shinde",
+      "leaderParty": "SHS",
+      "winnerVotes": null,
+      "winnerShare": 66.3,
+      "runnerUpVotes": 65407,
+      "lead": 86295,
+      "note": "Highest lead margin in constituency"
+    },
+    {
+      "acNo": 145,
+      "name": "Mumbra-Kalwa",
+      "reserved": "GEN",
+      "leader": "Vaishali Darekar-Rane",
+      "leaderParty": "SS(UBT)",
+      "winnerVotes": null,
+      "winnerShare": null,
+      "runnerUpVotes": null,
+      "lead": null,
+      "note": "MVA lead (primary opposition pocket)"
+    }
+  ],
+  "mpScorecard": {
+    "name": "Dr. Shrikant Eknath Shinde",
+    "leaderId": "shrikant-eknath-shinde",
+    "party": "SHS",
+    "profession": "Orthopedic Surgeon (M.B.B.S., M.S.)",
+    "terms": [
+      {
+        "label": "18th Lok Sabha (2024–Present)",
+        "attendance": "83%",
+        "questions": "257+",
+        "debates": "37+",
+        "bills": "6+"
+      },
+      {
+        "label": "16th Lok Sabha (2014–2019)",
+        "attendance": "83%",
+        "questions": "904",
+        "debates": "136",
+        "bills": "8"
+      }
+    ],
+    "focusAreas": [
+      "Healthcare & medical safety",
+      "Suburban rail (Karjat–Kasara corridor)",
+      "Urban transit & MMR infrastructure",
+      "Public examination reforms"
+    ],
+    "source": "prsindia.org / sansad.in"
+  },
+  "affidavitComparison": [
+    {
+      "name": "Dr. Shrikant Eknath Shinde",
+      "party": "SHS",
+      "status": "Winner",
+      "age": "37",
+      "education": "Post Graduate (M.B.B.S., M.S. Ortho)",
+      "assets": "₹14.92 Cr",
+      "liabilities": "₹6.63 Cr",
+      "cases": "0"
+    },
+    {
+      "name": "Vaishali Darekar-Rane",
+      "party": "SS(UBT)",
+      "status": "Runner-Up",
+      "age": "42–49",
+      "education": "Post Graduate (M.A. History)",
+      "assets": "₹5.15 Cr",
+      "liabilities": "₹16.50 L",
+      "cases": "2 (non-serious)"
+    }
+  ],
+  "civicFootprint": {
+    "bodies": [
+      "Kalyan-Dombivli Municipal Corp (KDMC)",
+      "Ulhasnagar Municipal Corp (UMC)",
+      "Ambernath Municipal Council",
+      "Thane Municipal Corp (Mumbra–Kalwa)"
+    ],
+    "projects": [
+      "Mumbai Metro Line 5 (Thane–Bhiwandi–Kalyan)",
+      "Metro Line 12 (Kalyan–Taloja)",
+      "Kalyan Junction & Suburban Rail Upgrades",
+      "Ulhasnagar–Ambernath Water & Transit Corridors"
+    ]
+  }
+}

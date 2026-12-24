@@ -79,6 +79,7 @@ export const api = {
   getConstituencyResult: (params) => apiClient.get('/elections/constituency', { params }).then(r => r.data),
   voteConstituencyPulse: (data) => apiClient.post('/elections/constituency/pulse', data).then(r => r.data),
   getConstituenciesByYear: (params) => apiClient.get('/elections/constituencies', { params }).then(r => r.data),
+  getAtlasAssemblyLatest: () => apiClient.get('/elections/atlas-assembly-latest').then(r => r.data),
   getParliamentData: () => apiClient.get('/parliament').then(r => r.data),
   voteParliamentBillPulse: (id, data) => apiClient.post(`/parliament/bills/${id}/pulse`, data).then(r => r.data),
 

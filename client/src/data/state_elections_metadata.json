@@ -353,22 +353,22 @@
   {
     "state": "Andhra Pradesh",
     "stateSlug": "andhra-pradesh",
+    "isGeneralElection": true,
     "year": 2024,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 175,
     "total_seats": 175,
     "partyWins": {
       "TDP": 135,
       "JSP": 21,
-      "BJP": 8,
-      "YSRCP": 11
+      "YSRCP": 11,
+      "BJP": 8
     },
     "party_wins": {
       "TDP": 135,
       "JSP": 21,
-      "BJP": 8,
-      "YSRCP": 11
+      "YSRCP": 11,
+      "BJP": 8
     }
   },
   {
@@ -590,25 +590,25 @@
   {
     "state": "Arunachal Pradesh",
     "stateSlug": "arunachal-pradesh",
+    "isGeneralElection": true,
     "year": 2024,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 60,
     "total_seats": 60,
     "partyWins": {
       "BJP": 46,
       "NPEP": 5,
+      "IND": 3,
       "NCP": 3,
       "PPA": 2,
-      "IND": 3,
       "INC": 1
     },
     "party_wins": {
       "BJP": 46,
       "NPEP": 5,
+      "IND": 3,
       "NCP": 3,
       "PPA": 2,
-      "IND": 3,
       "INC": 1
     }
   },
@@ -1011,6 +1011,33 @@
       "AGP": 9,
       "CPM": 1,
       "IND": 1
+    }
+  },
+  {
+    "state": "Assam",
+    "stateSlug": "assam",
+    "isGeneralElection": true,
+    "year": 2026,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 126,
+    "total_seats": 126,
+    "partyWins": {
+      "BJP": 82,
+      "INC": 19,
+      "BPF": 10,
+      "AGP": 10,
+      "AIUDF": 2,
+      "RJRD": 2,
+      "AITC": 1
+    },
+    "party_wins": {
+      "BJP": 82,
+      "INC": 19,
+      "BPF": 10,
+      "AGP": 10,
+      "AIUDF": 2,
+      "RJRD": 2,
+      "AITC": 1
     }
   },
   {
@@ -1560,6 +1587,43 @@
     }
   },
   {
+    "state": "Bihar",
+    "stateSlug": "bihar",
+    "isGeneralElection": true,
+    "year": 2025,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 241,
+    "total_seats": 241,
+    "partyWins": {
+      "BJP": 88,
+      "JD(U)": 84,
+      "RJD": 25,
+      "LJPRV": 19,
+      "INC": 6,
+      "AIMIM": 5,
+      "HAMS": 5,
+      "RLP": 4,
+      "CPI(ML)L": 2,
+      "IIP": 1,
+      "CPM": 1,
+      "BSP": 1
+    },
+    "party_wins": {
+      "BJP": 88,
+      "JD(U)": 84,
+      "RJD": 25,
+      "LJPRV": 19,
+      "INC": 6,
+      "AIMIM": 5,
+      "HAMS": 5,
+      "RLP": 4,
+      "CPI(ML)L": 2,
+      "IIP": 1,
+      "CPM": 1,
+      "BSP": 1
+    }
+  },
+  {
     "state": "Chhattisgarh",
     "stateSlug": "chhattisgarh",
     "year": 2003,
@@ -1644,9 +1708,9 @@
   {
     "state": "Chhattisgarh",
     "stateSlug": "chhattisgarh",
+    "isGeneralElection": true,
     "year": 2023,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 90,
     "total_seats": 90,
     "partyWins": {
@@ -1866,6 +1930,23 @@
     "party_wins": {
       "AAAP": 62,
       "BJP": 8
+    }
+  },
+  {
+    "state": "Delhi",
+    "stateSlug": "delhi",
+    "isGeneralElection": true,
+    "year": 2025,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 70,
+    "total_seats": 70,
+    "partyWins": {
+      "BJP": 48,
+      "AAP": 22
+    },
+    "party_wins": {
+      "BJP": 48,
+      "AAP": 22
     }
   },
   {
@@ -2819,22 +2900,22 @@
   {
     "state": "Haryana",
     "stateSlug": "haryana",
+    "isGeneralElection": true,
     "year": 2024,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 90,
     "total_seats": 90,
     "partyWins": {
       "BJP": 48,
       "INC": 37,
-      "INLD": 2,
-      "IND": 3
+      "IND": 3,
+      "INLD": 2
     },
     "party_wins": {
       "BJP": 48,
       "INC": 37,
-      "INLD": 2,
-      "IND": 3
+      "IND": 3,
+      "INLD": 2
     }
   },
   {
@@ -3396,6 +3477,35 @@
     }
   },
   {
+    "state": "Jammu & Kashmir",
+    "stateSlug": "jammu-and-kashmir",
+    "isGeneralElection": true,
+    "year": 2024,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 90,
+    "total_seats": 90,
+    "partyWins": {
+      "JKN": 42,
+      "BJP": 29,
+      "IND": 7,
+      "INC": 6,
+      "PDP": 3,
+      "JPC": 1,
+      "CPM": 1,
+      "AAP": 1
+    },
+    "party_wins": {
+      "JKN": 42,
+      "BJP": 29,
+      "IND": 7,
+      "INC": 6,
+      "PDP": 3,
+      "JPC": 1,
+      "CPM": 1,
+      "AAP": 1
+    }
+  },
+  {
     "state": "Jharkhand",
     "stateSlug": "jharkhand",
     "year": 2005,
@@ -3542,32 +3652,32 @@
   {
     "state": "Jharkhand",
     "stateSlug": "jharkhand",
+    "isGeneralElection": true,
     "year": 2024,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 81,
     "total_seats": 81,
     "partyWins": {
       "JMM": 34,
+      "BJP": 21,
       "INC": 16,
       "RJD": 4,
       "CPI(ML)L": 2,
-      "BJP": 21,
       "AJSU": 1,
-      "JLKM": 1,
       "LJPRV": 1,
-      "IND": 1
+      "JLKM": 1,
+      "JD(U)": 1
     },
     "party_wins": {
       "JMM": 34,
+      "BJP": 21,
       "INC": 16,
       "RJD": 4,
       "CPI(ML)L": 2,
-      "BJP": 21,
       "AJSU": 1,
-      "JLKM": 1,
       "LJPRV": 1,
-      "IND": 1
+      "JLKM": 1,
+      "JD(U)": 1
     }
   },
   {
@@ -4500,6 +4610,43 @@
     }
   },
   {
+    "state": "Kerala",
+    "stateSlug": "kerala",
+    "isGeneralElection": true,
+    "year": 2026,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 140,
+    "total_seats": 140,
+    "partyWins": {
+      "INC": 63,
+      "CPM": 26,
+      "IUML": 22,
+      "CPI": 8,
+      "KEC": 7,
+      "IND": 4,
+      "RSP": 3,
+      "BJP": 3,
+      "RJD": 1,
+      "RMPOI": 1,
+      "KEC(J)": 1,
+      "CMPKSC": 1
+    },
+    "party_wins": {
+      "INC": 63,
+      "CPM": 26,
+      "IUML": 22,
+      "CPI": 8,
+      "KEC": 7,
+      "IND": 4,
+      "RSP": 3,
+      "BJP": 3,
+      "RJD": 1,
+      "RMPOI": 1,
+      "KEC(J)": 1,
+      "CMPKSC": 1
+    }
+  },
+  {
     "state": "Madhya Pradesh",
     "stateSlug": "madhya-pradesh",
     "year": 1952,
@@ -4868,9 +5015,9 @@
   {
     "state": "Madhya Pradesh",
     "stateSlug": "madhya-pradesh",
+    "isGeneralElection": true,
     "year": 2023,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 230,
     "total_seats": 230,
     "partyWins": {
@@ -5348,28 +5495,44 @@
   {
     "state": "Maharashtra",
     "stateSlug": "maharashtra",
+    "isGeneralElection": true,
     "year": 2024,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 288,
     "total_seats": 288,
     "partyWins": {
       "BJP": 132,
       "SHS": 57,
       "NCP": 41,
-      "INC": 16,
       "SS(UBT)": 20,
+      "INC": 16,
       "NCP(SP)": 10,
-      "Others": 12
+      "SP": 2,
+      "IND": 2,
+      "JSS": 2,
+      "RSHYVSWBHM": 1,
+      "RSPS": 1,
+      "AIMIM": 1,
+      "CPM": 1,
+      "PWPI": 1,
+      "RSVA": 1
     },
     "party_wins": {
       "BJP": 132,
       "SHS": 57,
       "NCP": 41,
-      "INC": 16,
       "SS(UBT)": 20,
+      "INC": 16,
       "NCP(SP)": 10,
-      "Others": 12
+      "SP": 2,
+      "IND": 2,
+      "JSS": 2,
+      "RSHYVSWBHM": 1,
+      "RSPS": 1,
+      "AIMIM": 1,
+      "CPM": 1,
+      "PWPI": 1,
+      "RSVA": 1
     }
   },
   {
@@ -6269,9 +6432,9 @@
   {
     "state": "Mizoram",
     "stateSlug": "mizoram",
+    "isGeneralElection": true,
     "year": 2023,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 40,
     "total_seats": 40,
     "partyWins": {
@@ -7008,24 +7171,24 @@
   {
     "state": "Odisha",
     "stateSlug": "odisha",
+    "isGeneralElection": true,
     "year": 2024,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 147,
     "total_seats": 147,
     "partyWins": {
       "BJP": 78,
       "BJD": 51,
       "INC": 14,
-      "CPI(M)": 1,
-      "IND": 3
+      "IND": 3,
+      "CPM": 1
     },
     "party_wins": {
       "BJP": 78,
       "BJD": 51,
       "INC": 14,
-      "CPI(M)": 1,
-      "IND": 3
+      "IND": 3,
+      "CPM": 1
     }
   },
   {
@@ -7370,6 +7533,37 @@
       "AINRC": 10,
       "DMK": 6,
       "INC": 2
+    }
+  },
+  {
+    "state": "Puducherry",
+    "stateSlug": "puducherry",
+    "isGeneralElection": true,
+    "year": 2026,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 30,
+    "total_seats": 30,
+    "partyWins": {
+      "AINRC": 12,
+      "DMK": 5,
+      "BJP": 4,
+      "IND": 3,
+      "TVK": 2,
+      "INC": 1,
+      "LJK": 1,
+      "AIADMK": 1,
+      "NYMK": 1
+    },
+    "party_wins": {
+      "AINRC": 12,
+      "DMK": 5,
+      "BJP": 4,
+      "IND": 3,
+      "TVK": 2,
+      "INC": 1,
+      "LJK": 1,
+      "AIADMK": 1,
+      "NYMK": 1
     }
   },
   {
@@ -8145,28 +8339,28 @@
   {
     "state": "Rajasthan",
     "stateSlug": "rajasthan",
+    "isGeneralElection": true,
     "year": 2023,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
-    "totalSeats": 200,
-    "total_seats": 200,
+    "totalSeats": 199,
+    "total_seats": 199,
     "partyWins": {
-      "BJP": 115,
+      "BJP": 114,
       "INC": 70,
+      "IND": 8,
       "BAP": 3,
       "BSP": 2,
-      "RLP": 1,
       "RLD": 1,
-      "IND": 8
+      "RaLtP": 1
     },
     "party_wins": {
-      "BJP": 115,
+      "BJP": 114,
       "INC": 70,
+      "IND": 8,
       "BAP": 3,
       "BSP": 2,
-      "RLP": 1,
       "RLD": 1,
-      "IND": 8
+      "RaLtP": 1
     }
   },
   {
@@ -8333,9 +8527,9 @@
   {
     "state": "Sikkim",
     "stateSlug": "sikkim",
+    "isGeneralElection": true,
     "year": 2024,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 32,
     "total_seats": 32,
     "partyWins": {
@@ -8818,6 +9012,43 @@
     }
   },
   {
+    "state": "Tamil Nadu",
+    "stateSlug": "tamil-nadu",
+    "isGeneralElection": true,
+    "year": 2026,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 233,
+    "total_seats": 233,
+    "partyWins": {
+      "TVK": 107,
+      "DMK": 59,
+      "AIADMK": 47,
+      "INC": 5,
+      "PMK": 4,
+      "IUML": 2,
+      "CPI": 2,
+      "VCK": 2,
+      "CPM": 2,
+      "BJP": 1,
+      "DMDK": 1,
+      "AMMK": 1
+    },
+    "party_wins": {
+      "TVK": 107,
+      "DMK": 59,
+      "AIADMK": 47,
+      "INC": 5,
+      "PMK": 4,
+      "IUML": 2,
+      "CPI": 2,
+      "VCK": 2,
+      "CPM": 2,
+      "BJP": 1,
+      "DMDK": 1,
+      "AMMK": 1
+    }
+  },
+  {
     "state": "Telangana",
     "stateSlug": "telangana",
     "year": 2014,
@@ -8880,21 +9111,21 @@
   {
     "state": "Telangana",
     "stateSlug": "telangana",
+    "isGeneralElection": true,
     "year": 2023,
     "electionType": "ASSEMBLY",
-    "isGeneralElection": true,
     "totalSeats": 119,
     "total_seats": 119,
     "partyWins": {
       "INC": 64,
-      "BRS": 39,
+      "TRS": 39,
       "BJP": 8,
       "AIMIM": 7,
       "CPI": 1
     },
     "party_wins": {
       "INC": 64,
-      "BRS": 39,
+      "TRS": 39,
       "BJP": 8,
       "AIMIM": 7,
       "CPI": 1
@@ -10406,6 +10637,31 @@
       "BJP": 77,
       "IND": 1,
       "RSSCMJP": 1
+    }
+  },
+  {
+    "state": "West Bengal",
+    "stateSlug": "west-bengal",
+    "isGeneralElection": true,
+    "year": 2026,
+    "electionType": "ASSEMBLY",
+    "totalSeats": 293,
+    "total_seats": 293,
+    "partyWins": {
+      "BJP": 207,
+      "AITC": 80,
+      "INC": 2,
+      "AJUP": 2,
+      "CPM": 1,
+      "AISF": 1
+    },
+    "party_wins": {
+      "BJP": 207,
+      "AITC": 80,
+      "INC": 2,
+      "AJUP": 2,
+      "CPM": 1,
+      "AISF": 1
     }
   }
 ]
