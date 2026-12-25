@@ -145,35 +145,11 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
     );
   }
 
-  // Keep Kalyan 2019 URL showing 2024 LS data seamlessly for SEO traffic continuity
+  // Both Kalyan 2019 & 2024 show KDMC 2026 + their respective real Lok Sabha year data
   const isKalyanLs = (constituencySlug || '').toLowerCase() === 'kalyan' && isLS;
-  const displayYear = isKalyanLs ? 2024 : year;
-  const effectiveData = (isKalyanLs && Number(year) < 2024)
-    ? {
-        ...data,
-        year: 2024,
-        winner: 'Dr. Shrikant Eknath Shinde',
-        party: 'SHS',
-        votes: 589636,
-        margin: 209144,
-        total_votes: 1045736,
-        turnout_percentage: 50.21,
-        electors: 2082800,
-        constituencyType: 'GEN',
-        nCand: 28,
-        depositLost: 26,
-        notaVotes: 11686,
-        notaPct: 1.12,
-        candidates: [
-          { position: 1, name: 'Dr. Shrikant Eknath Shinde', party: 'SHS', votes: 589636, percentage: 56.38 },
-          { position: 2, name: 'Vaishali Darekar-Rane', party: 'SS(UBT)', votes: 380492, percentage: 36.39 },
-          { position: 3, name: 'Mohd. Sahabuddin Shaikh Sulemani Thakur', party: 'VBA', votes: 18741, percentage: 1.79 },
-          { position: 4, name: 'Prashant Ramesh Ingle', party: 'BSP', votes: 11341, percentage: 1.08 },
-          { position: 5, name: 'Amit Upadhyay', party: 'RRPA', votes: 4205, percentage: 0.40 },
-          { position: 6, name: 'Arun Bhaurao Niture', party: 'RKBP', votes: 2753, percentage: 0.26 }
-        ]
-      }
-    : data;
+  const isKalyanLs2024 = isKalyanLs && Number(year) >= 2024;
+  const displayYear = year;
+  const effectiveData = data;
 
   let candidatesList = Array.isArray(effectiveData.candidates) && effectiveData.candidates.length > 0 ? [...effectiveData.candidates] : [];
   if (candidatesList.length === 0 && (effectiveData.winner || effectiveData.party)) {
@@ -226,11 +202,11 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
     : `https://www.opinar.in/elections/lok-sabha/${year}/${resolvedStateSlug}/${resolvedSeatSlug}`;
 
   const rawTitle = isKalyanLs
-    ? 'Kalyan Election Result 2026 (KDMC) & 2024 LS | Opinar'
+    ? `Kalyan Election Result 2026 (KDMC) & ${displayYear} LS | Opinar`
     : `${data.constituency} Election Result ${displayYear}: ${winner ? winner.name + ' (' + winner.party + ')' : 'Winner'} | Opinar`;
   const seoTitle = rawTitle.length <= 64 ? rawTitle : `${data.constituency} Result ${displayYear} (${winner?.party || ''}) | Opinar`;
   const seoDescription = isKalyanLs
-    ? 'KDMC 2026 final result (SHS 53, BJP 50, SS-UBT 11) and Kalyan Lok Sabha 2024 winner Dr. Shrikant Eknath Shinde (SHS, +209,144 margin). Electors, turnout & history.'
+    ? `KDMC 2026 final result (SHS 53, BJP 50, SS-UBT 11) and Kalyan Lok Sabha ${displayYear} winner ${winner?.name || 'Dr. Shrikant Eknath Shinde'} (${winner?.party || 'SHS'}${effectiveData.margin ? `, +${Number(effectiveData.margin).toLocaleString()} margin` : ''}). Electors, turnout & history.`
     : `${winner ? winner.name + ' (' + winner.party + ')' : 'Candidate'} won ${data.constituency} (${data.state}) in ${displayYear} by ${effectiveData.margin ? Number(effectiveData.margin).toLocaleString() : 'declared'} votes.`;
 
   const insights = data.insights || {};
@@ -314,9 +290,38 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
   const totalSeatRatings = pulse?.totalRatings || 0;
   const satPct = totalSeatRatings > 0 ? Math.round(((pulse?.satisfied || 0) / totalSeatRatings) * 100) : 0;
 
-  // Build universal Netflix-style historical carousel items (Kalyan keeps its custom delimitation split archive)
+  // Build universal Netflix-style historical carousel items
+  // Kalyan shows cycles <= current URL year (2019 -> 1977 on /2019/, 2024 -> 1977 on /2024/) with 2008 Delimitation split
+  const kalyanHistoryMerged = isKalyanLs
+    ? (() => {
+        const targetYr = Number(displayYear);
+        const byYear = new Map();
+        // Seed with custom delimitation/parent Thane PC cycles up to targetYr
+        for (const c of kalyanHistoryCycles) {
+          if (Number(c.year) <= targetYr) byYear.set(Number(c.year), c);
+        }
+        // Merge real archive cycles (ensures 2019 appears cleanly on both /2019/ and /2024/)
+        for (const h of history) {
+          const hy = Number(h.year);
+          if (hy >= 2009 && hy <= targetYr && Array.isArray(h.cands) && h.cands.length > 0 && !byYear.has(hy)) {
+            byYear.set(hy, {
+              year: hy,
+              label: String(hy),
+              totalVotes: h.total_votes || 0,
+              turnout: h.turnout_percentage,
+              margin: h.margin,
+              stateSlug: h.stateSlug || resolvedStateSlug,
+              constituencySlug: h.constituencySlug || resolvedSeatSlug,
+              cands: h.cands
+            });
+          }
+        }
+        return Array.from(byYear.values()).sort((a, b) => b.year - a.year);
+      })()
+    : null;
+
   const carouselCycles = isKalyanLs
-    ? kalyanHistoryCycles
+    ? kalyanHistoryMerged
     : history
         .filter(h => Array.isArray(h.cands) && h.cands.length > 0)
         .map(h => ({
@@ -694,11 +699,9 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
                   {data.constituency} Election Return ({displayYear})
                 </h1>
                 <p style={{ fontFamily: 'var(--font-editorial)', fontSize: '14px', color: 'var(--ink-charcoal)', margin: 0, lineHeight: 1.55 }}>
-                  {isKalyanLs
-                    ? 'Dr. Shrikant Eknath Shinde (SHS) won the 2024 Lok Sabha election from KALYAN (Maharashtra) with 589,636 votes (56.38% vote share), defeating Vaishali Darekar-Rane (SS(UBT), 380,492 votes) by a margin of 209,144 votes.'
-                    : (effectiveData.uncontested
-                        ? `${winner?.name} (${winner?.party}) was elected uncontested from ${data.constituency} (${data.state}) in ${displayYear}.`
-                        : insights.narrative)}
+                  {effectiveData.uncontested
+                    ? `${winner?.name} (${winner?.party}) was elected uncontested from ${data.constituency} (${data.state}) in ${displayYear}.`
+                    : insights.narrative}
                 </p>
               </div>
 
@@ -941,7 +944,7 @@ export default function ConstituencyResult({ year, stateSlug, constituencySlug, 
 
       {/* Electors, Voting & Seat Context / Demographics (ALL Constituencies!) */}
       <ConstituencyInsightsPanel
-        profile={isKalyanLs ? kalyanConstituencyProfile : null}
+        profile={isKalyanLs2024 ? kalyanConstituencyProfile : null}
         liveData={effectiveData}
         onNavigate={navigateSPA}
       />

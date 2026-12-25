@@ -1117,15 +1117,15 @@ if (fs.existsSync(geArchivePath)) {
 
       const isKalyan2019 = stateSlug === 'maharashtra' && seatSlug === 'kalyan';
       const rawTitle = isKalyan2019
-        ? 'Kalyan Election Result 2026 (KDMC) & 2024 LS | Opinar'
+        ? 'Kalyan Election Result 2026 (KDMC) & 2019 LS | Opinar'
         : `${rec.c} Lok Sabha Result 2019: ${winner ? `${winner.n} (${winner.p})` : 'Winner'} | Opinar`;
       const title = rawTitle.length <= 64 ? rawTitle : `${rec.c} Election Result 2019 | Opinar`;
       const rawDesc = isKalyan2019
-        ? 'KDMC 2026 final result (SHS 53, BJP 50, SS-UBT 11) and Kalyan Lok Sabha 2024 winner Dr. Shrikant Eknath Shinde (SHS, +209,144 margin). Electors, turnout & history.'
+        ? `KDMC 2026 final result (SHS 53, BJP 50, SS-UBT 11) and Kalyan Lok Sabha 2019 winner ${winner ? `${winner.n} (${winner.p}, +${Number(rec.m || 0).toLocaleString()} margin)` : 'return'}. History & turnout.`
         : `${winner ? `${winner.n} (${winner.p})` : 'Candidate'} won ${rec.c}, ${rec.s} in 2019 by ${Number(rec.m || 0).toLocaleString()} votes. Full candidates table, past winners (1952–2019) & constituency pulse on Opinar.`;
       const description = rawDesc.length <= 155 ? rawDesc : `${rawDesc.slice(0, 152).replace(/\s+\S*$/, '')}.`;
       const keywords = isKalyan2019
-        ? 'kalyan result today election, kdmc election result 2026, kalyan lok sabha result 2024, shrikant shinde kalyan margin'
+        ? 'kalyan result today election, kdmc election result 2026, kalyan lok sabha result 2019, shrikant shinde kalyan 2019'
         : `${rec.c} election result 2019, ${rec.c} Lok Sabha result, who won ${rec.c}, ${winner?.n || ''} ${rec.c}, ${rec.s} Lok Sabha seats`;
 
       const faqItems = [
@@ -1133,10 +1133,6 @@ if (fs.existsSync(geArchivePath)) {
           "@type": "Question",
           "name": "Who won the KDMC 2026 municipal election in Kalyan-Dombivli?",
           "acceptedAnswer": { "@type": "Answer", "text": "In the 2026 Kalyan-Dombivli Municipal Corporation (KDMC) election across 122 seats, SHS won 53 seats, BJP won 50, SS(UBT) 11, MNS 5, INC 2, and NCP(SP) 1. Harshali Chaudhari-Thavil (SHS) became Mayor." }
-        }, {
-          "@type": "Question",
-          "name": "Who won the Kalyan Lok Sabha election in 2024?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Dr. Shrikant Eknath Shinde (SHS) won Kalyan in 2024 with 589,636 votes (56.38%), defeating Vaishali Darekar-Rane (SS-UBT, 380,492 votes) by 209,144 votes." }
         }] : []),
         {
           "@type": "Question",
@@ -1303,11 +1299,16 @@ try {
       const cands = rec.cands || [];
       const w = cands[0];
       const ru = cands[1];
-      const rawTitle = `${rec.c} Lok Sabha Result 2024: ${w ? `${w.n} (${w.p})` : 'Winner'} | Opinar`;
+      const isKalyan2024 = stateSlug === 'maharashtra' && seatSlug === 'kalyan';
+      const rawTitle = isKalyan2024
+        ? 'Kalyan Election Result 2026 (KDMC) & 2024 LS | Opinar'
+        : `${rec.c} Lok Sabha Result 2024: ${w ? `${w.n} (${w.p})` : 'Winner'} | Opinar`;
       const title = rawTitle.length <= 64 ? rawTitle : `${rec.c} Election Result 2024 | Opinar`;
-      const description = rec.uncontested
-        ? `${w?.n || 'Candidate'} (${w?.p || 'BJP'}) won ${rec.c} (${rec.s}) uncontested in Lok Sabha 2024.`
-        : `${w ? `${w.n} (${w.p})` : 'Winner'} won ${rec.c} (${rec.s}) in 2024 by ${Number(rec.m || 0).toLocaleString()} votes${rec.tp ? ` (${rec.tp}% turnout)` : ''}. Electors, candidates & history on Opinar.`;
+      const description = isKalyan2024
+        ? `KDMC 2026 final result (SHS 53, BJP 50, SS-UBT 11) and Kalyan Lok Sabha 2024 winner ${w?.n || 'Dr. Shrikant Eknath Shinde'} (${w?.p || 'SHS'}, +${Number(rec.m || 0).toLocaleString()} margin).`
+        : (rec.uncontested
+            ? `${w?.n || 'Candidate'} (${w?.p || 'BJP'}) won ${rec.c} (${rec.s}) uncontested in Lok Sabha 2024.`
+            : `${w ? `${w.n} (${w.p})` : 'Winner'} won ${rec.c} (${rec.s}) in 2024 by ${Number(rec.m || 0).toLocaleString()} votes${rec.tp ? ` (${rec.tp}% turnout)` : ''}. Electors, candidates & history on Opinar.`);
       const schema = {
         "@context": "https://schema.org",
         "@graph": [
